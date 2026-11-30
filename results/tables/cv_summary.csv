@@ -1,0 +1,29 @@
+model,config,params,cv_auc,cv_auc_sd,cv_logloss
+M1_LR,LR_C=0.01,{'C': 0.01},0.8225855016913716,0.003951389285445317,0.3957727673340933
+M1_LR,LR_C=0.1,{'C': 0.1},0.8237931797164908,0.004030251310644206,0.3951176661307179
+M1_LR,LR_C=1.0,{'C': 1.0},0.8239153687466703,0.0040882176126821115,0.39508559942313476
+M1_LR,LR_C=10.0,{'C': 10.0},0.8239468661564138,0.004108117803138778,0.39509706925748683
+M3_HGB,HGB_lr=0.05_leaves=15_l2=0.0,"{'learning_rate': 0.05, 'max_leaf_nodes': 15, 'l2_regularization': 0.0}",0.8937978181478886,0.0020496231975337766,0.29587186933344045
+M3_HGB,HGB_lr=0.05_leaves=15_l2=1.0,"{'learning_rate': 0.05, 'max_leaf_nodes': 15, 'l2_regularization': 1.0}",0.8938454260661224,0.002054353735883384,0.29582458116941923
+M3_HGB,HGB_lr=0.05_leaves=31_l2=0.0,"{'learning_rate': 0.05, 'max_leaf_nodes': 31, 'l2_regularization': 0.0}",0.8943484058685621,0.001903638318363871,0.2945482032840404
+M3_HGB,HGB_lr=0.05_leaves=31_l2=1.0,"{'learning_rate': 0.05, 'max_leaf_nodes': 31, 'l2_regularization': 1.0}",0.8941277377691588,0.0020297632285257105,0.2946654671577226
+M3_HGB,HGB_lr=0.05_leaves=63_l2=0.0,"{'learning_rate': 0.05, 'max_leaf_nodes': 63, 'l2_regularization': 0.0}",0.8944222100520314,0.0016038495517931846,0.2939133786681475
+M3_HGB,HGB_lr=0.05_leaves=63_l2=1.0,"{'learning_rate': 0.05, 'max_leaf_nodes': 63, 'l2_regularization': 1.0}",0.8942497424948719,0.0018339371341988047,0.2940631852611084
+M3_HGB,HGB_lr=0.1_leaves=15_l2=0.0,"{'learning_rate': 0.1, 'max_leaf_nodes': 15, 'l2_regularization': 0.0}",0.893553173998361,0.0022779785459267907,0.2959469499082114
+M3_HGB,HGB_lr=0.1_leaves=15_l2=1.0,"{'learning_rate': 0.1, 'max_leaf_nodes': 15, 'l2_regularization': 1.0}",0.8937098594476198,0.0018310974946773623,0.2957765614384833
+M3_HGB,HGB_lr=0.1_leaves=31_l2=0.0,"{'learning_rate': 0.1, 'max_leaf_nodes': 31, 'l2_regularization': 0.0}",0.8938680799668288,0.0018588331759357834,0.29478954209282227
+M3_HGB,HGB_lr=0.1_leaves=31_l2=1.0,"{'learning_rate': 0.1, 'max_leaf_nodes': 31, 'l2_regularization': 1.0}",0.8937583664249041,0.0018377434837951938,0.29507517045924836
+M3_HGB,HGB_lr=0.1_leaves=63_l2=0.0,"{'learning_rate': 0.1, 'max_leaf_nodes': 63, 'l2_regularization': 0.0}",0.8936353572391178,0.0016267668355690404,0.29475587298044686
+M3_HGB,HGB_lr=0.1_leaves=63_l2=1.0,"{'learning_rate': 0.1, 'max_leaf_nodes': 63, 'l2_regularization': 1.0}",0.8939741364400462,0.0015881461647259821,0.29449039705537366
+M2_HGB_mono,HGBmono_lr=0.05_leaves=15_l2=0.0,"{'learning_rate': 0.05, 'max_leaf_nodes': 15, 'l2_regularization': 0.0}",0.8868576419178622,0.0025946141073894782,0.30786074059077323
+M2_HGB_mono,HGBmono_lr=0.05_leaves=15_l2=1.0,"{'learning_rate': 0.05, 'max_leaf_nodes': 15, 'l2_regularization': 1.0}",0.8867224674509065,0.002521176326148518,0.30789491174984496
+M2_HGB_mono,HGBmono_lr=0.05_leaves=31_l2=0.0,"{'learning_rate': 0.05, 'max_leaf_nodes': 31, 'l2_regularization': 0.0}",0.8875281345569738,0.0026484862302979238,0.3066780227335605
+M2_HGB_mono,HGBmono_lr=0.05_leaves=31_l2=1.0,"{'learning_rate': 0.05, 'max_leaf_nodes': 31, 'l2_regularization': 1.0}",0.8876630622247585,0.002585873263783933,0.3067434569808232
+M2_HGB_mono,HGBmono_lr=0.05_leaves=63_l2=0.0,"{'learning_rate': 0.05, 'max_leaf_nodes': 63, 'l2_regularization': 0.0}",0.8875583570907659,0.002752680355990113,0.3060855556736999
+M2_HGB_mono,HGBmono_lr=0.05_leaves=63_l2=1.0,"{'learning_rate': 0.05, 'max_leaf_nodes': 63, 'l2_regularization': 1.0}",0.8877807548302281,0.0026313994889798804,0.30601621814528224
+M2_HGB_mono,HGBmono_lr=0.1_leaves=15_l2=0.0,"{'learning_rate': 0.1, 'max_leaf_nodes': 15, 'l2_regularization': 0.0}",0.88675086681037,0.0025508065690210257,0.3077681308208097
+M2_HGB_mono,HGBmono_lr=0.1_leaves=15_l2=1.0,"{'learning_rate': 0.1, 'max_leaf_nodes': 15, 'l2_regularization': 1.0}",0.8868711578717539,0.0024853361815557625,0.30784256118445075
+M2_HGB_mono,HGBmono_lr=0.1_leaves=31_l2=0.0,"{'learning_rate': 0.1, 'max_leaf_nodes': 31, 'l2_regularization': 0.0}",0.887304544983774,0.0026484396449957303,0.30703651225944417
+M2_HGB_mono,HGBmono_lr=0.1_leaves=31_l2=1.0,"{'learning_rate': 0.1, 'max_leaf_nodes': 31, 'l2_regularization': 1.0}",0.8874722949653219,0.0024089255210645766,0.30655166267411676
+M2_HGB_mono,HGBmono_lr=0.1_leaves=63_l2=0.0,"{'learning_rate': 0.1, 'max_leaf_nodes': 63, 'l2_regularization': 0.0}",0.8872715736903632,0.0027961025055513304,0.30622951240460183
+M2_HGB_mono,HGBmono_lr=0.1_leaves=63_l2=1.0,"{'learning_rate': 0.1, 'max_leaf_nodes': 63, 'l2_regularization': 1.0}",0.887424122250055,0.002823452907381803,0.30630176662553554

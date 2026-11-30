@@ -1,0 +1,140 @@
+[
+  {
+    "caso": "C1",
+    "probabilidad_aprobacion": 0.6614,
+    "umbral": 0.7025,
+    "factores_desfavorables": [
+      {
+        "variable": "dti",
+        "nombre": "Relación deuda/ingreso",
+        "valor": 55.0,
+        "contribucion_logodds": -0.8082
+      },
+      {
+        "variable": "loan_purpose",
+        "nombre": "Propósito del préstamo",
+        "valor": "32",
+        "contribucion_logodds": -0.7148
+      },
+      {
+        "variable": "lti",
+        "nombre": "Relación préstamo/ingreso",
+        "valor": 3.9516129032258065,
+        "contribucion_logodds": -0.3298
+      },
+      {
+        "variable": "income",
+        "nombre": "Ingreso anual",
+        "valor": 62.0,
+        "contribucion_logodds": -0.0288
+      }
+    ],
+    "factores_favorables": [
+      {
+        "nombre": "Relación préstamo/valor",
+        "contribucion_logodds": 0.2836
+      },
+      {
+        "nombre": "Monto solicitado",
+        "contribucion_logodds": 0.2921
+      }
+    ],
+    "contrafactual": {
+      "reduccion_monto_pct": 0,
+      "reduccion_dti_pts": 3
+    },
+    "etnia_solo_auditoria": "Hispano o latino"
+  },
+  {
+    "caso": "C2",
+    "probabilidad_aprobacion": 0.693,
+    "umbral": 0.7025,
+    "factores_desfavorables": [
+      {
+        "variable": "loan_purpose",
+        "nombre": "Propósito del préstamo",
+        "valor": "32",
+        "contribucion_logodds": -1.0391
+      },
+      {
+        "variable": "loan_type",
+        "nombre": "Tipo de préstamo",
+        "valor": "2",
+        "contribucion_logodds": -0.3652
+      },
+      {
+        "variable": "lti",
+        "nombre": "Relación préstamo/ingreso",
+        "valor": 4.746835443037975,
+        "contribucion_logodds": -0.3408
+      },
+      {
+        "variable": "has_coapplicant",
+        "nombre": "Existencia de co-solicitante",
+        "valor": "0",
+        "contribucion_logodds": -0.1214
+      }
+    ],
+    "factores_favorables": [
+      {
+        "nombre": "Relación deuda/ingreso",
+        "contribucion_logodds": 0.3748
+      },
+      {
+        "nombre": "Prelación del gravamen",
+        "contribucion_logodds": 0.3804
+      }
+    ],
+    "contrafactual": {
+      "reduccion_monto_pct": 0,
+      "reduccion_dti_pts": 3
+    },
+    "etnia_solo_auditoria": "No hispano"
+  },
+  {
+    "caso": "C3",
+    "probabilidad_aprobacion": 0.5918,
+    "umbral": 0.7025,
+    "factores_desfavorables": [
+      {
+        "variable": "loan_to_value_ratio",
+        "nombre": "Relación préstamo/valor",
+        "valor": 97.75,
+        "contribucion_logodds": -1.3877
+      },
+      {
+        "variable": "loan_purpose",
+        "nombre": "Propósito del préstamo",
+        "valor": "31",
+        "contribucion_logodds": -0.5868
+      },
+      {
+        "variable": "lti",
+        "nombre": "Relación préstamo/ingreso",
+        "valor": 3.6320754716981134,
+        "contribucion_logodds": -0.2396
+      },
+      {
+        "variable": "loan_type",
+        "nombre": "Tipo de préstamo",
+        "valor": "2",
+        "contribucion_logodds": -0.1471
+      }
+    ],
+    "factores_favorables": [
+      {
+        "nombre": "Relación deuda/ingreso",
+        "contribucion_logodds": 0.3875
+      },
+      {
+        "nombre": "Prelación del gravamen",
+        "contribucion_logodds": 0.5675
+      }
+    ],
+    "contrafactual": {
+      "reduccion_monto_pct": 5,
+      "reduccion_dti_pts": 0
+    },
+    "etnia_solo_auditoria": "Hispano o latino"
+  }
+]

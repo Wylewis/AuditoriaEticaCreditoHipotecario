@@ -1,0 +1,6 @@
+escenario,auc,delta_auc,tasa_cambio_decision,cambio_medio_prob,cambio_Hispano o latino,cambio_No hispano
+Ruido 5 % en ingreso,0.85846,-0.00022,0.00272,0.00185,0.00386,0.00241
+Ruido 5 % en monto,0.84308,-0.0156,0.06015,0.03455,0.0824,0.05069
+Ruido 5 % en valor de la propiedad,0.8427,-0.01599,0.06375,0.03652,0.08596,0.0547
+Deuda/ingreso ±1 rango (±5 pts),0.83506,-0.02363,0.05925,0.03871,0.06367,0.05865
+Deuda/ingreso faltante en 10 %,0.82389,-0.0348,0.06905,0.05572,0.06604,0.07139

@@ -1,0 +1,70 @@
+{
+  "impossibility": {
+    "base_rate_gap_hisp": -0.06750883638504546,
+    "DIR": 0.9157003268903325,
+    "delta_TPR": -0.03577593045071692,
+    "delta_FPR": -0.011391423257657574,
+    "delta_PPV": -0.03591523040882871
+  },
+  "worst_group": {
+    "grupo": "Nativa de Hawái o islas del Pacífico",
+    "auc": 0.8420174570551369,
+    "auc_global": 0.8586876207003881,
+    "min_bal_acc": 0.7603934392828036,
+    "min_bal_acc_group": "Negra o afroamericana"
+  },
+  "asymmetry": {
+    "threshold": 0.7024637933538883,
+    "fp": 16246,
+    "fn": 19245,
+    "fpr": 0.3465517609164018,
+    "fnr": 0.11149153602836381,
+    "fnr_hisp": 0.1390377412849323,
+    "fnr_nohisp": 0.10326181083421537
+  },
+  "ood": {
+    "deploy_flag_rate": 0.015066539707416638,
+    "deploy_schema_invalid_rate": 0.001927168520180598,
+    "deploy_ood_rate": 0.013740757108427148,
+    "auroc_permuted": 0.65549492,
+    "auroc_extreme": 0.96164964,
+    "extreme_flag_rate": 0.4596,
+    "flag_by_ethnicity": {
+      "Conjunta": 0.012220566318926976,
+      "Hispano o latino": 0.016189847261572545,
+      "No declarada": 0.015911654693344417,
+      "No hispano": 0.014658498901388987
+    }
+  },
+  "domain": {
+    "n": 49443,
+    "auc": 0.8578669354951256,
+    "ece": 0.022477655863866394,
+    "tasa_obs": 0.7408531035738123,
+    "tasa_pred": 0.6912404182594099,
+    "DIR_hisp_obs": 0.9050245509166102,
+    "DIR_hisp_pred": 0.8487089123458907,
+    "share_hisp": 0.3835932285662278,
+    "auc_hisp": 0.8528955466173188,
+    "auc_nohisp": 0.8508952909690133,
+    "ood_flag_rate": 0.016888133810650647,
+    "auroc_az_vs_nm": 0.5542335090242846
+  },
+  "memorization": {
+    "auc_train": 0.905168577853684,
+    "auc_holdout": 0.8892774876265157,
+    "gap_auc": 0.01589109022716828,
+    "logloss_train": 0.2832828888413841,
+    "logloss_holdout": 0.3034207457910954,
+    "mia_loss_auc": 0.50458359375,
+    "mia_label_only_auc": 0.503370375
+  },
+  "xai_quality": {
+    "concision_top3_share": 0.6115711814401062,
+    "robustness_spearman": 0.9281985294117646,
+    "robustness_top3_identical": 0.57,
+    "fidelity_delta_top3": 2.0073993297425607,
+    "fidelity_delta_random3": 0.9302464503221718,
+    "fidelity_ratio": 2.1579220528574328
+  }
+}

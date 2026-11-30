@@ -1,0 +1,17 @@
+variable,nombre,shap_medio_abs,participacion
+dti,Relación deuda/ingreso,1.05089,0.26265
+loan_purpose,Propósito del préstamo,0.57993,0.14494
+loan_to_value_ratio,Relación préstamo/valor,0.48673,0.12165
+lien_status,Prelación del gravamen,0.43281,0.10817
+lti,Relación préstamo/ingreso,0.27641,0.06908
+loan_amount,Monto solicitado,0.2375,0.05936
+property_value,Valor de la propiedad,0.22209,0.05551
+loan_type,Tipo de préstamo,0.19627,0.04905
+income,Ingreso anual,0.11546,0.02886
+open_end_line_of_credit,Línea de crédito abierta,0.10277,0.02569
+loan_term,Plazo,0.09765,0.02441
+has_coapplicant,Existencia de co-solicitante,0.09416,0.02353
+construction_method,Método de construcción,0.06804,0.01701
+occupancy_type,Tipo de ocupación,0.03145,0.00786
+conforming_loan_limit,Límite de préstamo conforme,0.00469,0.00117
+total_units,Número de unidades,0.00428,0.00107

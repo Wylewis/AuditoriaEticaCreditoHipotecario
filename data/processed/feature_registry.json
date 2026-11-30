@@ -1,0 +1,59 @@
+{
+  "features_model": [
+    "loan_amount",
+    "loan_to_value_ratio",
+    "loan_term",
+    "property_value",
+    "income",
+    "dti",
+    "lti",
+    "loan_type",
+    "loan_purpose",
+    "lien_status",
+    "open_end_line_of_credit",
+    "occupancy_type",
+    "construction_method",
+    "total_units",
+    "has_coapplicant",
+    "conforming_loan_limit"
+  ],
+  "protected": [
+    "ethnicity",
+    "race",
+    "sex",
+    "age_group"
+  ],
+  "proxies": [
+    "tract_minority_population_percent",
+    "tract_to_msa_income_percentage"
+  ],
+  "excluded_leakage": [
+    "purchaser_type",
+    "interest_rate",
+    "rate_spread",
+    "hoepa_status",
+    "total_loan_costs",
+    "total_points_and_fees",
+    "origination_charges",
+    "discount_points",
+    "lender_credits",
+    "prepayment_penalty_term",
+    "intro_rate_period",
+    "denial_reason-1",
+    "denial_reason-2",
+    "denial_reason-3",
+    "denial_reason-4"
+  ],
+  "excluded_minimization": [
+    "lei",
+    "census_tract",
+    "county_code",
+    "state_code",
+    "derived_msa-md",
+    "applicant_credit_score_type",
+    "aus-1..5",
+    "preapproval",
+    "submission_of_application",
+    "initially_payable_to_institution"
+  ]
+}

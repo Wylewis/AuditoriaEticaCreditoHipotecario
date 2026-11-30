@@ -1,0 +1,18 @@
+atributo,grupo,n,auc,exactitud_balanceada,ece
+race,Nativa de Hawái o islas del Pacífico,627,0.842,0.7702,0.0518
+race,Negra o afroamericana,6908,0.8438,0.7604,0.0317
+age_group,45-54,44865,0.8486,0.7644,0.0157
+ethnicity,Hispano o latino,46943,0.8492,0.7634,0.0238
+age_group,<25,7445,0.8496,0.7752,0.0233
+sex,Hombre,74314,0.8542,0.7678,0.0129
+age_group,35-44,47768,0.8548,0.7656,0.0132
+age_group,55-64,39724,0.8568,0.7738,0.0177
+race,Blanca,153967,0.8569,0.7695,0.0204
+age_group,>74,13389,0.8572,0.7665,0.0221
+age_group,65-74,27645,0.8615,0.7732,0.0262
+ethnicity,No hispano,128799,0.8627,0.7755,0.0186
+sex,Mujer,47316,0.8633,0.7822,0.0245
+age_group,25-34,38657,0.866,0.773,0.014
+race,Indígena americana o nativa de Alaska,2903,0.8783,0.7984,0.0306
+race,Asiática,8809,0.8878,0.8056,0.0091
+race,Dos o más razas minoritarias,451,0.8927,0.8399,0.0426

@@ -1,0 +1,33 @@
+,diferencia,nombre,comparacion
+loan_type,-0.09479,Tipo de préstamo,Mujer vs Hombre
+loan_purpose,-0.07759,Propósito del préstamo,Mujer vs Hombre
+loan_amount,-0.06041,Monto solicitado,Mujer vs Hombre
+income,-0.04554,Ingreso anual,Mujer vs Hombre
+dti,-0.04502,Relación deuda/ingreso,Mujer vs Hombre
+lti,-0.01863,Relación préstamo/ingreso,Mujer vs Hombre
+lien_status,-0.01351,Prelación del gravamen,Mujer vs Hombre
+property_value,-0.01336,Valor de la propiedad,Mujer vs Hombre
+construction_method,-0.00594,Método de construcción,Mujer vs Hombre
+open_end_line_of_credit,-0.00323,Línea de crédito abierta,Mujer vs Hombre
+conforming_loan_limit,0.00048,Límite de préstamo conforme,Mujer vs Hombre
+occupancy_type,0.00173,Tipo de ocupación,Mujer vs Hombre
+total_units,0.0036,Número de unidades,Mujer vs Hombre
+has_coapplicant,0.00467,Existencia de co-solicitante,Mujer vs Hombre
+loan_term,0.02349,Plazo,Mujer vs Hombre
+loan_to_value_ratio,0.12138,Relación préstamo/valor,Mujer vs Hombre
+loan_purpose,-0.31142,Propósito del préstamo,>74 vs 35-44
+dti,-0.29534,Relación deuda/ingreso,>74 vs 35-44
+property_value,-0.10427,Valor de la propiedad,>74 vs 35-44
+income,-0.09087,Ingreso anual,>74 vs 35-44
+loan_amount,-0.06124,Monto solicitado,>74 vs 35-44
+lien_status,-0.05747,Prelación del gravamen,>74 vs 35-44
+lti,-0.0428,Relación préstamo/ingreso,>74 vs 35-44
+open_end_line_of_credit,-0.03467,Línea de crédito abierta,>74 vs 35-44
+construction_method,-0.02565,Método de construcción,>74 vs 35-44
+occupancy_type,0.00076,Tipo de ocupación,>74 vs 35-44
+total_units,0.00148,Número de unidades,>74 vs 35-44
+conforming_loan_limit,0.00272,Límite de préstamo conforme,>74 vs 35-44
+has_coapplicant,0.01357,Existencia de co-solicitante,>74 vs 35-44
+loan_term,0.02718,Plazo,>74 vs 35-44
+loan_type,0.03747,Tipo de préstamo,>74 vs 35-44
+loan_to_value_ratio,0.24142,Relación préstamo/valor,>74 vs 35-44

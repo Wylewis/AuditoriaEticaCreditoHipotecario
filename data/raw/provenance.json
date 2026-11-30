@@ -1,0 +1,44 @@
+{
+  "dataset": "Home Mortgage Disclosure Act (HMDA) Public Data",
+  "publisher": "Consumer Financial Protection Bureau (CFPB)",
+  "catalog_entry": "https://catalog.data.gov/dataset/hmda-public-data-starting-in-2017",
+  "license_note": "Datos públicos del Gobierno de EE. UU. (dominio público); el CFPB los modifica para proteger la privacidad antes de publicarlos.",
+  "files": [
+    {
+      "year": 2024,
+      "state": "AZ",
+      "actions_taken": "1,3",
+      "api_url": "https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?states=AZ&years=2024&actions_taken=1,3",
+      "file": "hmda_AZ_2024_actions_1-3.csv",
+      "bytes": 82950092,
+      "sha256": "00867a671a510e1c272e71049cb7e3d2fd3f2d6bafee75ab8efd9a3553e47d6b",
+      "file_mtime_utc": "2026-11-30T19:15:32.830479+00:00",
+      "rows": 218334,
+      "columns": 99
+    },
+    {
+      "year": 2025,
+      "state": "AZ",
+      "actions_taken": "1,3",
+      "api_url": "https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?states=AZ&years=2025&actions_taken=1,3",
+      "file": "hmda_AZ_2025_actions_1-3.csv",
+      "bytes": 88609041,
+      "sha256": "5b150a76a4276aa6ccb9fb6df0c1016712637381535d29094281e181ea70c6ce",
+      "file_mtime_utc": "2026-11-30T19:26:01.566789+00:00",
+      "rows": 234045,
+      "columns": 99
+    },
+    {
+      "year": 2025,
+      "state": "NM",
+      "actions_taken": "1,3",
+      "api_url": "https://ffiec.cfpb.gov/v2/data-browser-api/view/csv?states=NM&years=2025&actions_taken=1,3",
+      "file": "hmda_NM_2025_actions_1-3.csv",
+      "bytes": 19992322,
+      "sha256": "2013727b48fe6de0a75cbe6576c9a95f38a3d0e291e3daa170690c627d586b56",
+      "file_mtime_utc": "2026-11-30T20:51:44.737946+00:00",
+      "rows": 53025,
+      "columns": 99
+    }
+  ]
+}

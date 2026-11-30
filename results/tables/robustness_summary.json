@@ -1,0 +1,31 @@
+{
+  "integrity": {
+    "M1_LR": {
+      "registro": "529c028d9d1ef6eb09d42d491940aff5587412d478fcf22a0c7a8795fb4a13e8",
+      "actual": "529c028d9d1ef6eb09d42d491940aff5587412d478fcf22a0c7a8795fb4a13e8",
+      "coincide": true
+    },
+    "M2_HGB_mono": {
+      "registro": "0767858d0f098d65be1cd6a6f828263820528f3a2420b769d51f22d57a5f823a",
+      "actual": "0767858d0f098d65be1cd6a6f828263820528f3a2420b769d51f22d57a5f823a",
+      "coincide": true
+    },
+    "M3_HGB": {
+      "registro": "cd1699feb267b6484157af7396ae6f5395ec2e89186e2c662b8946c0d185fdb7",
+      "actual": "cd1699feb267b6484157af7396ae6f5395ec2e89186e2c662b8946c0d185fdb7",
+      "coincide": true
+    },
+    "X_HGB_mono_proxies": {
+      "registro": "b18291e172646949c548cd13cce71dc96067a714757745def359fc23608c958b",
+      "actual": "b18291e172646949c548cd13cce71dc96067a714757745def359fc23608c958b",
+      "coincide": true
+    }
+  },
+  "deterministic_reload": true,
+  "predictions_match_stage3": true,
+  "auc_deploy": 0.8586876207003881,
+  "auc_deploy_ic95": [
+    0.85651472025461,
+    0.8605513544152062
+  ]
+}

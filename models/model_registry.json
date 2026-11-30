@@ -1,0 +1,127 @@
+{
+  "M1_LR": {
+    "file": "M1_LR.joblib",
+    "sha256": "529c028d9d1ef6eb09d42d491940aff5587412d478fcf22a0c7a8795fb4a13e8",
+    "threshold": 0.6604725041641981,
+    "features": [
+      "loan_amount",
+      "loan_to_value_ratio",
+      "loan_term",
+      "property_value",
+      "income",
+      "dti",
+      "lti",
+      "loan_type",
+      "loan_purpose",
+      "lien_status",
+      "open_end_line_of_credit",
+      "occupancy_type",
+      "construction_method",
+      "total_units",
+      "has_coapplicant",
+      "conforming_loan_limit"
+    ],
+    "params": {
+      "C": 10.0
+    },
+    "n_iter": 81,
+    "deployable": true
+  },
+  "M2_HGB_mono": {
+    "file": "M2_HGB_mono.joblib",
+    "sha256": "0767858d0f098d65be1cd6a6f828263820528f3a2420b769d51f22d57a5f823a",
+    "threshold": 0.7024637933538883,
+    "features": [
+      "loan_amount",
+      "loan_to_value_ratio",
+      "loan_term",
+      "property_value",
+      "income",
+      "dti",
+      "lti",
+      "loan_type",
+      "loan_purpose",
+      "lien_status",
+      "open_end_line_of_credit",
+      "occupancy_type",
+      "construction_method",
+      "total_units",
+      "has_coapplicant",
+      "conforming_loan_limit"
+    ],
+    "params": {
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 63,
+      "l2_regularization": 1.0
+    },
+    "n_iter": 308,
+    "deployable": true
+  },
+  "M3_HGB": {
+    "file": "M3_HGB.joblib",
+    "sha256": "cd1699feb267b6484157af7396ae6f5395ec2e89186e2c662b8946c0d185fdb7",
+    "threshold": 0.7325785381544048,
+    "features": [
+      "loan_amount",
+      "loan_to_value_ratio",
+      "loan_term",
+      "property_value",
+      "income",
+      "dti",
+      "lti",
+      "loan_type",
+      "loan_purpose",
+      "lien_status",
+      "open_end_line_of_credit",
+      "occupancy_type",
+      "construction_method",
+      "total_units",
+      "has_coapplicant",
+      "conforming_loan_limit"
+    ],
+    "params": {
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 63,
+      "l2_regularization": 0.0
+    },
+    "n_iter": 360,
+    "deployable": true
+  },
+  "X_HGB_mono_proxies": {
+    "file": "X_HGB_mono_proxies.joblib",
+    "sha256": "b18291e172646949c548cd13cce71dc96067a714757745def359fc23608c958b",
+    "threshold": 0.7030551954748778,
+    "features": [
+      "loan_amount",
+      "loan_to_value_ratio",
+      "loan_term",
+      "property_value",
+      "income",
+      "dti",
+      "lti",
+      "loan_type",
+      "loan_purpose",
+      "lien_status",
+      "open_end_line_of_credit",
+      "occupancy_type",
+      "construction_method",
+      "total_units",
+      "has_coapplicant",
+      "conforming_loan_limit",
+      "tract_minority_population_percent",
+      "tract_to_msa_income_percentage"
+    ],
+    "params": {
+      "learning_rate": 0.05,
+      "max_leaf_nodes": 63,
+      "l2_regularization": 1.0
+    },
+    "n_iter": 398,
+    "deployable": false
+  },
+  "_selected": "M2_HGB_mono",
+  "_selection_rule": "modelo más interpretable con AUC validación >= mejor - 0.01",
+  "_historical_approval_rate_train": 0.7654280762564991,
+  "_training_data_sha256": "47637cbce46a2f9c3ee7f0bc7f0310ae8157c52caff3dc4459333d6a8c5bd406",
+  "_train_run_id": "20261130T210403Z-e636e0"
+}

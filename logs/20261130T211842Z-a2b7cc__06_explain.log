@@ -1,0 +1,56 @@
+2026-11-30 17:18:42 | INFO | === Inicio de corrida 20261130T211842Z-a2b7cc | etapa: 06_explain ===
+2026-11-30 17:18:42 | INFO | Parámetros: {"selected_model": "M2_HGB_mono", "shap_model": "M2_HGB_mono", "shap_sample": 3000, "shap_method": "permutation", "shap_background": 200, "cf_sample": 2000, "seed": 20251130}
+2026-11-30 17:18:42 | INFO | Entorno: Python 3.12.13 | macOS-26.6.2-arm64-arm-64bit
+2026-11-30 17:18:42 | INFO | Paquetes: {"pandas": "3.1.2", "numpy": "2.5.5", "scikit-learn": "1.9.1", "fairlearn": "0.15.0", "shap": "0.54.1", "codecarbon": "3.3.3", "scipy": "1.18.1", "joblib": "1.6.0", "matplotlib": "3.11.2", "python-docx": "1.2.0", "python-pptx": "1.0.2"}
+2026-11-30 17:18:42 | INFO | SALIDA  results/tables/lr_odds_ratios.csv sha256=775747f5463c6c88a28db48722d3984ae5052d6df472905b667ecea273822bf2
+2026-11-30 17:18:42 | INFO | LR | num__missingindicator_income: coef=1.382 OR=3.984
+2026-11-30 17:18:42 | INFO | LR | cat__loan_purpose_1: coef=1.204 OR=3.335
+2026-11-30 17:18:42 | INFO | LR | num__missingindicator_lti: coef=-0.902 OR=0.406
+2026-11-30 17:18:42 | INFO | LR | cat__total_units_4: coef=-0.844 OR=0.430
+2026-11-30 17:18:42 | INFO | LR | cat__loan_type_4: coef=-0.829 OR=0.437
+2026-11-30 17:18:42 | INFO | LR | num__dti: coef=-0.808 OR=0.446
+2026-11-30 17:18:42 | INFO | LR | cat__total_units_1: coef=0.808 OR=2.243
+2026-11-30 17:18:42 | INFO | LR | num__lti: coef=-0.732 OR=0.481
+2026-11-30 17:20:42 | INFO | SALIDA  results/tables/shap_global.csv sha256=96d740ce8c2fe957a1fcc387a8d8b68c85bf8fc58b32c1710f90ebabc6e25c62
+2026-11-30 17:20:42 | INFO | SHAP | Relación deuda/ingreso: 1.0509 (26.3%)
+2026-11-30 17:20:42 | INFO | SHAP | Propósito del préstamo: 0.5799 (14.5%)
+2026-11-30 17:20:42 | INFO | SHAP | Relación préstamo/valor: 0.4867 (12.2%)
+2026-11-30 17:20:42 | INFO | SHAP | Prelación del gravamen: 0.4328 (10.8%)
+2026-11-30 17:20:42 | INFO | SHAP | Relación préstamo/ingreso: 0.2764 (6.9%)
+2026-11-30 17:20:42 | INFO | SHAP | Monto solicitado: 0.2375 (5.9%)
+2026-11-30 17:20:42 | INFO | SHAP | Valor de la propiedad: 0.2221 (5.6%)
+2026-11-30 17:20:42 | INFO | SHAP | Tipo de préstamo: 0.1963 (4.9%)
+2026-11-30 17:20:42 | INFO | SHAP | Ingreso anual: 0.1155 (2.9%)
+2026-11-30 17:20:42 | INFO | SHAP | Línea de crédito abierta: 0.1028 (2.6%)
+2026-11-30 17:20:42 | INFO | SHAP | Plazo: 0.0976 (2.4%)
+2026-11-30 17:20:42 | INFO | SHAP | Existencia de co-solicitante: 0.0942 (2.4%)
+2026-11-30 17:20:42 | INFO | SHAP | Método de construcción: 0.0680 (1.7%)
+2026-11-30 17:20:42 | INFO | SHAP | Tipo de ocupación: 0.0315 (0.8%)
+2026-11-30 17:20:42 | INFO | SHAP | Límite de préstamo conforme: 0.0047 (0.1%)
+2026-11-30 17:20:42 | INFO | SHAP | Número de unidades: 0.0043 (0.1%)
+2026-11-30 17:20:42 | INFO | MÉTRICA shap_additivity_max_error = 3.197442310920451e-14
+2026-11-30 17:20:42 | INFO | SALIDA  results/tables/shap_gap_ethnicity.csv sha256=8628206537c1ddb8967ce609d5b1c0d4c3f53ff47ecd69dd2d13a4918ca37c08
+2026-11-30 17:20:42 | INFO | Brecha total en log-odds (hispano - no hispano) = -0.3534
+2026-11-30 17:20:42 | INFO |   Contribución a la brecha | Relación préstamo/valor: -0.1865
+2026-11-30 17:20:42 | INFO |   Contribución a la brecha | Relación deuda/ingreso: -0.1855
+2026-11-30 17:20:42 | INFO |   Contribución a la brecha | Relación préstamo/ingreso: -0.0537
+2026-11-30 17:20:42 | INFO |   Contribución a la brecha | Ingreso anual: -0.0355
+2026-11-30 17:20:42 | INFO |   Contribución a la brecha | Valor de la propiedad: -0.0285
+2026-11-30 17:20:42 | INFO | Brecha SHAP Mujer vs Hombre = -0.2227; principales: Tipo de préstamo -0.095; Propósito del préstamo -0.078; Monto solicitado -0.060
+2026-11-30 17:20:42 | INFO | Brecha SHAP >74 vs 35-44 = -0.6991; principales: Propósito del préstamo -0.311; Relación deuda/ingreso -0.295; Valor de la propiedad -0.104
+2026-11-30 17:20:42 | INFO | SALIDA  results/tables/shap_gap_sex_age.csv sha256=bc75b03bfdedda4d4e3a5d517ca7f35d917ebe3b4beacdc13e08d46f03473399
+2026-11-30 17:20:45 | INFO | SALIDA  results/tables/counterfactuals_sample.csv sha256=3ab4c9d13c307468eb215d1cffbbd3d1ae7fd30f486e40c84a26a653e2d72c05
+2026-11-30 17:20:45 | INFO | SALIDA  results/tables/counterfactual_burden_ethnicity.csv sha256=9b58f882203919c01ba3729637c7e5e76ee55e89bcb3b47546677a4f76e6410c
+2026-11-30 17:20:45 | INFO | MÉTRICA cf_feasible_rate = 0.6505
+2026-11-30 17:20:45 | INFO | Contrafactual | Conjunta: n=63.0 factible=0.698 costo_mediano=0.250 monto-0.0% dti-3.0pts
+2026-11-30 17:20:45 | INFO | Contrafactual | Hispano o latino: n=512.0 factible=0.648 costo_mediano=0.300 monto-0.0% dti-3.0pts
+2026-11-30 17:20:45 | INFO | Contrafactual | No declarada: n=361.0 factible=0.634 costo_mediano=0.200 monto-0.0% dti-3.0pts
+2026-11-30 17:20:45 | INFO | Contrafactual | No hispano: n=1064.0 factible=0.654 costo_mediano=0.200 monto-0.0% dti-3.0pts
+2026-11-30 17:20:50 | INFO | SALIDA  results/tables/local_explanations.json sha256=e5e0f3602cd6e31ea1bb1a14724268294e3cc821bd887d577bdd10f2cbd3f9b7
+2026-11-30 17:20:50 | INFO | Monotonía dti (+5, signo esperado -1): violaciones=0 de 5000
+2026-11-30 17:20:50 | INFO | Monotonía loan_to_value_ratio (+10, signo esperado -1): violaciones=0 de 5000
+2026-11-30 17:20:50 | INFO | Monotonía lti (+0.5, signo esperado -1): violaciones=0 de 5000
+2026-11-30 17:20:50 | INFO | Monotonía income (+20, signo esperado +1): violaciones=0 de 5000
+2026-11-30 17:20:50 | INFO | MÉTRICA monotonicity_violations_total = 0
+2026-11-30 17:20:50 | INFO | SALIDA  results/tables/monotonicity_check.json sha256=c23ef886ddb67d53c50be3e8040a6bd366c0bb180045d0aac7d0beef4d813ec7
+2026-11-30 17:20:50 | INFO | === Fin de corrida 20261130T211842Z-a2b7cc | estado=ok | duración=127.94s ===

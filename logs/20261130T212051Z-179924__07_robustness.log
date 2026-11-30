@@ -1,0 +1,41 @@
+2026-11-30 17:20:51 | INFO | === Inicio de corrida 20261130T212051Z-179924 | etapa: 07_robustness ===
+2026-11-30 17:20:51 | INFO | Parámetros: {"selected_model": "M2_HGB_mono", "threshold": 0.7024637933538883, "noise_sd": 0.05, "bootstrap_auc": 300, "seed": 20251130}
+2026-11-30 17:20:51 | INFO | Entorno: Python 3.12.13 | macOS-26.6.2-arm64-arm-64bit
+2026-11-30 17:20:51 | INFO | Paquetes: {"pandas": "3.1.2", "numpy": "2.5.5", "scikit-learn": "1.9.1", "fairlearn": "0.15.0", "shap": "0.54.1", "codecarbon": "3.3.3", "scipy": "1.18.1", "joblib": "1.6.0", "matplotlib": "3.11.2", "python-docx": "1.2.0", "python-pptx": "1.0.2"}
+2026-11-30 17:20:51 | INFO | Integridad M1_LR: OK (529c028d9d1ef6eb…)
+2026-11-30 17:20:51 | INFO | Integridad M2_HGB_mono: OK (0767858d0f098d65…)
+2026-11-30 17:20:51 | INFO | Integridad M3_HGB: OK (cd1699feb267b648…)
+2026-11-30 17:20:51 | INFO | Integridad X_HGB_mono_proxies: OK (b18291e172646949…)
+2026-11-30 17:20:52 | INFO | MÉTRICA deterministic_reload = True
+2026-11-30 17:20:52 | INFO | MÉTRICA predictions_match_stage3 = True
+2026-11-30 17:21:00 | INFO | MÉTRICA auc_deploy = 0.8587
+2026-11-30 17:21:00 | INFO | MÉTRICA auc_deploy_ic95 = [0.8565, 0.8606]
+2026-11-30 17:21:00 | INFO | SALIDA  results/tables/psi_drift.csv sha256=13d8b6c0aaf827ab501f88cc72b5b7d0f5172bc4a435519ca12d54e825be090c
+2026-11-30 17:21:00 | INFO | PSI loan_amount: 0.0075 (estable)
+2026-11-30 17:21:00 | INFO | PSI loan_to_value_ratio: 0.0008 (estable)
+2026-11-30 17:21:00 | INFO | PSI loan_term: 0.0003 (estable)
+2026-11-30 17:21:00 | INFO | PSI property_value: 0.0034 (estable)
+2026-11-30 17:21:00 | INFO | PSI income: 0.0047 (estable)
+2026-11-30 17:21:00 | INFO | PSI dti: 0.0040 (estable)
+2026-11-30 17:21:00 | INFO | PSI lti: 0.0052 (estable)
+2026-11-30 17:21:00 | INFO | PSI loan_type: 0.0006 (estable)
+2026-11-30 17:21:00 | INFO | PSI loan_purpose: 0.0252 (estable)
+2026-11-30 17:21:00 | INFO | PSI lien_status: 0.0013 (estable)
+2026-11-30 17:21:00 | INFO | PSI open_end_line_of_credit: 0.0002 (estable)
+2026-11-30 17:21:00 | INFO | PSI occupancy_type: 0.0007 (estable)
+2026-11-30 17:21:00 | INFO | PSI construction_method: 0.0001 (estable)
+2026-11-30 17:21:00 | INFO | PSI total_units: 0.0001 (estable)
+2026-11-30 17:21:00 | INFO | PSI has_coapplicant: 0.0001 (estable)
+2026-11-30 17:21:00 | INFO | PSI conforming_loan_limit: 0.0003 (estable)
+2026-11-30 17:21:00 | INFO | PSI PUNTAJE_DEL_MODELO: 0.0151 (estable)
+2026-11-30 17:21:00 | INFO | MÉTRICA psi_score = 0.0151
+2026-11-30 17:21:00 | INFO | MÉTRICA psi_max_feature = 0.0252
+2026-11-30 17:21:01 | INFO | Perturbación 'Ruido 5 % en ingreso': ΔAUC=-0.0002 | cambio de decisión=0.272% | hispano=0.386% no hispano=0.241%
+2026-11-30 17:21:01 | INFO | Perturbación 'Ruido 5 % en monto': ΔAUC=-0.0156 | cambio de decisión=6.015% | hispano=8.240% no hispano=5.069%
+2026-11-30 17:21:02 | INFO | Perturbación 'Ruido 5 % en valor de la propiedad': ΔAUC=-0.0160 | cambio de decisión=6.375% | hispano=8.596% no hispano=5.470%
+2026-11-30 17:21:02 | INFO | Perturbación 'Deuda/ingreso ±1 rango (±5 pts)': ΔAUC=-0.0236 | cambio de decisión=5.925% | hispano=6.367% no hispano=5.865%
+2026-11-30 17:21:02 | INFO | Perturbación 'Deuda/ingreso faltante en 10 %': ΔAUC=-0.0348 | cambio de decisión=6.905% | hispano=6.604% no hispano=7.139%
+2026-11-30 17:21:02 | INFO | SALIDA  results/tables/perturbation.csv sha256=d8e6dd6bd50468620a09f1f36a7451a522b8978f80af457d41954bd3ffc53048
+2026-11-30 17:21:02 | INFO | MÉTRICA max_flip_rate = 0.0691
+2026-11-30 17:21:02 | INFO | SALIDA  results/tables/robustness_summary.json sha256=76ec6e9242a8054cf26662d958fab9505f1963f17b1d82baf6f5a76038e913c1
+2026-11-30 17:21:02 | INFO | === Fin de corrida 20261130T212051Z-179924 | estado=ok | duración=11.46s ===

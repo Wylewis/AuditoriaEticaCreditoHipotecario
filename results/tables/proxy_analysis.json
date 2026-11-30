@@ -1,0 +1,6 @@
+{
+  "auc_infer_ethnicity_from_model_features": 0.7302880532887392,
+  "auc_infer_ethnicity_from_geography": 0.7815135596781457,
+  "spearman_score_tract_minority_selected": -0.10380229698009531,
+  "spearman_score_tract_minority_with_proxies": -0.1537797325951296
+}

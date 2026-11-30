@@ -1,0 +1,6 @@
+atributo,grupo,referencia,n,tasa_base_grupo,seleccion_grupo,tpr_grupo,fpr_grupo,ppv_grupo,tasa_base_ref,seleccion_ref,tpr_ref,fpr_ref,ppv_ref,dif_tasa_base,DIR_paridad_demografica,delta_TPR,delta_FPR,delta_PPV
+ethnicity,Hispano o latino,No hispano,46943,0.7394,0.7237,0.861,0.3343,0.8796,0.8069,0.7903,0.8967,0.3457,0.9156,-0.0675,0.9157,-0.0358,-0.0114,-0.0359
+race,Negra o afroamericana,Blanca,6908,0.7105,0.7235,0.8743,0.3535,0.8585,0.8004,0.7797,0.8873,0.3484,0.9108,-0.0899,0.9279,-0.013,0.0051,-0.0523
+race,Indígena americana o nativa de Alaska,Blanca,2903,0.6545,0.6449,0.8511,0.2542,0.8638,0.8004,0.7797,0.8873,0.3484,0.9108,-0.1459,0.827,-0.0362,-0.0941,-0.047
+sex,Mujer,Hombre,47316,0.7519,0.7117,0.8517,0.2873,0.8998,0.76,0.7514,0.88,0.3443,0.89,-0.0081,0.9471,-0.0283,-0.057,0.0098
+age_group,>74,35-44,13389,0.7266,0.6824,0.8281,0.2951,0.8818,0.7864,0.7861,0.8996,0.3684,0.8999,-0.0598,0.8681,-0.0714,-0.0733,-0.0181

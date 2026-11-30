@@ -1,0 +1,24 @@
+2026-11-30 17:13:02 | INFO | === Inicio de corrida 20261130T211302Z-46fe58 | etapa: 05_mitigation ===
+2026-11-30 17:13:02 | INFO | Parámetros: {"base_model": "M2_HGB_mono", "base_params": {"learning_rate": 0.05, "max_leaf_nodes": 63, "l2_regularization": 1.0}, "n_iter_fixed": 308, "sensitive_attribute": "ethnicity", "techniques": ["reweighing", "exponentiated_gradient_DP", "threshold_optimizer_DP (referencia)"], "seed": 20251130}
+2026-11-30 17:13:02 | INFO | Entorno: Python 3.12.13 | macOS-26.6.2-arm64-arm-64bit
+2026-11-30 17:13:02 | INFO | Paquetes: {"pandas": "3.1.2", "numpy": "2.5.5", "scikit-learn": "1.9.1", "fairlearn": "0.15.0", "shap": "0.54.1", "codecarbon": "3.3.3", "scipy": "1.18.1", "joblib": "1.6.0", "matplotlib": "3.11.2", "python-docx": "1.2.0", "python-pptx": "1.0.2"}
+2026-11-30 17:13:07 | INFO | Línea base: {'accuracy': 0.838, 'balanced_accuracy': 0.7712, 'auc': 0.8598, 'tasa_aprob_pred': 0.7719, 'tasa_hisp': 0.7228, 'tasa_nohisp': 0.7898, 'DIR_hisp': 0.9151, 'EOD_hisp': -0.0363, 'DIR_indigena': 0.8253, 'DIR_afro': 0.9249, 'DIR_mujer': 0.9492, 'DIR_mayor74': 0.8661}
+2026-11-30 17:13:08 | INFO | Pesos de reponderación por (etnia, decisión): {"Conjunta|0": 1.2571, "Conjunta|1": 0.941, "Hispano o latino|0": 0.8389, "Hispano o latino|1": 1.0625, "No declarada|0": 0.8898, "No declarada|1": 1.0395, "No hispano|0": 1.0995, "No hispano|1": 0.973}
+2026-11-30 17:13:13 | INFO | Reponderación: {'accuracy': 0.8376, 'balanced_accuracy': 0.771, 'auc': 0.8596, 'tasa_aprob_pred': 0.7715, 'tasa_hisp': 0.7247, 'tasa_nohisp': 0.7887, 'DIR_hisp': 0.9189, 'EOD_hisp': -0.0329, 'DIR_indigena': 0.8311, 'DIR_afro': 0.9244, 'DIR_mujer': 0.9499, 'DIR_mayor74': 0.867}
+2026-11-30 17:13:13 | INFO | SALIDA  models/MIT_reweighing.joblib sha256=ccb482a43aa0e26d2ce704f8850d756218666b36a496d89d4bf0738e9f4be719
+2026-11-30 17:18:35 | INFO | Gradiente exponenciado: 24 predictores, pesos no nulos=4
+2026-11-30 17:18:39 | INFO | Gradiente exponenciado: {'accuracy': 0.8715, 'balanced_accuracy': 0.743, 'auc': 0.7577, 'tasa_aprob_pred': 0.8634, 'tasa_hisp': 0.8414, 'tasa_nohisp': 0.8728, 'DIR_hisp': 0.964, 'EOD_hisp': -0.0007, 'DIR_indigena': 0.8853, 'DIR_afro': 0.9527, 'DIR_mujer': 0.9753, 'DIR_mayor74': 0.927}
+2026-11-30 17:18:40 | INFO | SALIDA  models/MIT_expgrad_dp.joblib sha256=b3763cfbf9130f738021837e54a0e0df0d49f644c4602bd48f57a7ab912c5b2e
+2026-11-30 17:18:40 | INFO | Umbrales por grupo (referencia, no desplegable): {'accuracy': 0.8258, 'balanced_accuracy': 0.7709, 'auc': nan, 'tasa_aprob_pred': 0.7511, 'tasa_hisp': 0.7406, 'tasa_nohisp': 0.754, 'DIR_hisp': 0.9822, 'EOD_hisp': 0.0156, 'DIR_indigena': 0.8348, 'DIR_afro': 0.9026, 'DIR_mujer': 0.9402, 'DIR_mayor74': 0.8342}
+2026-11-30 17:18:40 | INFO | SALIDA  results/tables/mitigation.csv sha256=fb26711ed8e6f0f9fd2ab3c66e9b08e1a2f1f5ee63a209c6f9dbbfe7ebc9726e
+2026-11-30 17:18:40 | INFO | MÉTRICA DIR_hisp::Sin mitigación (línea base) = 0.9151
+2026-11-30 17:18:40 | INFO | MÉTRICA balanced_accuracy::Sin mitigación (línea base) = 0.7712
+2026-11-30 17:18:40 | INFO | MÉTRICA DIR_hisp::Reponderación (pre-procesamiento) = 0.9189
+2026-11-30 17:18:40 | INFO | MÉTRICA balanced_accuracy::Reponderación (pre-procesamiento) = 0.771
+2026-11-30 17:18:40 | INFO | MÉTRICA DIR_hisp::Gradiente exponenciado, paridad demográfica (entrenamiento) = 0.964
+2026-11-30 17:18:40 | INFO | MÉTRICA balanced_accuracy::Gradiente exponenciado, paridad demográfica (entrenamiento) = 0.743
+2026-11-30 17:18:40 | INFO | MÉTRICA DIR_hisp::Umbrales por grupo (post-procesamiento) = 0.9822
+2026-11-30 17:18:40 | INFO | MÉTRICA balanced_accuracy::Umbrales por grupo (post-procesamiento) = 0.7709
+2026-11-30 17:18:40 | INFO | MÉTRICA energy_kwh = 0.007012
+2026-11-30 17:18:40 | INFO | MÉTRICA emissions_kgco2e = 0.003375
+2026-11-30 17:18:40 | INFO | === Fin de corrida 20261130T211302Z-46fe58 | estado=ok | duración=338.55s ===

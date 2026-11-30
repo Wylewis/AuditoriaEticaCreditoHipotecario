@@ -1,0 +1,52 @@
+2026-11-30 17:12:22 | INFO | === Inicio de corrida 20261130T211222Z-a747f3 | etapa: 04_fairness ===
+2026-11-30 17:12:22 | INFO | Parámetros: {"selected_model": "M2_HGB_mono", "bootstrap": 500, "reference_groups": {"ethnicity": "No hispano", "race": "Blanca", "sex": "Hombre", "age_group": "35-44"}, "min_group_n": 300, "four_fifths": 0.8, "seed": 20251130}
+2026-11-30 17:12:22 | INFO | Entorno: Python 3.12.13 | macOS-26.6.2-arm64-arm-64bit
+2026-11-30 17:12:22 | INFO | Paquetes: {"pandas": "3.1.2", "numpy": "2.5.5", "scikit-learn": "1.9.1", "fairlearn": "0.15.0", "shap": "0.54.1", "codecarbon": "3.3.3", "scipy": "1.18.1", "joblib": "1.6.0", "matplotlib": "3.11.2", "python-docx": "1.2.0", "python-pptx": "1.0.2"}
+2026-11-30 17:12:22 | INFO | ENTRADA data/processed/predictions.parquet sha256=9cf9467c97de49dafabe668de9794819345c0fc8adb649a965c4c4e9471e54c6
+2026-11-30 17:12:23 | INFO | [M2_HGB_mono | test_2024] ethnicity: Hispano o latino vs No hispano | DIR_pred=0.9296 IC95=[0.9143, 0.9461] | DIR_obs=0.9157 | EOD=-0.0108 | 4/5 OK
+2026-11-30 17:12:23 | INFO | [M2_HGB_mono | test_2024] race: Asiática vs Blanca | DIR_pred=1.0588 IC95=[1.0299, 1.0821] | DIR_obs=1.026 | EOD=0.0462 | 4/5 OK
+2026-11-30 17:12:23 | INFO | [M2_HGB_mono | test_2024] race: Negra o afroamericana vs Blanca | DIR_pred=0.9003 IC95=[0.8612, 0.9327] | DIR_obs=0.8736 | EOD=-0.005 | 4/5 OK
+2026-11-30 17:12:23 | INFO | [M2_HGB_mono | test_2024] race: Indígena americana o nativa de Alaska vs Blanca | DIR_pred=0.7752 IC95=[0.7056, 0.8419] | DIR_obs=0.792 | EOD=-0.0816 | 4/5 NO CUMPLE
+2026-11-30 17:12:23 | INFO | [M2_HGB_mono | test_2024] sex: Mujer vs Hombre | DIR_pred=0.956 IC95=[0.9396, 0.9724] | DIR_obs=0.9846 | EOD=-0.0193 | 4/5 OK
+2026-11-30 17:12:23 | INFO | [M2_HGB_mono | test_2024] age_group: 45-54 vs 35-44 | DIR_pred=0.9762 IC95=[0.9585, 0.9928] | DIR_obs=0.9823 | EOD=-0.0157 | 4/5 OK
+2026-11-30 17:12:23 | INFO | [M2_HGB_mono | test_2024] age_group: 25-34 vs 35-44 | DIR_pred=1.0796 IC95=[1.0621, 1.0963] | DIR_obs=1.0831 | EOD=0.0245 | 4/5 OK
+2026-11-30 17:12:23 | INFO | [M2_HGB_mono | test_2024] age_group: 55-64 vs 35-44 | DIR_pred=0.9727 IC95=[0.9543, 0.9923] | DIR_obs=0.9989 | EOD=-0.0203 | 4/5 OK
+2026-11-30 17:12:23 | INFO | [M2_HGB_mono | test_2024] age_group: 65-74 vs 35-44 | DIR_pred=0.9235 IC95=[0.8991, 0.9434] | DIR_obs=0.9597 | EOD=-0.0567 | 4/5 OK
+2026-11-30 17:12:23 | INFO | [M2_HGB_mono | test_2024] age_group: >74 vs 35-44 | DIR_pred=0.8486 IC95=[0.8183, 0.8806] | DIR_obs=0.9123 | EOD=-0.0893 | 4/5 OK
+2026-11-30 17:12:23 | INFO | [M2_HGB_mono | test_2024] age_group: <25 vs 35-44 | DIR_pred=1.1268 IC95=[1.0968, 1.1546] | DIR_obs=1.097 | EOD=0.0449 | 4/5 OK
+2026-11-30 17:12:24 | INFO | [M2_HGB_mono | deploy_2025] ethnicity: Hispano o latino vs No hispano | DIR_pred=0.9157 IC95=[0.9099, 0.9218] | DIR_obs=0.9163 | EOD=-0.0358 | 4/5 OK
+2026-11-30 17:12:25 | INFO | [M2_HGB_mono | deploy_2025] race: Asiática vs Blanca | DIR_pred=1.0484 IC95=[1.0381, 1.0595] | DIR_obs=1.0016 | EOD=0.0514 | 4/5 OK
+2026-11-30 17:12:25 | INFO | [M2_HGB_mono | deploy_2025] race: Negra o afroamericana vs Blanca | DIR_pred=0.9279 IC95=[0.9128, 0.9408] | DIR_obs=0.8876 | EOD=-0.013 | 4/5 OK
+2026-11-30 17:12:26 | INFO | [M2_HGB_mono | deploy_2025] race: Indígena americana o nativa de Alaska vs Blanca | DIR_pred=0.827 IC95=[0.8065, 0.8487] | DIR_obs=0.8177 | EOD=-0.0362 | 4/5 OK
+2026-11-30 17:12:26 | INFO | [M2_HGB_mono | deploy_2025] race: Nativa de Hawái o islas del Pacífico vs Blanca | DIR_pred=0.8693 IC95=[0.825, 0.9156] | DIR_obs=0.9026 | EOD=-0.0595 | 4/5 OK
+2026-11-30 17:12:27 | INFO | [M2_HGB_mono | deploy_2025] race: Dos o más razas minoritarias vs Blanca | DIR_pred=0.9469 IC95=[0.8957, 1.0045] | DIR_obs=0.9086 | EOD=0.0365 | 4/5 OK
+2026-11-30 17:12:27 | INFO | [M2_HGB_mono | deploy_2025] sex: Mujer vs Hombre | DIR_pred=0.9471 IC95=[0.9405, 0.9539] | DIR_obs=0.9893 | EOD=-0.0283 | 4/5 OK
+2026-11-30 17:12:28 | INFO | [M2_HGB_mono | deploy_2025] age_group: 45-54 vs 35-44 | DIR_pred=0.9794 IC95=[0.9732, 0.9868] | DIR_obs=0.9833 | EOD=-0.0097 | 4/5 OK
+2026-11-30 17:12:28 | INFO | [M2_HGB_mono | deploy_2025] age_group: 55-64 vs 35-44 | DIR_pred=0.9661 IC95=[0.9595, 0.973] | DIR_obs=0.9845 | EOD=-0.0165 | 4/5 OK
+2026-11-30 17:12:28 | INFO | [M2_HGB_mono | deploy_2025] age_group: 25-34 vs 35-44 | DIR_pred=1.049 IC95=[1.0423, 1.0557] | DIR_obs=1.0631 | EOD=0.0146 | 4/5 OK
+2026-11-30 17:12:29 | INFO | [M2_HGB_mono | deploy_2025] age_group: 65-74 vs 35-44 | DIR_pred=0.9273 IC95=[0.9189, 0.9359] | DIR_obs=0.9774 | EOD=-0.0442 | 4/5 OK
+2026-11-30 17:12:29 | INFO | [M2_HGB_mono | deploy_2025] age_group: >74 vs 35-44 | DIR_pred=0.8681 IC95=[0.8567, 0.8791] | DIR_obs=0.924 | EOD=-0.0714 | 4/5 OK
+2026-11-30 17:12:29 | INFO | [M2_HGB_mono | deploy_2025] age_group: <25 vs 35-44 | DIR_pred=1.0564 IC95=[1.0449, 1.0676] | DIR_obs=1.0774 | EOD=0.015 | 4/5 OK
+2026-11-30 17:12:29 | INFO | [M1_LR | test_2024] ethnicity: Hispano o latino vs No hispano | DIR_pred=0.9278 IC95=[0.9137, 0.9419] | DIR_obs=0.9157 | EOD=-0.0252 | 4/5 OK
+2026-11-30 17:12:31 | INFO | [M1_LR | deploy_2025] ethnicity: Hispano o latino vs No hispano | DIR_pred=0.9186 IC95=[0.9133, 0.9243] | DIR_obs=0.9163 | EOD=-0.0419 | 4/5 OK
+2026-11-30 17:12:36 | INFO | [M3_HGB | test_2024] ethnicity: Hispano o latino vs No hispano | DIR_pred=0.9307 IC95=[0.9168, 0.9474] | DIR_obs=0.9157 | EOD=-0.0105 | 4/5 OK
+2026-11-30 17:12:37 | INFO | [M3_HGB | deploy_2025] ethnicity: Hispano o latino vs No hispano | DIR_pred=0.9177 IC95=[0.9119, 0.9236] | DIR_obs=0.9163 | EOD=-0.0302 | 4/5 OK
+2026-11-30 17:12:42 | INFO | [X_HGB_mono_proxies | test_2024] ethnicity: Hispano o latino vs No hispano | DIR_pred=0.9254 IC95=[0.9108, 0.9401] | DIR_obs=0.9157 | EOD=-0.013 | 4/5 OK
+2026-11-30 17:12:44 | INFO | [X_HGB_mono_proxies | deploy_2025] ethnicity: Hispano o latino vs No hispano | DIR_pred=0.9065 IC95=[0.9009, 0.912] | DIR_obs=0.9163 | EOD=-0.0432 | 4/5 OK
+2026-11-30 17:12:49 | INFO | SALIDA  results/tables/fairness_group_metrics.csv sha256=bb67584e0e446e4d19c42d0af1d1717201a2bd8b46d920829249cf6e22c1eeba
+2026-11-30 17:12:49 | INFO | SALIDA  results/tables/fairness_contrasts.csv sha256=f0ee265351989f14247fa6c9b97bd6a05158a79e7e3c268286133525ee97d440
+2026-11-30 17:12:49 | INFO | MÉTRICA n_contrasts_selected_deploy = 13
+2026-11-30 17:12:49 | INFO | MÉTRICA n_fail_four_fifths_selected_deploy = 0
+2026-11-30 17:12:49 | INFO | MÉTRICA min_DIR_selected_deploy = 0.827
+2026-11-30 17:12:49 | INFO | MÉTRICA DIR_hisp_selected_deploy = 0.9157
+2026-11-30 17:12:49 | INFO | MÉTRICA DIR_hisp_observed_deploy = 0.9163
+2026-11-30 17:12:49 | INFO | MÉTRICA EOD_hisp_selected_deploy = -0.0358
+2026-11-30 17:12:52 | INFO | Brecha condicionada [decision_historica_2025] OR hispano vs no hispano = 0.802 (IC95 0.777-0.828, p=2.36e-43); pseudo-R2=0.218
+2026-11-30 17:12:55 | INFO | Brecha condicionada [decision_modelo_M2_HGB_mono_2025] OR hispano vs no hispano = 1.008 (IC95 0.972-1.044, p=6.84e-01); pseudo-R2=0.437
+2026-11-30 17:12:55 | INFO | SALIDA  results/tables/conditional_gap.csv sha256=274c3b3fbe247f6362ecbc13ebefc3b8b33ca36a21147db6b4420157dee13b37
+2026-11-30 17:12:57 | INFO | MÉTRICA auc_infer_ethnicity_from_model_features = 0.7303
+2026-11-30 17:13:00 | INFO | MÉTRICA auc_infer_ethnicity_from_geography = 0.7815
+2026-11-30 17:13:00 | INFO | MÉTRICA spearman_score_vs_tract_minority_selected = -0.1038
+2026-11-30 17:13:00 | INFO | MÉTRICA spearman_score_vs_tract_minority_with_proxies = -0.1538
+2026-11-30 17:13:00 | INFO | SALIDA  results/tables/proxy_analysis.json sha256=b2bb8f9cf368ba68f01856a4d5b34743976da7d3f4c64fb817fd712ffdb7780d
+2026-11-30 17:13:00 | INFO | === Fin de corrida 20261130T211222Z-a747f3 | estado=ok | duración=37.98s ===
