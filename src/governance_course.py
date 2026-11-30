@@ -24,7 +24,7 @@ def doc_course_framework(R, K, C, n, pct):
     p = R["perf"].set_index(["model", "split"])
     principles = [
         ("Beneficencia", "Decisiones más rápidas y consistentes; elimina la brecha condicionada de las decisiones humanas", f"OR hispano {n(K['or_hist'])} (humanos) frente a {n(K['or_mod'])} (modelo)", "Con la no maleficencia: aprobar más no siempre beneficia", "Se mantiene la tasa histórica de aprobación"),
-        ("No maleficencia", "Evitar tanto la exclusión injusta como el sobreendeudamiento", f"Se descartó la paridad forzada que aprobaba al {pct(eg.tasa_aprob_pred)}", "Con la equidad (paridad demográfica)", "Prioridad al daño real sobre la paridad estadística"),
+        ("No maleficencia", "Evitar tanto la exclusión injusta como el sobreendeudamiento", f"Con el mismo número de créditos, la paridad forzada excluiría a {n(K['cap_eg'].solventes_excluidos_FN - K['cap_base'].solventes_excluidos_FN, 0)} solicitantes solventes más", "Con la equidad (paridad demográfica)", "Prioridad al daño real sobre la paridad estadística"),
         ("Autonomía", "El solicitante puede pedir revisión, aportar información y apelar", "Carta de explicación y canal de reclamación", "Con la eficiencia de la automatización", "Ninguna decisión adversa es automática"),
         ("Justicia", "Corregir la discriminación no explicada sin ignorar la desigualdad estructural", "Brecha condicionada no significativa en el modelo", "Con la precisión: la desigualdad está en las variables legítimas", "Se documenta y se derivan medidas sociales fuera del modelo"),
         ("Equidad", "Métricas de paridad por grupo, interseccionales y en el peor subgrupo", f"DIR mínimo {n(K['min_dir'])}; peor AUC {n(C['worst_group']['auc'])}", "Teorema de imposibilidad", "Métrica rectora: igualdad de oportunidades más un piso DIR ≥ 0,80"),
@@ -97,7 +97,8 @@ Los principios no son una lista de verificación estática: aplicar uno afecta a
 ## 9. Dilemas (trade-offs) deliberados y documentados
 - **Precisión frente a interpretabilidad.**
   - Opciones: la regresión logística, una caja de cristal, logra AUC {n(p.loc[('M1_LR','deploy_2025'),'auc'])}; el boosting monótono, {n(K['auc_dep'])}; el boosting sin restricciones, {n(p.loc[('M3_HGB','deploy_2025'),'auc'])}.
-  - Decisión: el término medio, monotonía verificable más explicaciones SHAP fieles.
+  - Costo en personas, con el mismo número de créditos ({n(K['k_obs'], 0)}): el modelo monótono excluye a {n(K['cap_base'].solventes_excluidos_FN - K['cap_m3'].solventes_excluidos_FN, 0)} solicitantes solventes más que el boosting sin restricciones y a {n(K['cap_lr'].solventes_excluidos_FN - K['cap_base'].solventes_excluidos_FN, 0)} menos que la regresión logística.
+  - Decisión: el término medio, monotonía verificable más explicaciones SHAP fieles. El costo de la interpretabilidad queda declarado, no oculto.
   - Advertencia del curso: en decisiones críticas conviene priorizar modelos intrínsecamente interpretables. La regresión logística se conserva como modelo de contraste para auditorías.
 - **Utilidad frente a privacidad.** Las variables geográficas aumentan la exposición (permiten inferir la etnia con AUC {n(K['proxy_geo'])}) sin mejorar la predicción, por lo que se eliminan.
 - **Automatización frente a autonomía humana.** Revisar el {pct(K['bands'].loc['B','participacion'] + K['bands'].loc['C','participacion'])} de los casos crea un cuello de botella, que se acepta porque la decisión altera trayectorias de vida.
@@ -213,11 +214,12 @@ El modelo de Arizona se aplicó a {n(d['n'], 0).replace(',000','')} solicitudes 
 |---|---|
 | AUC | {n(d['auc'])}, igual que en Arizona ({n(K['auc_dep'])}). Lo mismo para hispanos ({n(d['auc_hisp'])}) y no hispanos ({n(d['auc_nohisp'])}) |
 | ECE | {n(d['ece'])} |
-| Tasa de aprobación | Prevista {pct(d['tasa_pred'])}, observada {pct(d['tasa_obs'])}: el sistema se vuelve más restrictivo |
-| DIR hispano / no hispano | Modelo {n(d['DIR_hisp_pred'])}, datos {n(d['DIR_hisp_obs'])}: **amplificación de {n(d['DIR_hisp_obs'] - d['DIR_hisp_pred'])}** |
+| Tasa de aprobación | Prevista {pct(d['tasa_pred'])}, observada {pct(d['tasa_obs'])}: con el umbral de Arizona el sistema concede {n(K['nm_hist'].aprobaciones - K['nm_thr'].aprobaciones, 0)} créditos menos |
+| DIR hispano / no hispano con el umbral de Arizona | Modelo {n(d['DIR_hisp_pred'])}, datos {n(d['DIR_hisp_obs'])} |
+| DIR hispano / no hispano **a igual número de créditos** ({n(K['nm_hist'].aprobaciones, 0)}) | Modelo {n(K['nm_cap'].DIR_hisp)}, datos {n(K['nm_hist'].DIR_hisp)}: **amplificación de {n(K['nm_hist'].DIR_hisp - K['nm_cap'].DIR_hisp)} atribuible al modelo** |
 | AUROC del detector OOD entre Arizona y Nuevo México | {n(d['auroc_az_vs_nm'])}: la población es parecida y el detector no la distingue |
 
-**Conclusión:** un buen AUC no garantiza un comportamiento justo en otra población. El sistema **no debe usarse fuera de Arizona sin recalibrar el umbral y repetir la auditoría**. El detector OOD no basta para advertirlo.
+**Conclusión:** un buen AUC no garantiza un comportamiento justo en otra población. Aun concediendo el mismo número de créditos que la práctica local, el modelo amplía la brecha étnica: recalibrar el umbral al volumen local reduce la amplificación, pero no la elimina. El sistema **no debe usarse fuera de Arizona sin recalibrar y repetir la auditoría**. El detector OOD no basta para advertirlo.
 
 ## 6. Auditoría de memorización (privacidad del modelo)
 - **Brecha de generalización:** AUC de {n(mm['auc_train'])} en entrenamiento frente a {n(mm['auc_holdout'])} fuera de la muestra (diferencia {n(mm['gap_auc'])}); log-loss de {n(mm['logloss_train'])} frente a {n(mm['logloss_holdout'])}.
@@ -250,6 +252,10 @@ def doc_bias(R, K, C, n, pct):
     sw = C["sweep"]
     swr = "\n".join(f"| {n(r.umbral, 4) if r.elegido else n(r.umbral, 2)}{' (elegido)' if r.elegido else ''} | {pct(r.tasa_aprobacion)} | {pct(r.fpr_sobreendeudamiento)} | {pct(r.fnr_exclusion)} | {pct(r.fnr_hisp)} / {pct(r.fnr_nohisp)} | {n(r.DIR_hisp)} |" for i, r in enumerate(sw.itertuples()) if (round(r.umbral * 1000) % 50 == 0) or r.elegido)
     a = C["asymmetry"]
+    capdf = K["cap"].reset_index()
+    capdf = capdf[~capdf.politica.isin(["Modelo con su umbral de decisión", "Regresión logística, igual capacidad",
+                                         "Boosting sin restricciones, igual capacidad"])]
+    cap_rows = "\n".join(f"| {r.politica.replace(', igual capacidad', '').replace(' a igual capacidad que la historia', ' (base)')} | {n(r.solventes_excluidos_FN, 0)} | {n(r.FN_hisp, 0)} | {n(r.FN_nohisp, 0)} | {n(r.aprobados_rechazados_hist_FP, 0)} | {n(r.DIR_hisp)} | {n(r.DIR_mujer)} | {n(r.DIR_mayor74)} | {n(r.exactitud_balanceada)} |" for r in capdf.itertuples())
     wg = C["wg"].head(5)
     wgr = "\n".join(f"| {r.grupo} | {n(r.n, 0)} | {n(r.auc)} | {n(r.exactitud_balanceada)} | {n(r.ece)} |" for r in wg.itertuples())
     return f"""
@@ -310,6 +316,26 @@ Elegir el umbral es una **declaración de valores morales**, no un problema de i
   - supervisión humana con contestabilidad.
 
 Además, la entidad puede ofrecer **programas de apoyo al pago inicial** fuera del modelo.
+
+## 7. Comparación a igual capacidad: el mismo número de créditos
+Una política "más equitativa" solo puede atribuirse a la equidad si se compara con la línea base **concediendo exactamente el mismo número de créditos**. Si no, la mejora de una brecha puede esconder dos cosas:
+- más personas solventes excluidas en total;
+- un simple cambio en el volumen aprobado.
+
+Por eso todas las estrategias se comparan aquí con los **{n(K['k_obs'], 0)} créditos** que se concedieron en 2025, y se reportan **conteos absolutos**, no solo tasas.
+
+| Política (todas con {n(K['k_obs'], 0)} créditos) | Solventes excluidos | Hispanos excluidos | No hispanos excluidos | Aprobados que la historia rechazó | DIR hispano | DIR mujer | DIR mayor de 74 | Exactitud balanceada |
+|---|---|---|---|---|---|---|---|---|
+{cap_rows}
+
+Con el mismo número de créditos que la historia, cada aprobación indebida implica una exclusión indebida. Por eso las columnas de solventes excluidos y de aprobados que la historia rechazó coinciden.
+
+Lectura:
+- **Modelo base:** con el mismo volumen que la historia no amplifica la brecha étnica ({n(K['cap_base'].DIR_hisp)} frente a {n(K['cap_hist'].DIR_hisp)}), pero sí la de mujeres y mayores de 74 años.
+- **Reponderación:** mejora levemente todo ({n(K['cap_base'].solventes_excluidos_FN - K['cap_rw'].solventes_excluidos_FN, 0)} solventes excluidos menos, DIR {n(K['cap_rw'].DIR_hisp)}). Es una mejora marginal, sin costo.
+- **Gradiente exponenciado:** sube la paridad a {n(K['cap_eg'].DIR_hisp)}, pero **excluye a {n(K['cap_eg'].solventes_excluidos_FN - K['cap_base'].solventes_excluidos_FN, 0)} solicitantes solventes más** que el modelo base. Baja {n(K['cap_base'].FN_hisp - K['cap_eg'].FN_hisp, 0)} exclusiones hispanas a costa de {n(K['cap_eg'].FN_nohisp - K['cap_base'].FN_nohisp, 0)} no hispanas. La brecha se cierra sobre todo porque empeora la situación de los no hispanos, más que por la mejora de los hispanos.
+- **Umbrales por grupo:** logran la paridad ({n(K['cap_gt'].DIR_hisp)}) redistribuyendo errores: {n(K['cap_base'].FN_hisp - K['cap_gt'].FN_hisp, 0)} exclusiones hispanas menos y {n(K['cap_gt'].FN_nohisp - K['cap_base'].FN_nohisp, 0)} no hispanas más ({n(K['cap_gt'].solventes_excluidos_FN - K['cap_base'].solventes_excluidos_FN, 0)} más en total). Además usan la etnia en cada decisión y empeoran el DIR de mayores de 74 años ({n(K['cap_gt'].DIR_mayor74)}).
+- **Con su umbral:** el modelo concede {n(K['k_gap'], 0)} créditos menos que la práctica de 2025. Por eso las brechas medidas con ese umbral (DIR mayor de 74 de {n(K['dir_74'])}) son algo mayores que a igual capacidad. Ese efecto de volumen se corrige recalibrando el umbral.
 """
 
 
@@ -392,9 +418,9 @@ def doc_social(R, K, C, n, pct):
   - reproduce la brecha que explican las diferencias de ahorro y deuda (DIR {n(K['dir_h'])});
   - no debe presentarse como neutral, porque automatizarla a escala podría consolidarla;
   - por eso se acompaña de seguimiento y de propuestas de política fuera del modelo.
-- **Personas mayores y mujeres:** sufren una leve amplificación de la brecha. La alerta para mayores de 74 años está activa y sus rechazos tienen segunda revisión.
+- **Personas mayores y mujeres:** sufren una leve amplificación de la brecha, que persiste a igual número de créditos ({n(K['cap_base'].DIR_mayor74)} y {n(K['cap_base'].DIR_mujer)} frente a {n(K['cap_hist'].DIR_mayor74)} y {n(K['cap_hist'].DIR_mujer)}). La alerta para mayores de 74 años está activa y sus rechazos tienen segunda revisión.
 - **Confianza:** la contestabilidad (explicación más apelación) y la transparencia sobre los compromisos elegidos son la base de la confianza, más que la precisión.
-- **Riesgo territorial:** en otra población, Nuevo México, la brecha étnica se amplía ({n(C['domain']['DIR_hisp_pred'])} frente a {n(C['domain']['DIR_hisp_obs'])}). Trasladar el sistema sin auditar dañaría a comunidades enteras.
+- **Riesgo territorial:** en otra población, Nuevo México, la brecha étnica se amplía incluso concediendo los mismos créditos que la práctica local ({n(K['nm_cap'].DIR_hisp)} frente a {n(K['nm_hist'].DIR_hisp)}). Trasladar el sistema sin auditar dañaría a comunidades enteras.
 
 ## 2. Impacto en el trabajo
 Según la evidencia que revisa el curso sobre el mercado laboral:
@@ -433,7 +459,7 @@ def doc_verdict(R, K, C, n, pct):
 |---|---|---|
 | Decisión totalmente automatizada (HOOTL) | **No** | Alto riesgo, art. 22 RGPD, asimetría del error contra solicitantes hispanos (FNR {pct(C['asymmetry']['fnr_hisp'])} frente a {pct(C['asymmetry']['fnr_nohisp'])}) |
 | Herramienta de apoyo con supervisión humana (HITL), en Arizona | **Sí, con condiciones** | Desempeño fuera de tiempo (AUC {n(K['auc_dep'])}), sin brecha condicionada, regla 4/5 cumplida, explicaciones fieles, sin memorización |
-| Uso en otra población (por ejemplo, Nuevo México) sin recalibrar | **No** | La brecha étnica se amplía a {n(C['domain']['DIR_hisp_pred'])} frente a {n(C['domain']['DIR_hisp_obs'])} observada |
+| Uso en otra población (por ejemplo, Nuevo México) sin recalibrar | **No** | Aun con el mismo número de créditos, la brecha étnica se amplía ({n(K['nm_cap'].DIR_hisp)} frente a {n(K['nm_hist'].DIR_hisp)} observada) |
 
 ## Condiciones obligatorias para el despliegue
 1. Supervisión humana en las franjas B y C y en todo caso escalado por validación u OOD, con revisión a ciegas en la franja B.
@@ -443,7 +469,7 @@ def doc_verdict(R, K, C, n, pct):
    - alerta si la brecha se amplía más de 0,05;
    - la alerta para mayores de 74 años está **activa** desde la línea base, con segunda revisión obligatoria;
    - se vigilan además el FNR de solicitantes hispanos y el DIR de mujeres.
-4. Recalibración y nueva auditoría completa antes de usarlo en otro territorio o con nuevas variables.
+4. Recalibración del umbral para conceder el mismo volumen de créditos que la práctica vigente (en 2025 el modelo concedería {n(K['k_gap'], 0)} menos), y nueva auditoría completa antes de usarlo en otro territorio o con nuevas variables. Toda política de equidad se evalúa a igual número de créditos, con conteos de personas excluidas.
 5. Incorporar el puntaje crediticio y el historial de pagos, con una nueva auditoría, para reducir el sesgo de etiqueta y de variable omitida.
 6. Consulta previa con organizaciones de consumidores y representantes de los grupos afectados.
 7. Pruebas adversariales dirigidas (*gaming*) y verificación documental de los datos declarados.

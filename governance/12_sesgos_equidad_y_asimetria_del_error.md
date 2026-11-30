@@ -72,3 +72,27 @@ Elegir el umbral es una **declaración de valores morales**, no un problema de i
   - supervisión humana con contestabilidad.
 
 Además, la entidad puede ofrecer **programas de apoyo al pago inicial** fuera del modelo.
+
+## 7. Comparación a igual capacidad: el mismo número de créditos
+Una política "más equitativa" solo puede atribuirse a la equidad si se compara con la línea base **concediendo exactamente el mismo número de créditos**. Si no, la mejora de una brecha puede esconder dos cosas:
+- más personas solventes excluidas en total;
+- un simple cambio en el volumen aprobado.
+
+Por eso todas las estrategias se comparan aquí con los **172.614 créditos** que se concedieron en 2025, y se reportan **conteos absolutos**, no solo tasas.
+
+| Política (todas con 172.614 créditos) | Solventes excluidos | Hispanos excluidos | No hispanos excluidos | Aprobados que la historia rechazó | DIR hispano | DIR mujer | DIR mayor de 74 | Exactitud balanceada |
+|---|---|---|---|---|---|---|---|---|
+| Decisiones históricas (observadas) | 0 | 0 | 0 | 0 | 0,916 | 0,989 | 0,924 | 1,000 |
+| Modelo (base) | 17.015 | 4.267 | 9.465 | 17.015 | 0,921 | 0,951 | 0,882 | 0,769 |
+| Reponderación | 16.995 | 4.196 | 9.482 | 16.995 | 0,924 | 0,954 | 0,880 | 0,769 |
+| Gradiente exponenciado | 19.555 | 4.016 | 11.582 | 19.555 | 0,959 | 0,974 | 0,916 | 0,735 |
+| Umbrales por grupo (paridad) | 17.197 | 2.767 | 11.110 | 17.197 | 1,000 | 0,948 | 0,864 | 0,767 |
+
+Con el mismo número de créditos que la historia, cada aprobación indebida implica una exclusión indebida. Por eso las columnas de solventes excluidos y de aprobados que la historia rechazó coinciden.
+
+Lectura:
+- **Modelo base:** con el mismo volumen que la historia no amplifica la brecha étnica (0,921 frente a 0,916), pero sí la de mujeres y mayores de 74 años.
+- **Reponderación:** mejora levemente todo (20 solventes excluidos menos, DIR 0,924). Es una mejora marginal, sin costo.
+- **Gradiente exponenciado:** sube la paridad a 0,959, pero **excluye a 2.540 solicitantes solventes más** que el modelo base. Baja 251 exclusiones hispanas a costa de 2.117 no hispanas. La brecha se cierra sobre todo porque empeora la situación de los no hispanos, más que por la mejora de los hispanos.
+- **Umbrales por grupo:** logran la paridad (1,000) redistribuyendo errores: 1.500 exclusiones hispanas menos y 1.645 no hispanas más (182 más en total). Además usan la etnia en cada decisión y empeoran el DIR de mayores de 74 años (0,864).
+- **Con su umbral:** el modelo concede 2.999 créditos menos que la práctica de 2025. Por eso las brechas medidas con ese umbral (DIR mayor de 74 de 0,868) son algo mayores que a igual capacidad. Ese efecto de volumen se corrige recalibrando el umbral.

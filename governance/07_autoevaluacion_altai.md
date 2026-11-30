@@ -22,8 +22,8 @@ El sistema se evaluó frente a los cuatro principios del HLEG:
 | 5. Diversidad, no discriminación y equidad | ¿Se evaluaron y mitigaron los sesgos? | DIR hispano 0,916; 0 incumplimientos 4/5 en 2025; brecha condicionada no significativa; tres técnicas de mitigación comparadas | Cumple con observaciones |
 | 5. Diversidad, no discriminación y equidad | ¿Se consultó a las partes interesadas? | Revisión documental de la normativa y la literatura. Pendiente: consulta con personas solicitantes y organizaciones de consumidores antes de un uso real | Cumple con observaciones |
 | 5. Diversidad, no discriminación y equidad | ¿Accesibilidad y diseño universal? | Carta en lenguaje claro; se recomienda ofrecerla en español e inglés y en formato accesible | Cumple |
-| 6. Bienestar social y ambiental | ¿Se midió el impacto ambiental? | 18,8 Wh y 9,05 g CO₂e (codecarbon, red de Bolivia) | Cumple |
-| 6. Bienestar social y ambiental | ¿Impacto en el trabajo y la sociedad? | Reorienta el trabajo de analistas hacia los casos difíciles. Se descartó la paridad forzada porque aprobaba al 86,3 % de los solicitantes, con riesgo de sobreendeudamiento | Cumple |
+| 6. Bienestar social y ambiental | ¿Se midió el impacto ambiental? | 18,0 Wh y 8,67 g CO₂e (codecarbon, red de Bolivia) | Cumple |
+| 6. Bienestar social y ambiental | ¿Impacto en el trabajo y la sociedad? | Reorienta el trabajo de analistas hacia los casos difíciles. Se descartó la paridad forzada porque, con el mismo número de créditos, excluía a 2.540 solicitantes solventes más | Cumple |
 | 7. Rendición de cuentas | ¿El sistema es auditable por terceros? | Código, datos públicos, registros y anexo de verificación permiten una auditoría externa completa | Cumple |
 | 7. Rendición de cuentas | ¿Existe gestión de riesgos y mecanismo de reparación? | Registro de riesgos (art. 9), FRIA, canal de reclamación y revisión por segunda persona analista | Cumple |
 

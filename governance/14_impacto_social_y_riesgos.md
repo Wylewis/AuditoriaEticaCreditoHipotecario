@@ -8,9 +8,9 @@
   - reproduce la brecha que explican las diferencias de ahorro y deuda (DIR 0,916);
   - no debe presentarse como neutral, porque automatizarla a escala podría consolidarla;
   - por eso se acompaña de seguimiento y de propuestas de política fuera del modelo.
-- **Personas mayores y mujeres:** sufren una leve amplificación de la brecha. La alerta para mayores de 74 años está activa y sus rechazos tienen segunda revisión.
+- **Personas mayores y mujeres:** sufren una leve amplificación de la brecha, que persiste a igual número de créditos (0,882 y 0,951 frente a 0,924 y 0,989). La alerta para mayores de 74 años está activa y sus rechazos tienen segunda revisión.
 - **Confianza:** la contestabilidad (explicación más apelación) y la transparencia sobre los compromisos elegidos son la base de la confianza, más que la precisión.
-- **Riesgo territorial:** en otra población, Nuevo México, la brecha étnica se amplía (0,849 frente a 0,905). Trasladar el sistema sin auditar dañaría a comunidades enteras.
+- **Riesgo territorial:** en otra población, Nuevo México, la brecha étnica se amplía incluso concediendo los mismos créditos que la práctica local (0,872 frente a 0,905). Trasladar el sistema sin auditar dañaría a comunidades enteras.
 
 ## 2. Impacto en el trabajo
 Según la evidencia que revisa el curso sobre el mercado laboral:
@@ -25,7 +25,7 @@ Para este sistema:
   - medir el desplazamiento de tareas.
 
 ## 3. Impacto ambiental
-El pipeline completo consumió **18,8 Wh** (9,1 g CO₂e, estimación de codecarbon con la red eléctrica de Bolivia). Es un costo ecológico mínimo frente a modelos masivos.
+El pipeline completo consumió **18,0 Wh** (8,7 g CO₂e, estimación de codecarbon con la red eléctrica de Bolivia). Es un costo ecológico mínimo frente a modelos masivos.
 
 ## 4. Riesgos principales (resumen del registro, documento 04)
 | Riesgo | Nivel residual |

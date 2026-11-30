@@ -315,7 +315,9 @@ def main():
             list(shp.nombre), {"SHAP medio absoluto": [float(v) for v in shp.shap_medio_abs]}, horizontal=True, number_format="0.00",
             legend=False, height_cm=8.5, gap_width=40,
             note="Método de permutación sobre 3.000 solicitudes de 2025 con 200 de fondo; aditividad verificada (error < 1e-13).")
-    for name, title in [("mitigation.csv", "Comparación de estrategias de mitigación (población de despliegue 2025)"),
+    for name, title in [("equal_capacity_comparison.csv", "Comparación a igual capacidad: todas las políticas con el mismo número de créditos que la historia (2025), con conteos absolutos"),
+                        ("domain_equal_capacity.csv", "Nuevo México: decisiones históricas, modelo con umbral de Arizona y modelo a igual capacidad"),
+                        ("mitigation.csv", "Referencia: estrategias de mitigación con su propio umbral (volúmenes distintos; no permite atribuir efectos a la equidad)"),
                         ("shap_global.csv", "Importancia global SHAP del modelo seleccionado"),
                         ("shap_gap_ethnicity.csv", "Descomposición SHAP de la brecha hispano / no hispano"),
                         ("counterfactual_burden_ethnicity.csv", "Carga contrafactual por etnia (muestra de 2.000 rechazos propuestos)"),

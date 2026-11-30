@@ -38,11 +38,12 @@ El modelo de Arizona se aplicó a 49.443 solicitudes de **Nuevo México 2025**, 
 |---|---|
 | AUC | 0,858, igual que en Arizona (0,859). Lo mismo para hispanos (0,853) y no hispanos (0,851) |
 | ECE | 0,022 |
-| Tasa de aprobación | Prevista 69,1 %, observada 74,1 %: el sistema se vuelve más restrictivo |
-| DIR hispano / no hispano | Modelo 0,849, datos 0,905: **amplificación de 0,056** |
+| Tasa de aprobación | Prevista 69,1 %, observada 74,1 %: con el umbral de Arizona el sistema concede 2.453 créditos menos |
+| DIR hispano / no hispano con el umbral de Arizona | Modelo 0,849, datos 0,905 |
+| DIR hispano / no hispano **a igual número de créditos** (36.630) | Modelo 0,872, datos 0,905: **amplificación de 0,033 atribuible al modelo** |
 | AUROC del detector OOD entre Arizona y Nuevo México | 0,554: la población es parecida y el detector no la distingue |
 
-**Conclusión:** un buen AUC no garantiza un comportamiento justo en otra población. El sistema **no debe usarse fuera de Arizona sin recalibrar el umbral y repetir la auditoría**. El detector OOD no basta para advertirlo.
+**Conclusión:** un buen AUC no garantiza un comportamiento justo en otra población. Aun concediendo el mismo número de créditos que la práctica local, el modelo amplía la brecha étnica: recalibrar el umbral al volumen local reduce la amplificación, pero no la elimina. El sistema **no debe usarse fuera de Arizona sin recalibrar y repetir la auditoría**. El detector OOD no basta para advertirlo.
 
 ## 6. Auditoría de memorización (privacidad del modelo)
 - **Brecha de generalización:** AUC de 0,905 en entrenamiento frente a 0,889 fuera de la muestra (diferencia 0,016); log-loss de 0,283 frente a 0,303.

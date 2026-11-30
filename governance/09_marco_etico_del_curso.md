@@ -39,7 +39,7 @@ Los principios no son una lista de verificación estática: aplicar uno afecta a
 | Principio | Aplicación | Evidencia | Tensión | Decisión tomada |
 |---|---|---|---|---|
 | Beneficencia | Decisiones más rápidas y consistentes; elimina la brecha condicionada de las decisiones humanas | OR hispano 0,802 (humanos) frente a 1,008 (modelo) | Con la no maleficencia: aprobar más no siempre beneficia | Se mantiene la tasa histórica de aprobación |
-| No maleficencia | Evitar tanto la exclusión injusta como el sobreendeudamiento | Se descartó la paridad forzada que aprobaba al 86,3 % | Con la equidad (paridad demográfica) | Prioridad al daño real sobre la paridad estadística |
+| No maleficencia | Evitar tanto la exclusión injusta como el sobreendeudamiento | Con el mismo número de créditos, la paridad forzada excluiría a 2.540 solicitantes solventes más | Con la equidad (paridad demográfica) | Prioridad al daño real sobre la paridad estadística |
 | Autonomía | El solicitante puede pedir revisión, aportar información y apelar | Carta de explicación y canal de reclamación | Con la eficiencia de la automatización | Ninguna decisión adversa es automática |
 | Justicia | Corregir la discriminación no explicada sin ignorar la desigualdad estructural | Brecha condicionada no significativa en el modelo | Con la precisión: la desigualdad está en las variables legítimas | Se documenta y se derivan medidas sociales fuera del modelo |
 | Equidad | Métricas de paridad por grupo, interseccionales y en el peor subgrupo | DIR mínimo 0,827; peor AUC 0,842 | Teorema de imposibilidad | Métrica rectora: igualdad de oportunidades más un piso DIR ≥ 0,80 |
@@ -55,7 +55,7 @@ Los principios no son una lista de verificación estática: aplicar uno afecta a
 | Derechos humanos y dignidad | La decisión sigue siendo humana, con derecho a explicación y apelación. Los atributos protegidos no se usan para decidir |
 | Sociedades pacíficas, justas e interconectadas | Se elimina la brecha no explicada de las decisiones humanas. No hay vigilancia ni puntuación social |
 | Diversidad e inclusión | Auditoría por etnia, raza, sexo, edad e intersecciones. La brecha estructural restante se reporta y no se amplifica para la etnia |
-| Sostenibilidad ambiental | El cómputo completo consumió 18,8 Wh (9,1 g CO₂e) |
+| Sostenibilidad ambiental | El cómputo completo consumió 18,0 Wh (8,7 g CO₂e) |
 
 ## 8. NIST AI RMF
 | Función | Qué se hizo |
@@ -68,7 +68,8 @@ Los principios no son una lista de verificación estática: aplicar uno afecta a
 ## 9. Dilemas (trade-offs) deliberados y documentados
 - **Precisión frente a interpretabilidad.**
   - Opciones: la regresión logística, una caja de cristal, logra AUC 0,795; el boosting monótono, 0,859; el boosting sin restricciones, 0,869.
-  - Decisión: el término medio, monotonía verificable más explicaciones SHAP fieles.
+  - Costo en personas, con el mismo número de créditos (172.614): el modelo monótono excluye a 904 solicitantes solventes más que el boosting sin restricciones y a 4.391 menos que la regresión logística.
+  - Decisión: el término medio, monotonía verificable más explicaciones SHAP fieles. El costo de la interpretabilidad queda declarado, no oculto.
   - Advertencia del curso: en decisiones críticas conviene priorizar modelos intrínsecamente interpretables. La regresión logística se conserva como modelo de contraste para auditorías.
 - **Utilidad frente a privacidad.** Las variables geográficas aumentan la exposición (permiten inferir la etnia con AUC 0,782) sin mejorar la predicción, por lo que se eliminan.
 - **Automatización frente a autonomía humana.** Revisar el 54,0 % de los casos crea un cuello de botella, que se acepta porque la decisión altera trayectorias de vida.

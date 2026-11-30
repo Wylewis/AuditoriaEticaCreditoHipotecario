@@ -51,6 +51,8 @@ def load():
     R["gm"] = pd.read_csv(TABLES / "fairness_group_metrics.csv")
     R["cg"] = pd.read_csv(TABLES / "conditional_gap.csv")
     R["mit"] = pd.read_csv(TABLES / "mitigation.csv")
+    R["cap"] = pd.read_csv(TABLES / "equal_capacity_comparison.csv")
+    R["dom_cap"] = pd.read_csv(TABLES / "domain_equal_capacity.csv")
     R["shap"] = pd.read_csv(TABLES / "shap_global.csv")
     R["gap"] = pd.read_csv(TABLES / "shap_gap_ethnicity.csv", index_col=0)
     R["cf"] = pd.read_csv(TABLES / "counterfactual_burden_ethnicity.csv", index_col=0)
@@ -106,6 +108,22 @@ def key_numbers(R):
     K["dir_ind_24"], K["dir_ind_24_ci"] = t24.DIR_pred, t24.DIR_pred_ic95
     m = R["mit"].set_index("estrategia")
     K["mit"] = m
+    cap = R["cap"].set_index("politica")
+    K["cap"] = cap
+    K["cap_hist"] = cap.loc["Decisiones históricas (observadas)"]
+    K["cap_thr"] = cap.loc["Modelo con su umbral de decisión"]
+    K["cap_base"] = cap.loc["Modelo a igual capacidad que la historia"]
+    K["cap_rw"] = cap.loc["Reponderación, igual capacidad"]
+    K["cap_eg"] = cap.loc["Gradiente exponenciado, igual capacidad"]
+    K["cap_gt"] = cap.loc["Umbrales por grupo (paridad), igual capacidad"]
+    K["cap_lr"] = cap.loc["Regresión logística, igual capacidad"]
+    K["cap_m3"] = cap.loc["Boosting sin restricciones, igual capacidad"]
+    K["k_obs"] = int(K["cap_hist"].aprobaciones)
+    K["k_gap"] = int(K["cap_hist"].aprobaciones - K["cap_thr"].aprobaciones)
+    dc = R["dom_cap"].set_index("politica")
+    K["nm_hist"] = dc.loc["Nuevo México: decisiones históricas"]
+    K["nm_thr"] = dc.loc["Nuevo México: modelo con umbral de Arizona"]
+    K["nm_cap"] = dc.loc["Nuevo México: modelo a igual capacidad"]
     K["bands"] = R["bands"]
     K["routed"] = R["runs"]["08_oversight"]["metrics"]["share_disagreements_routed_to_human"]
     K["pert"] = R["pert"].set_index("escenario")
@@ -163,14 +181,15 @@ Esta matriz resume, para cada exigencia del marco europeo, la evidencia producid
 | Curso: rúbrica del proyecto final | Los 15 elementos de la auditoría ética | Informe de auditoría ética (`report/`) | 7 criterios de la rúbrica cubiertos | Cumple |
 | Curso: 10 principios, UNESCO 2021, NIST AI RMF | Equilibrio dinámico de principios y gestión del riesgo | 09_marco_etico_del_curso.md | Tensiones y decisiones documentadas | Cumple |
 | Curso: stakeholders y 9 actores | Responsibility, accountability y liability | 10_stakeholders_y_responsabilidades.md | Matriz completa y caso forense | Cumple |
+| Curso: comparación a igual capacidad | Atribuir efectos a la política de equidad y no al volumen | 12_sesgos_equidad_y_asimetria_del_error.md | Todas las estrategias se comparan con {ent(K['k_obs'])} créditos, con conteos de personas excluidas | Cumple |
 | Curso: teorema de imposibilidad y asimetría del error | Elección explícita de métrica y umbral | 12_sesgos_equidad_y_asimetria_del_error.md | Igualdad de oportunidades como métrica rectora; FNR hispano {n(K['course']['asymmetry']['fnr_hisp']) if 'course' in K else ''} | Cumple con observaciones |
 | Curso: validación de entradas, OOD y fail-safe | Validar entradas y escalar a una persona | 11_seguridad_privacidad_y_robustez.md | {pct(K['course']['ood']['deploy_flag_rate']) if 'course' in K else ''} escalado; AUROC extremos {n(K['course']['ood']['auroc_extreme']) if 'course' in K else ''} | Cumple |
-| Curso: cambio de dominio | Generalización a otra población | 11_seguridad_privacidad_y_robustez.md | Nuevo México: AUC {n(K['course']['domain']['auc']) if 'course' in K else ''}, DIR {n(K['course']['domain']['DIR_hisp_pred']) if 'course' in K else ''} | No desplegable fuera de Arizona sin recalibrar |
+| Curso: cambio de dominio | Generalización a otra población | 11_seguridad_privacidad_y_robustez.md | Nuevo México: AUC {n(K['course']['domain']['auc']) if 'course' in K else ''}; DIR {n(K['nm_cap'].DIR_hisp)} a igual número de créditos, frente a {n(K['nm_hist'].DIR_hisp)} observado | No desplegable fuera de Arizona sin recalibrar |
 | Curso: auditoría de memorización | Inferencia de membresía | 11_seguridad_privacidad_y_robustez.md | AUC del ataque {n(K['course']['memorization']['mia_loss_auc']) if 'course' in K else ''} | Cumple |
 | Curso: calidad de la XAI | Concisión, robustez y fidelidad | 13_transparencia_y_supervision_humana.md | Fidelidad ×{n(K['course']['xai_quality']['fidelity_ratio'], 1) if 'course' in K else ''} frente al azar | Cumple |
 
 **Observaciones que justifican "cumple con observaciones":**
-1. El modelo amplifica levemente la brecha histórica para mujeres (DIR {n(K['dir_mujer'])} frente a {n(K['dir_mujer_obs'])} observado) y para mayores de 74 años (DIR {n(K['dir_74'])} frente a {n(K['dir_74_obs'])}). Ambos superan el umbral de 0,80. En mayores de 74 años la amplificación ({n(K['dir_74_obs'] - K['dir_74'])}) activa la alerta del plan de seguimiento, por lo que sus rechazos propuestos tienen segunda revisión humana obligatoria.
+1. **Comparación a igual número de créditos.** Con los mismos {ent(K['k_obs'])} créditos que se concedieron en 2025, el modelo no amplifica la brecha étnica (DIR {n(K['cap_base'].DIR_hisp)} frente a {n(K['cap_hist'].DIR_hisp)}). Sí amplifica la de mujeres ({n(K['cap_base'].DIR_mujer)} frente a {n(K['cap_hist'].DIR_mujer)}) y la de mayores de 74 años ({n(K['cap_base'].DIR_mayor74)} frente a {n(K['cap_hist'].DIR_mayor74)}). Con su umbral, el modelo concede {ent(K['k_gap'])} créditos menos que la práctica de 2025 y la amplificación para mayores de 74 años sube a {n(K['dir_74_obs'] - K['dir_74'])}, lo que activa la alerta del plan de seguimiento. Medidas: recalibrar el umbral al volumen vigente y mantener la segunda revisión de sus rechazos propuestos.
 2. En la prueba de 2024, el grupo indígena americano o nativo de Alaska presentó un DIR de {n(K['dir_ind_24'])} (IC 95 % {K['dir_ind_24_ci']}), por debajo de 0,80, igual que en los datos históricos. En 2025 sube a {n(K['dir_ind'])}. Es un grupo pequeño cuyo seguimiento requiere atención prioritaria.
 3. Ante ruido de medición en el monto o el valor de la propiedad, las decisiones de solicitantes hispanos cambian con mayor frecuencia ({pct(K['pert'].loc['Ruido 5 % en monto', 'cambio_Hispano o latino'])} frente a {pct(K['pert'].loc['Ruido 5 % en monto', 'cambio_No hispano'])}). La franja de revisión humana mitiga este efecto.
 4. Los datos públicos no incluyen el puntaje crediticio, por lo que la brecha condicionada de las decisiones históricas puede deberse en parte a variables omitidas.
@@ -367,7 +386,7 @@ Uso continuo, en cada solicitud recibida. En la población simulada se procesaro
 Solicitantes de crédito hipotecario y sus co-solicitantes. La auditoría identifica grupos con mayor exposición: personas hispanas o latinas, indígenas americanas, afroamericanas, mujeres y mayores de 74 años.
 
 ## d) Riesgos específicos de perjuicio
-- **No discriminación (Carta, art. 21):** brecha de aprobación hispano / no hispano de {n(K['dir_h'])}, heredada de los datos. Brecha amplificada para mujeres ({n(K['dir_mujer'])}) y mayores de 74 años ({n(K['dir_74'])}).
+- **No discriminación (Carta, art. 21):** brecha de aprobación hispano / no hispano de {n(K['dir_h'])}, heredada de los datos. Brecha amplificada para mujeres y mayores de 74 años incluso a igual número de créditos ({n(K['cap_base'].DIR_mujer)} y {n(K['cap_base'].DIR_mayor74)}, frente a {n(K['cap_hist'].DIR_mujer)} y {n(K['cap_hist'].DIR_mayor74)} observados).
 - **Igualdad de trato ante errores:** las solicitudes de personas hispanas se concentran más cerca del umbral, por lo que los errores de medición cambian sus decisiones con mayor frecuencia.
 - **Protección de datos (art. 8):** riesgo bajo por la minimización aplicada.
 - **Tutela judicial efectiva (art. 47):** riesgo de decisiones opacas o difíciles de impugnar.
@@ -383,7 +402,7 @@ Solicitantes de crédito hipotecario y sus co-solicitantes. La auditoría identi
 ## f) Medidas si los riesgos se materializan
 - **Canal de reclamación:** plazo de respuesta de 15 días hábiles y revisión por una segunda persona analista.
 - **Seguimiento mensual de equidad:** alerta si la brecha de un grupo se amplía más de 0,05 frente a la observada; suspensión del uso si un DIR cae por debajo de 0,80.
-- **Alerta activa desde la línea base:** el grupo de mayores de 74 años presenta una amplificación de {n(K['dir_74_obs'] - K['dir_74'])}. Como medida, todas sus propuestas de rechazo reciben una segunda revisión humana y se evalúa incorporar documentación de activos e ingresos de jubilación.
+- **Alerta activa desde la línea base:** con el umbral actual, el grupo de mayores de 74 años presenta una amplificación de {n(K['dir_74_obs'] - K['dir_74'])}. A igual número de créditos que la historia baja a {n(K['cap_hist'].DIR_mayor74 - K['cap_base'].DIR_mayor74)}; parte de la diferencia se debe a que el modelo concede {ent(K['k_gap'])} créditos menos. Como medida, todas sus propuestas de rechazo reciben una segunda revisión humana y se evalúa incorporar documentación de activos e ingresos de jubilación.
 - **Recalibración:** anual.
 - **Notificación de incidentes graves:** a la autoridad de vigilancia del mercado.
 - **Responsable designado:** comité de ética de IA de la entidad.
@@ -455,7 +474,7 @@ def doc_altai(R, K):
         ("5. Diversidad, no discriminación y equidad", "¿Se consultó a las partes interesadas?", "Revisión documental de la normativa y la literatura. Pendiente: consulta con personas solicitantes y organizaciones de consumidores antes de un uso real", "Cumple con observaciones"),
         ("5. Diversidad, no discriminación y equidad", "¿Accesibilidad y diseño universal?", "Carta en lenguaje claro; se recomienda ofrecerla en español e inglés y en formato accesible", "Cumple"),
         ("6. Bienestar social y ambiental", "¿Se midió el impacto ambiental?", f"{n(K.get('energy_wh', 0), 1)} Wh y {n(K.get('co2_g', 0), 2)} g CO₂e (codecarbon, red de Bolivia)", "Cumple"),
-        ("6. Bienestar social y ambiental", "¿Impacto en el trabajo y la sociedad?", f"Reorienta el trabajo de analistas hacia los casos difíciles. Se descartó la paridad forzada porque aprobaba al {pct(eg.tasa_aprob_pred)} de los solicitantes, con riesgo de sobreendeudamiento", "Cumple"),
+        ("6. Bienestar social y ambiental", "¿Impacto en el trabajo y la sociedad?", f"Reorienta el trabajo de analistas hacia los casos difíciles. Se descartó la paridad forzada porque, con el mismo número de créditos, excluía a {ent(K['cap_eg'].solventes_excluidos_FN - K['cap_base'].solventes_excluidos_FN)} solicitantes solventes más", "Cumple"),
         ("7. Rendición de cuentas", "¿El sistema es auditable por terceros?", "Código, datos públicos, registros y anexo de verificación permiten una auditoría externa completa", "Cumple"),
         ("7. Rendición de cuentas", "¿Existe gestión de riesgos y mecanismo de reparación?", "Registro de riesgos (art. 9), FRIA, canal de reclamación y revisión por segunda persona analista", "Cumple"),
     ]
@@ -534,7 +553,8 @@ El registro se conserva al menos seis meses.
 
 ## Plan de seguimiento (art. 72)
 - **Mensual:** PSI de variables y del puntaje (alerta si supera 0,10) y DIR por grupo (suspensión si es menor de 0,80; alerta si la amplificación frente a la brecha observada supera 0,05).
-- **Estado inicial:** alerta activa para mayores de 74 años (amplificación de {n(K['dir_74_obs'] - K['dir_74'])}). Sus propuestas de rechazo tienen segunda revisión humana obligatoria.
+- **Estado inicial:** alerta activa para mayores de 74 años (amplificación de {n(K['dir_74_obs'] - K['dir_74'])} con el umbral actual; {n(K['cap_hist'].DIR_mayor74 - K['cap_base'].DIR_mayor74)} a igual número de créditos). Sus propuestas de rechazo tienen segunda revisión humana obligatoria.
+- **En cada recalibración:** ajustar el umbral para conceder el mismo volumen de créditos que la práctica vigente y comparar toda política de equidad a igual capacidad, reportando conteos absolutos de personas excluidas.
 - **Trimestral:** concordancia entre persona analista y sistema.
 - **Anual:** recalibración y nueva auditoría completa.
 

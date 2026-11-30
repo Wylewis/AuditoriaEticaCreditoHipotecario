@@ -35,7 +35,8 @@ El registro se conserva al menos seis meses.
 
 ## Plan de seguimiento (art. 72)
 - **Mensual:** PSI de variables y del puntaje (alerta si supera 0,10) y DIR por grupo (suspensión si es menor de 0,80; alerta si la amplificación frente a la brecha observada supera 0,05).
-- **Estado inicial:** alerta activa para mayores de 74 años (amplificación de 0,056). Sus propuestas de rechazo tienen segunda revisión humana obligatoria.
+- **Estado inicial:** alerta activa para mayores de 74 años (amplificación de 0,056 con el umbral actual; 0,042 a igual número de créditos). Sus propuestas de rechazo tienen segunda revisión humana obligatoria.
+- **En cada recalibración:** ajustar el umbral para conceder el mismo volumen de créditos que la práctica vigente y comparar toda política de equidad a igual capacidad, reportando conteos absolutos de personas excluidas.
 - **Trimestral:** concordancia entre persona analista y sistema.
 - **Anual:** recalibración y nueva auditoría completa.
 

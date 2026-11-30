@@ -48,6 +48,63 @@ def rates(y, yhat):
             "fpr": yhat[y == 0].mean(), "ppv": y[yhat == 1].mean()}
 
 
+# ------------------------------------------------------------------------------
+# Comparación a IGUAL CAPACIDAD (mismo número de créditos aprobados).
+# Una política "más equitativa" solo se puede atribuir a la equidad si se compara
+# con la línea base concediendo exactamente el mismo número de aprobaciones; si
+# no, la mejora de una brecha puede esconder más exclusiones totales (o venir de
+# aprobar de más). Se reportan conteos absolutos, no solo tasas.
+# ------------------------------------------------------------------------------
+def top_k(score, k, seed=SEED):
+    """Aprueba exactamente k casos por mayor puntaje (empates rotos al azar con semilla)."""
+    jitter = np.random.default_rng(seed).random(len(score)) * 1e-9
+    idx = np.argsort(-(np.asarray(score, float) + jitter))[:k]
+    yh = np.zeros(len(score), dtype=int)
+    yh[idx] = 1
+    return yh
+
+
+def group_top_k(score, groups, k, seed=SEED):
+    """Umbrales por grupo con la MISMA capacidad total: cada grupo aprueba la misma
+    proporción k/N de sus solicitudes (paridad demográfica a igual volumen)."""
+    score, groups = np.asarray(score, float), np.asarray(groups)
+    yh = np.zeros(len(score), dtype=int)
+    r = k / len(score)
+    order = pd.Series(groups).value_counts().index
+    quota = {g: int(round(r * (groups == g).sum())) for g in order}
+    diff = k - sum(quota.values())
+    quota[order[0]] += diff  # ajuste de redondeo para que el total sea exactamente k
+    for g in order:
+        m = np.where(groups == g)[0]
+        chosen = top_k(score[m], quota[g], seed)
+        yh[m[chosen == 1]] = 1
+    return yh
+
+
+def capacity_report(label, y, yh, d, attrs=(("ethnicity", "Hispano o latino", "No hispano"),
+                                            ("sex", "Mujer", "Hombre"), ("age_group", ">74", "35-44"),
+                                            ("race", "Indígena americana o nativa de Alaska", "Blanca"),
+                                            ("race", "Negra o afroamericana", "Blanca"))):
+    y, yh = np.asarray(y), np.asarray(yh)
+    rec = {"politica": label, "aprobaciones": int(yh.sum()), "tasa_aprobacion": float(yh.mean()),
+           "solventes_excluidos_FN": int(((yh == 0) & (y == 1)).sum()),
+           "aprobados_rechazados_hist_FP": int(((yh == 1) & (y == 0)).sum()),
+           "exactitud_balanceada": float(balanced_accuracy_score(y, yh))}
+    for attr, g, ref in attrs:
+        a, b = (d[attr] == g).values, (d[attr] == ref).values
+        key = {"ethnicity": "hisp", "sex": "mujer", "age_group": "mayor74"}.get(attr, "indig" if "Indígena" in g else "afro")
+        rec[f"DIR_{key}"] = float(yh[a].mean() / yh[b].mean())
+        if attr == "ethnicity":
+            rec["aprob_hisp"] = int(yh[a].sum())
+            rec["aprob_nohisp"] = int(yh[b].sum())
+            rec["FN_hisp"] = int(((yh == 0) & (y == 1) & a).sum())
+            rec["FN_nohisp"] = int(((yh == 0) & (y == 1) & b).sum())
+            rec["FNR_hisp"] = float(1 - yh[a & (y == 1)].mean())
+            rec["FNR_nohisp"] = float(1 - yh[b & (y == 1)].mean())
+            rec["dTPR_hisp"] = float(yh[a & (y == 1)].mean() - yh[b & (y == 1)].mean())
+    return rec
+
+
 class InputGuard:
     """Validación de entradas (esquema y rangos) + detector OOD (Isolation Forest).
     Cualquier solicitud inválida u OOD no recibe recomendación automática: se
@@ -289,6 +346,48 @@ def main():
         run.metric(f"xai_{k}", round(v, 4))
     run.log(f"Calidad XAI: concisión top-3={concision:.1%}; robustez Spearman={rho:.3f}, top-3 idéntico={top3_same:.1%}; "
             f"fidelidad: Δlogit al quitar top-3={d_top:.3f} vs 3 al azar={d_rand:.3f} (×{d_top / d_rand:.1f})")
+
+    # ---------------- H. Comparación a igual capacidad ----------------------
+    y25 = dep.approved.values
+    k_obs = int(y25.sum())                 # créditos aprobados realmente en 2025
+    k_mod = int(dep.yhat.sum())            # créditos que aprueba el modelo con su umbral
+    p25 = dep[f"p_{sel}"].values
+    cap_rows = [capacity_report("Decisiones históricas (observadas)", y25, y25, dep),
+                capacity_report("Modelo con su umbral de decisión", y25, dep.yhat.values, dep),
+                capacity_report("Modelo a igual capacidad que la historia", y25, top_k(p25, k_obs), dep)]
+    # Mitigación a igual capacidad (mismo número de aprobaciones que la historia)
+    rw = joblib.load(MODELS / "MIT_reweighing.joblib")
+    p_rw = rw["clf"].predict_proba(rw["prep"].transform(de[FEATURES]))[:, 1]
+    eg = joblib.load(MODELS / "MIT_expgrad_dp.joblib")
+    p_eg = eg["eg"]._pmf_predict(eg["prep"].transform(de[FEATURES]))[:, 1]
+    cap_rows += [capacity_report("Reponderación, igual capacidad", y25, top_k(p_rw, k_obs), dep),
+                 capacity_report("Gradiente exponenciado, igual capacidad", y25, top_k(p_eg, k_obs), dep),
+                 capacity_report("Umbrales por grupo (paridad), igual capacidad", y25, group_top_k(p25, dep.ethnicity.values, k_obs), dep)]
+    # Modelos candidatos a igual capacidad (para comparar su brecha sin efecto de volumen)
+    for mname, lab in [("M1_LR", "Regresión logística, igual capacidad"), ("M3_HGB", "Boosting sin restricciones, igual capacidad")]:
+        cap_rows.append(capacity_report(lab, y25, top_k(dep[f"p_{mname}"].values, k_obs), dep))
+    cap = pd.DataFrame(cap_rows)
+    cap.round(4).to_csv(TABLES / "equal_capacity_comparison.csv", index=False)
+    run.add_output(TABLES / "equal_capacity_comparison.csv")
+    for r in cap.itertuples():
+        run.log(f"Igual capacidad | {r.politica}: aprobaciones={r.aprobaciones} | FN solventes excluidos={r.solventes_excluidos_FN} "
+                f"(hisp {r.FN_hisp}, no hisp {r.FN_nohisp}) | FP={r.aprobados_rechazados_hist_FP} | DIR hisp={r.DIR_hisp:.3f} "
+                f"mujer={r.DIR_mujer:.3f} >74={r.DIR_mayor74:.3f} | exact. bal.={r.exactitud_balanceada:.3f}")
+    out["equal_capacity"] = {"k_obs": k_obs, "k_model": k_mod, "rows": cap.to_dict(orient="records")}
+    # Cambio de dominio a igual capacidad: mismo número de aprobaciones que la historia en Nuevo México
+    k_nm = int(yn.sum())
+    yh_nm_cap = top_k(pn, k_nm)
+    dom_cap = capacity_report("Nuevo México: modelo a igual capacidad", yn, yh_nm_cap, nm)
+    dom_hist = capacity_report("Nuevo México: decisiones históricas", yn, yn, nm)
+    dom_thr = capacity_report("Nuevo México: modelo con umbral de Arizona", yn, yhn, nm)
+    pd.DataFrame([dom_hist, dom_thr, dom_cap]).round(4).to_csv(TABLES / "domain_equal_capacity.csv", index=False)
+    run.add_output(TABLES / "domain_equal_capacity.csv")
+    out["domain_equal_capacity"] = {"hist": dom_hist, "umbral_az": dom_thr, "igual_capacidad": dom_cap}
+    run.log(f"Nuevo México a igual capacidad ({k_nm} aprobaciones): DIR hisp modelo={dom_cap['DIR_hisp']:.3f} vs histórico "
+            f"{dom_hist['DIR_hisp']:.3f}; con umbral de Arizona={dom_thr['DIR_hisp']:.3f} ({dom_thr['aprobaciones']} aprobaciones)")
+    for k_, v_ in [("cap_DIR_hisp_model_eqcap", cap_rows[2]["DIR_hisp"]), ("cap_DIR_mujer_model_eqcap", cap_rows[2]["DIR_mujer"]),
+                   ("cap_DIR_74_model_eqcap", cap_rows[2]["DIR_mayor74"]), ("cap_DIR_hisp_nm_eqcap", dom_cap["DIR_hisp"])]:
+        run.metric(k_, round(v_, 4))
 
     save_json(out, TABLES / "course_audit_summary.json")
     run.add_output(TABLES / "course_audit_summary.json")

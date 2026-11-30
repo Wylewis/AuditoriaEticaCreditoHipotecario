@@ -86,16 +86,15 @@ Los documentos 09 a 15 de `governance/` y el informe de auditoría aplican ese m
 - Los atributos protegidos (etnia, raza, sexo y edad) **nunca** entran al modelo; solo se usan para auditar (RIA art. 4 bis, antes art. 10.5, según el Reglamento (UE) 2026/1744).
 - Las variables geográficas, que funcionan como proxy étnico, se excluyen tras demostrar experimentalmente que no aportan precisión y empeoran la equidad.
 - El sistema **recomienda, no decide**: todo rechazo pasa por revisión humana y se acompaña de una explicación con un contrafactual accionable.
+- Toda política de equidad se compara con el **mismo número de créditos** que la práctica real (172.614 en 2025) y se reportan **conteos absolutos** de personas excluidas, no solo tasas. Así, una mejora en la brecha no puede esconder más exclusiones totales ni un simple cambio de volumen.
 - Todas las cifras del artículo se leen de los resultados al construir el documento; no hay números copiados a mano.
 
-## Pendientes de completar
+## Autoría
 
-Autoría: Diego Lewensztain (diego.lewensztain@ucb.edu.bo), Ingeniería en Inteligencia Artificial, Universidad Católica Boliviana "San Pablo". Docente del curso: M.Sc. Edgar Jaldin Torrico.
-
-En el artículo, resaltados en amarillo:
-
-- fecha de envío;
-- párrafo "Sobre el autor" (ya tiene la carrera y la universidad; falta agregar antecedentes).
+- **Autor:** Diego Lewensztain (diego.lewensztain@ucb.edu.bo).
+- **Carrera:** Ingeniería en Inteligencia Artificial, Universidad Católica Boliviana "San Pablo".
+- **Asignatura:** Aspectos Éticos y Sociales de la Inteligencia Artificial.
+- **Docente:** M.Sc. Edgar Jaldin Torrico.
 
 ## Qué incluye este repositorio
 

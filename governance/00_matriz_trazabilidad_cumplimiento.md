@@ -26,18 +26,19 @@ Esta matriz resume, para cada exigencia del marco europeo, la evidencia producid
 | Directiva (UE) 2023/2225 art. 18.3 y 18.8 (buena práctica) | Sin categorías especiales; explicación, punto de vista y revisión humana | Diseño del sistema | No aplica a créditos con garantía hipotecaria (art. 2.2.a); se adopta voluntariamente | Cumple |
 | Carta DFUE art. 21 | No discriminación | fairness_contrasts.csv; conditional_gap.csv | Sin brecha condicionada atribuible al modelo (OR 1,008; p = 0,684) | Cumple con observaciones |
 | HLEG / ALTAI (7 requisitos) | IA confiable | 07_autoevaluacion_altai.md | 7 de 7 requisitos evaluados con evidencia | Cumple con observaciones |
-| HLEG requisito 6 | Bienestar ambiental | emissions*.csv | 18,8 Wh y 9,05 g CO₂e en total | Cumple |
+| HLEG requisito 6 | Bienestar ambiental | emissions*.csv | 18,0 Wh y 8,67 g CO₂e en total | Cumple |
 | Curso: rúbrica del proyecto final | Los 15 elementos de la auditoría ética | Informe de auditoría ética (`report/`) | 7 criterios de la rúbrica cubiertos | Cumple |
 | Curso: 10 principios, UNESCO 2021, NIST AI RMF | Equilibrio dinámico de principios y gestión del riesgo | 09_marco_etico_del_curso.md | Tensiones y decisiones documentadas | Cumple |
 | Curso: stakeholders y 9 actores | Responsibility, accountability y liability | 10_stakeholders_y_responsabilidades.md | Matriz completa y caso forense | Cumple |
+| Curso: comparación a igual capacidad | Atribuir efectos a la política de equidad y no al volumen | 12_sesgos_equidad_y_asimetria_del_error.md | Todas las estrategias se comparan con 172.614 créditos, con conteos de personas excluidas | Cumple |
 | Curso: teorema de imposibilidad y asimetría del error | Elección explícita de métrica y umbral | 12_sesgos_equidad_y_asimetria_del_error.md | Igualdad de oportunidades como métrica rectora; FNR hispano 0,139 | Cumple con observaciones |
 | Curso: validación de entradas, OOD y fail-safe | Validar entradas y escalar a una persona | 11_seguridad_privacidad_y_robustez.md | 1,5 % escalado; AUROC extremos 0,962 | Cumple |
-| Curso: cambio de dominio | Generalización a otra población | 11_seguridad_privacidad_y_robustez.md | Nuevo México: AUC 0,858, DIR 0,849 | No desplegable fuera de Arizona sin recalibrar |
+| Curso: cambio de dominio | Generalización a otra población | 11_seguridad_privacidad_y_robustez.md | Nuevo México: AUC 0,858; DIR 0,872 a igual número de créditos, frente a 0,905 observado | No desplegable fuera de Arizona sin recalibrar |
 | Curso: auditoría de memorización | Inferencia de membresía | 11_seguridad_privacidad_y_robustez.md | AUC del ataque 0,505 | Cumple |
 | Curso: calidad de la XAI | Concisión, robustez y fidelidad | 13_transparencia_y_supervision_humana.md | Fidelidad ×2,2 frente al azar | Cumple |
 
 **Observaciones que justifican "cumple con observaciones":**
-1. El modelo amplifica levemente la brecha histórica para mujeres (DIR 0,947 frente a 0,989 observado) y para mayores de 74 años (DIR 0,868 frente a 0,924). Ambos superan el umbral de 0,80. En mayores de 74 años la amplificación (0,056) activa la alerta del plan de seguimiento, por lo que sus rechazos propuestos tienen segunda revisión humana obligatoria.
+1. **Comparación a igual número de créditos.** Con los mismos 172.614 créditos que se concedieron en 2025, el modelo no amplifica la brecha étnica (DIR 0,921 frente a 0,916). Sí amplifica la de mujeres (0,951 frente a 0,989) y la de mayores de 74 años (0,882 frente a 0,924). Con su umbral, el modelo concede 2.999 créditos menos que la práctica de 2025 y la amplificación para mayores de 74 años sube a 0,056, lo que activa la alerta del plan de seguimiento. Medidas: recalibrar el umbral al volumen vigente y mantener la segunda revisión de sus rechazos propuestos.
 2. En la prueba de 2024, el grupo indígena americano o nativo de Alaska presentó un DIR de 0,775 (IC 95 % [0.7056, 0.8419]), por debajo de 0,80, igual que en los datos históricos. En 2025 sube a 0,827. Es un grupo pequeño cuyo seguimiento requiere atención prioritaria.
 3. Ante ruido de medición en el monto o el valor de la propiedad, las decisiones de solicitantes hispanos cambian con mayor frecuencia (8,2 % frente a 5,1 %). La franja de revisión humana mitiga este efecto.
 4. Los datos públicos no incluyen el puntaje crediticio, por lo que la brecha condicionada de las decisiones históricas puede deberse en parte a variables omitidas.

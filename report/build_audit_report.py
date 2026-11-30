@@ -69,14 +69,16 @@ def main():
         f"frente a la brecha de las decisiones humanas históricas (OR {n(K['or_hist'])}).")
     A.P(f"Aun así, reproduce la desigualdad estructural presente en las variables financieras (DIR hispano "
         f"{n(K['dir_h'])}). Además, rechaza por error con más frecuencia a solicitantes hispanos solventes "
-        f"(FNR {pct(C['asymmetry']['fnr_hisp'])} frente a {pct(C['asymmetry']['fnr_nohisp'])}), amplifica la brecha para "
-        f"mayores de 74 años y la amplía en otra población (Nuevo México, DIR {n(C['domain']['DIR_hisp_pred'])}).")
+        f"({ent(K['cap_thr'].FN_hisp)} personas, FNR {pct(C['asymmetry']['fnr_hisp'])} frente a {pct(C['asymmetry']['fnr_nohisp'])}). "
+        f"Comparando siempre con el mismo número de créditos que la práctica real ({ent(K['k_obs'])}), amplifica levemente la brecha "
+        f"para mujeres y mayores de 74 años, y la amplía en otra población (Nuevo México, DIR {n(K['nm_cap'].DIR_hisp)} frente a "
+        f"{n(K['nm_hist'].DIR_hisp)}).")
     A.P("**Veredicto:** el sistema es éticamente desplegable **solo como apoyo a una decisión humana (HITL), dentro de Arizona "
         "y con ocho condiciones obligatorias**. No es aceptable como decisión automatizada ni en otra población sin recalibrar "
         "(sección 7).")
     rub = [["1. Descripción del sistema y objetivo", "10", "Sección 1", "Alto riesgo (Anexo III 5.b); arquitectura en 10 etapas"],
            ["2. Stakeholders y datos utilizados", "10", "Sección 2", "11 partes interesadas; datos HMDA clasificados y minimizados"],
-           ["3. Sesgos y análisis de fairness", "15", "Sección 3", "Taxonomía de 7 sesgos; matriz DP/EO/PPV; asimetría del error"],
+           ["3. Sesgos y análisis de fairness", "15", "Sección 3", "Taxonomía de 7 sesgos; matriz DP/EO/PPV; asimetría del error; comparación a igual número de créditos"],
            ["4. Privacidad y explicabilidad", "15", "Sección 4", "DPIA; sin memorización (AUC 0,50); XAI fiel (×" + n(C['xai_quality']['fidelity_ratio'], 1) + ")"],
            ["5. Supervisión humana, seguridad y responsabilidad", "20", "Sección 5", "HITL con franjas; validación OOD; 9 actores"],
            ["6. Impacto social y riesgos", "15", "Sección 6", "UNESCO, NIST AI RMF, impacto laboral y ambiental"],
@@ -133,7 +135,8 @@ def main():
     md = (GOV / "12_sesgos_equidad_y_asimetria_del_error.md").read_text(encoding="utf-8")
     md = md.split("\n", 1)[1]  # sin el título del documento
     A.markdown(demote(md, 1).replace("### 1. ", "### 3.1 ").replace("### 2. ", "### 3.2 ").replace("### 3. ", "### 3.3 ")
-               .replace("### 4. ", "### 3.4 ").replace("### 5. ", "### 3.5 ").replace("### 6. ", "### 3.6 "))
+               .replace("### 4. ", "### 3.4 ").replace("### 5. ", "### 3.5 ").replace("### 6. ", "### 3.6 ")
+               .replace("### 7. ", "### 3.7 "))
     gm = R["gm"][(R["gm"].modelo == K["sel"]) & (R["gm"].muestra == "deploy_2025")].set_index(["atributo", "grupo"])
     figg = [("ethnicity", "Hispano o latino", "Hispano"), ("ethnicity", "No hispano", "No hispano"),
             ("race", "Negra o afroamericana", "Afroamericana"), ("race", "Indígena americana o nativa de Alaska", "Indígena"),
@@ -150,18 +153,13 @@ def main():
                                             "FPR (sobreendeudamiento)": list(sw.fpr_sobreendeudamiento)},
             kind="line", number_format="0%", height_cm=6.5,
             note=f"Umbral elegido: {n(K['thr'], 4)}. Subir el umbral reduce el sobreendeudamiento, pero aumenta la exclusión, y más para los solicitantes hispanos.")
-    A.H2("3.7 Brecha condicionada y mitigación")
+    A.H2("3.8 Brecha condicionada")
     A.P(f"Con las mismas variables financieras, las decisiones humanas históricas otorgaron a las personas hispanas menor "
         f"probabilidad de aprobación (OR {n(K['or_hist'])}; p < 0,001). En el modelo la brecha desaparece (OR {n(K['or_mod'])}; "
         f"p = {n(K['or_mod_p'])}): el modelo no trata distinto a perfiles financieramente equivalentes.")
-    m = K["mit"]
-    rows = [[k, pct(r.tasa_aprob_pred), n(r.balanced_accuracy), n(r.DIR_hisp), n(r.DIR_mujer), n(r.DIR_mayor74), r.desplegable]
-            for k, r in m.iterrows()]
-    A.table("Comparación de técnicas de mitigación: pre-procesamiento, en el entrenamiento y post-procesamiento (2025)", rows,
-            headers=["Estrategia", "Tasa aprob.", "Exact. bal.", "DIR hispano", "DIR mujer", "DIR >74", "¿Desplegable?"],
-            widths=[2900, 950, 950, 1000, 950, 900, 1650], font_sz=16,
-            note="Los umbrales por grupo exigen usar la etnia en cada decisión (trato directo). El gradiente exponenciado "
-                 "alcanza la paridad aprobando de más, con riesgo de sobreendeudamiento.")
+    A.P("La comparación de las técnicas de mitigación con el mismo número de créditos está en la sección 3.7. La comparación "
+        "con el umbral propio de cada técnica, que concede volúmenes distintos y por eso no permite atribuir los cambios a la "
+        "equidad, queda solo como referencia en el anexo de verificación.")
 
     # ------------------------------------------- 4. Privacidad y explicabilidad
     A.H1("4. Privacidad y explicabilidad (15 puntos)")

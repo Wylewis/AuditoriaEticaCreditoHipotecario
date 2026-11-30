@@ -198,8 +198,8 @@ def main():
     to = m.loc["Umbrales por grupo (post-procesamiento)"]
     rw = m.loc["Reponderación (pre-procesamiento)"]
     base = m.loc["Sin mitigación (línea base)"]
-    dir3 = {mm: ct[(ct.modelo == mm) & (ct.muestra == "deploy_2025") & (ct.grupo == "Hispano o latino")].iloc[0].DIR_pred
-            for mm in ["M1_LR", "M2_HGB_mono", "M3_HGB"]}
+    # Brecha étnica de cada candidato a IGUAL número de créditos que la historia (sin efecto de volumen)
+    dir3 = {"M1_LR": K["cap_lr"].DIR_hisp, "M2_HGB_mono": K["cap_base"].DIR_hisp, "M3_HGB": K["cap_m3"].DIR_hisp}
 
     # ===================== PRIMERA PÁGINA ===================================
     set_par(e[1], TITLE_ES)
@@ -226,7 +226,7 @@ def main():
             set_par(prg, EMAIL)
         elif "Domingo Savio" in txt:
             set_par(prg, UNIVERSITY)
-    set_par(e[8], "Recibido: [[dd-mm-2026]]")
+    A.body.remove(e[8])  # sin línea "Recibido": la fecha la registra la revista al recibir el envío
 
     resumen = (
         "El objetivo de la investigación fue auditar, conforme al marco ético y normativo europeo, un sistema de inteligencia "
@@ -369,14 +369,18 @@ def main():
         f"validación cruzada frente al mejor modelo, y se selecciona el boosting monótono (diferencia de "
         f"{n(cv_best['M3_HGB'] - cv_best['M2_HGB_mono'])}), sin violaciones de monotonía en 20.000 pruebas (Tabla 2). En 2025 alcanza "
         f"un AUC de {n(K['auc_dep'])}, una exactitud de {pct(K['acc_dep'])} y un error de calibración de {n(K['ece_dep'])}; la caída "
-        f"de {n(K['auc_test'] - K['auc_dep'])} frente a 2024 muestra que validar dentro del mismo año sobrestima el desempeño.")
+        f"de {n(K['auc_test'] - K['auc_dep'])} frente a 2024 muestra que validar dentro del mismo año sobrestima el desempeño. "
+        f"Con los mismos {ent(K['k_obs'])} créditos, la interpretabilidad tiene un costo en personas: el modelo monótono excluye a "
+        f"{ent(K['cap_base'].solventes_excluidos_FN - K['cap_m3'].solventes_excluidos_FN)} solventes más que el boosting sin "
+        f"restricciones y a {ent(K['cap_lr'].solventes_excluidos_FN - K['cap_base'].solventes_excluidos_FN)} menos que la regresión logística.")
     rows = []
     for mm, label in [("M1_LR", "Regresión logística"), ("M2_HGB_mono", "Boosting monótono (seleccionado)"), ("M3_HGB", "Boosting sin restricciones")]:
         rows.append([label, n(cv_best[mm]), n(p.loc[(mm, "test_2024"), "auc"]), n(p.loc[(mm, "deploy_2025"), "auc"]),
                      n(p.loc[(mm, "deploy_2025"), "balanced_accuracy"]), n(p.loc[(mm, "deploy_2025"), "brier"]), n(dir3[mm])])
     A.table("Desempeño y equidad de los modelos candidatos", ["Modelo", "AUC validación cruzada", "AUC prueba 2024", "AUC 2025",
             "Exactitud balanceada 2025", "Brier 2025", "DIR hispano 2025"], rows, [2700, 1100, 1050, 1000, 1250, 1000, 1200],
-            "Brier: error cuadrático medio de la probabilidad; DIR: razón de impacto dispar hispano / no hispano.",
+            f"Brier: error cuadrático medio de la probabilidad. DIR: razón de impacto dispar hispano / no hispano, con los "
+            f"{ent(K['k_obs'])} créditos concedidos en 2025 para los tres modelos.",
             font_sz=17)
 
     A.SUB("Discriminación y equidad")
@@ -387,12 +391,13 @@ def main():
                  ("age_group", ">74", "Mayor de 74"), ("age_group", "35-44", "35 a 44 años")]
     A.P(f"En 2025, la razón de impacto dispar entre solicitantes hispanos y no hispanos es {n(K['dir_h'])} (IC 95 %: "
         f"{n(K['dir_h_ci'][0])}–{n(K['dir_h_ci'][1])}), idéntica a la brecha observada ({n(K['dir_h_obs'])}), aunque el modelo "
-        f"rechaza por error al {pct(C['asymmetry']['fnr_hisp'])} de los solicitantes hispanos solventes frente al "
-        f"{pct(C['asymmetry']['fnr_nohisp'])} de los no hispanos (Figura 1). "
+        f"rechaza por error a {ent(K['cap_thr'].FN_hisp)} solicitantes hispanos solventes ({pct(C['asymmetry']['fnr_hisp'])}) frente "
+        f"al {pct(C['asymmetry']['fnr_nohisp'])} de los no hispanos (Figura 1). "
         f"Ninguno de los {K['n_ct']} contrastes incumple la regla de los cuatro quintos; el mínimo corresponde a la población indígena "
-        f"americana ({n(K['min_dir'])}), brecha que ya existe en los datos ({n(K['dir_ind_obs'])}). El modelo amplifica, en cambio, la "
-        f"brecha de las mujeres ({n(K['dir_mujer'])} frente a {n(K['dir_mujer_obs'])}) y de las personas mayores de 74 años "
-        f"({n(K['dir_74'])} frente a {n(K['dir_74_obs'])}).")
+        f"americana ({n(K['min_dir'])}), brecha que ya existe en los datos ({n(K['dir_ind_obs'])}). Concediendo el mismo número de "
+        f"créditos que la historia ({ent(K['k_obs'])}), el modelo no amplifica la brecha étnica ({n(K['cap_base'].DIR_hisp)}), pero sí "
+        f"la de las mujeres ({n(K['cap_base'].DIR_mujer)} frente a {n(K['cap_hist'].DIR_mujer)}) y la de las personas mayores de 74 "
+        f"años ({n(K['cap_base'].DIR_mayor74)} frente a {n(K['cap_hist'].DIR_mayor74)}).")
     A.P(f"La brecha condicionada aporta el hallazgo central: con las mismas variables financieras, las decisiones históricas otorgan "
         f"a las personas hispanas menor probabilidad de aprobación (OR = {n(K['or_hist'])}; IC 95 %: {n(K['or_hist_lo'])}–"
         f"{n(K['or_hist_hi'])}; p < 0,001), mientras que en el modelo la brecha desaparece (OR = {n(K['or_mod'])}; p = "
@@ -420,31 +425,32 @@ def main():
         f"({n(cfb.loc['No hispano', 'costo_mediano'], 2)}), información que recibe el solicitante en una carta de explicación.")
     A.SUB("Mitigación de sesgos")
     rows = []
-    for name, label in [("Sin mitigación (línea base)", "Sin mitigación"), ("Reponderación (pre-procesamiento)", "Reponderación"),
-                        ("Gradiente exponenciado, paridad demográfica (entrenamiento)", "Gradiente exponenciado"),
-                        ("Umbrales por grupo (post-procesamiento)", "Umbrales por grupo")]:
-        r = m.loc[name]
-        rows.append([label, pct(r.tasa_aprob_pred), n(r.balanced_accuracy), n(r.DIR_hisp), n(r.DIR_mujer), n(r.DIR_mayor74),
-                     n(r.DIR_indigena), "Sí" if r.desplegable == "Sí" else "No"])
-    A.P(f"La reponderación apenas modifica la brecha ({n(rw.DIR_hisp)}). El gradiente exponenciado la eleva a {n(eg.DIR_hisp)}, "
-        f"pero aprobando al {pct(eg.tasa_aprob_pred)} de los solicitantes frente al {pct(base.tasa_aprob_pred)} de la línea base y "
-        f"con menor exactitud balanceada ({n(eg.balanced_accuracy)}), lo que expondría al sobreendeudamiento a personas con baja "
-        f"capacidad de pago. Los umbrales por grupo alcanzan {n(to.DIR_hisp)}, pero usan la etnia en cada decisión, lo que constituye "
-        f"trato directo diferenciado, y empeoran la situación de las personas mayores ({n(to.DIR_mayor74)}) (Tabla 3). Por ello se "
-        f"mantiene el modelo sin mitigación algorítmica y se refuerzan los controles de gobernanza.")
-    A.table("Comparación de estrategias de mitigación en la población de 2025",
-            ["Estrategia", "Tasa de aprobación", "Exactitud balanceada", "DIR hispano", "DIR mujer", "DIR mayor de 74", "DIR indígena",
-             "Desplegable"], rows, [1850, 1050, 1150, 950, 950, 1050, 1000, 1300],
-            "Grupos base: no hispano, hombre, 35 a 44 años y raza blanca. Los umbrales por grupo usan el atributo protegido en cada decisión.",
-            font_sz=16)
+    for r, label, dep_ok in [(K["cap_base"], "Sin mitigación", "Sí"), (K["cap_rw"], "Reponderación", "Sí"),
+                             (K["cap_eg"], "Gradiente exponenciado", "Sí"), (K["cap_gt"], "Umbrales por grupo", "No")]:
+        rows.append([label, ent(r.solventes_excluidos_FN), ent(r.FN_hisp), ent(r.FN_nohisp), n(r.DIR_hisp), n(r.DIR_mayor74),
+                     n(r.exactitud_balanceada), dep_ok])
+    A.P(f"Para atribuir cada cambio a la técnica y no al volumen, todas se compararon concediendo los mismos {ent(K['k_obs'])} "
+        f"créditos aprobados en 2025, con conteos de solventes excluidos (Tabla 3). La reponderación aporta una mejora marginal "
+        f"({ent(K['cap_base'].solventes_excluidos_FN - K['cap_rw'].solventes_excluidos_FN)} excluidos menos), que no justifica usar la "
+        f"etnia al entrenar. El gradiente exponenciado eleva la razón a {n(K['cap_eg'].DIR_hisp)}, pero excluye a "
+        f"{ent(K['cap_eg'].solventes_excluidos_FN - K['cap_base'].solventes_excluidos_FN)} solventes más: reduce en "
+        f"{ent(K['cap_base'].FN_hisp - K['cap_eg'].FN_hisp)} las exclusiones hispanas a costa de "
+        f"{ent(K['cap_eg'].FN_nohisp - K['cap_base'].FN_nohisp)} no hispanas. Los umbrales por grupo logran la paridad redistribuyendo "
+        f"errores, usan la etnia en cada decisión (trato directo diferenciado) y empeoran la situación de las personas mayores "
+        f"({n(K['cap_gt'].DIR_mayor74)}). Por ello se mantiene el modelo sin mitigación algorítmica y se refuerza la gobernanza.")
+    A.table(f"Estrategias de mitigación con igual número de créditos ({ent(K['k_obs'])}), población de 2025",
+            ["Estrategia", "Solventes excluidos", "Hispanos excluidos", "No hispanos excluidos", "DIR hispano", "DIR mayor de 74",
+             "Exactitud balanceada", "Desplegable"], rows, [1850, 1150, 1150, 1200, 950, 1050, 1100, 1250],
+            "Solventes excluidos: aprobados históricamente que la estrategia rechazaría. Los umbrales por grupo usan la etnia en "
+            "cada decisión.", font_sz=16)
 
     A.SUB("Robustez, supervisión humana y cumplimiento")
     A.P(f"Un error del 5 % en el monto cambia el {pct(pert.loc['Ruido 5 % en monto', 'tasa_cambio_decision'])} de las decisiones, "
         f"de forma desigual ({pct(pert.loc['Ruido 5 % en monto', 'cambio_Hispano o latino'])} de las solicitudes hispanas y "
         f"{pct(pert.loc['Ruido 5 % en monto', 'cambio_No hispano'])} de las no hispanas), y un validador de entradas escala a "
         f"revisión humana el {pct(C['ood']['deploy_flag_rate'])} de solicitudes atípicas. En Nuevo México el modelo conserva el AUC "
-        f"({n(C['domain']['auc'])}), pero amplía la brecha étnica ({n(C['domain']['DIR_hisp_pred'])} frente a "
-        f"{n(C['domain']['DIR_hisp_obs'])} observada), por lo que no debe trasladarse sin recalibrar. Las franjas de revisión "
+        f"({n(C['domain']['auc'])}), pero, aun concediendo los mismos créditos que la práctica local, amplía la brecha étnica "
+        f"({n(K['nm_cap'].DIR_hisp)} frente a {n(K['nm_hist'].DIR_hisp)}), por lo que no debe trasladarse sin recalibrar. Las franjas de revisión "
         f"completa y de rechazo propuesto "
         f"({pct(b.loc['B', 'participacion'] + b.loc['C', 'participacion'])} de los casos) concentran el {pct(K['routed'])} de los "
         f"desacuerdos con las decisiones históricas, y todo rechazo exige revisión humana y explicación al solicitante. El cómputo "
@@ -469,7 +475,7 @@ def main():
         f"auditoría de un solo atributo no detecta.")
     A.P("El dilema de la mitigación ilustra la incompatibilidad entre criterios de equidad (Kleinberg et al., 2017) y coincide con "
         "Kozodoi et al. (2022) y Hurlin et al. (2026) en que la paridad tiene costos que deben ponderarse; igualar tasas no equivale a "
-        "justicia si traslada el riesgo de sobreendeudamiento a los grupos protegidos (Lee y Floridi, 2021). Los umbrales por grupo son "
+        "justicia si aumenta el total de personas solventes excluidas (Lee y Floridi, 2021). Los umbrales por grupo son "
         "inviables en Europa por constituir trato directo (Wachter et al., 2021), y solo caben las técnicas que usan el atributo al "
         "entrenar, conforme a la excepción del Reglamento (UE) 2024/1689.")
     A.P("En transparencia, el modelo monótono sigue la recomendación de Rudin (2019) de preferir la interpretabilidad en decisiones de "
@@ -496,8 +502,7 @@ def main():
 
     # ===================== SECCIONES FINALES ================================
     A.H1("Sobre el autor")
-    A.P(f"{AUTHOR} cursa la carrera de {CAREER} en la {UNIVERSITY}, donde desarrolló este trabajo en la asignatura {COURSE}. "
-        f"[[Completar con otros antecedentes académicos, profesionales o de investigación, si corresponde.]]")
+    A.P(f"{AUTHOR} cursa la carrera de {CAREER} en la {UNIVERSITY}, donde desarrolló este trabajo en la asignatura {COURSE}.")
     A.H1("Financiamiento de la investigación")
     A.P("Con recursos propios.")
     A.H1("Declaración de intereses")
