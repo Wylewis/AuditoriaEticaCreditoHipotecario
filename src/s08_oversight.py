@@ -15,14 +15,17 @@ calibradas en la validación de 2024 (nunca en los datos de despliegue):
 
 Se mide la carga de trabajo, el acuerdo con las decisiones históricas por
 franja, el porcentaje de desacuerdos que caen en revisión humana y la
-equidad del enrutamiento entre grupos. También se genera un registro de
+equidad del enrutamiento entre grupos. Un análisis de capacidad compara
+configuraciones alternativas de franjas (carga de revisión frente a
+desacuerdos capturados) y estima horas de analista con supuestos explícitos.
+Es un estudio de escritorio: no hubo analistas reales, por lo que la
+viabilidad operativa y el sesgo de automatización quedan sin validar. También se genera un registro de
 decisiones de muestra con huella del modelo, huella de la entrada,
 probabilidad, franja y principales factores.
 """
 import hashlib
 import json
 import sys
-import warnings
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -31,14 +34,28 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load_data, shap_explain  # noqa: E402
+from common import configure_warnings, load_data, shap_explain  # noqa: E402
 from config import FEATURES, LOGS, MODELS, SEED, TABLES  # noqa: E402
 from s06_explain import NOMBRES  # noqa: E402
 from tracking import Run, save_json  # noqa: E402
 
-warnings.filterwarnings("ignore")
 APPROVE_PRECISION = 0.95
 DENY_PRECISION = 0.60
+# Supuestos ILUSTRATIVOS del análisis de capacidad (no medidos con analistas reales)
+MIN_CONFIRM = 10      # minutos para confirmar un caso de la franja A
+MIN_FULL_REVIEW = 45  # minutos para una revisión completa (franjas B y C)
+
+
+def calibrate_bands(pv, yv, approve_precision, deny_precision, thr):
+    order = np.argsort(-pv)
+    cum_prec = np.cumsum(yv[order]) / np.arange(1, len(yv) + 1)
+    ok = np.where(cum_prec >= approve_precision)[0]
+    hi = float(pv[order][ok.max()]) if len(ok) else 1.0
+    order_a = np.argsort(pv)
+    cum_den = np.cumsum(1 - yv[order_a]) / np.arange(1, len(yv) + 1)
+    ok2 = np.where(cum_den >= deny_precision)[0]
+    lo = float(pv[order_a][ok2.max()]) if len(ok2) else 0.0
+    return min(lo, thr), max(hi, thr)
 
 
 def band(p, lo, hi):
@@ -51,6 +68,7 @@ def main():
     thr = reg[sel]["threshold"]
     run = Run("08_oversight", {"selected_model": sel, "threshold": thr, "approve_precision": APPROVE_PRECISION,
                                "deny_precision": DENY_PRECISION})
+    configure_warnings(run)
     df = load_data()
     va, de = df[df.split == "valid"], df[df.split == "deploy"].reset_index(drop=True)
     model = joblib.load(MODELS / f"{sel}.joblib")
@@ -58,16 +76,7 @@ def main():
     yv = va.approved.values
 
     # Calibración de franjas en validación 2024
-    order = np.argsort(-pv)
-    cum_prec = np.cumsum(yv[order]) / np.arange(1, len(yv) + 1)
-    ok = np.where(cum_prec >= APPROVE_PRECISION)[0]
-    hi = float(pv[order][ok.max()])
-    order_a = np.argsort(pv)
-    cum_den = np.cumsum(1 - yv[order_a]) / np.arange(1, len(yv) + 1)
-    ok2 = np.where(cum_den >= DENY_PRECISION)[0]
-    lo = float(pv[order_a][ok2.max()])
-    lo = min(lo, thr)
-    hi = max(hi, thr)
+    lo, hi = calibrate_bands(pv, yv, APPROVE_PRECISION, DENY_PRECISION, thr)
     run.log(f"Franjas calibradas en validación 2024: C si p<{lo:.4f}; B si {lo:.4f}<=p<{hi:.4f}; A si p>={hi:.4f} (umbral={thr:.4f})")
     run.metric("band_lower", round(lo, 4)); run.metric("band_upper", round(hi, 4))
 
@@ -93,6 +102,31 @@ def main():
     in_review = bands.set_index("franja").loc[["B", "C"], "desacuerdos"].sum() / bands.desacuerdos.sum()
     run.metric("share_disagreements_routed_to_human", round(float(in_review), 4))
     run.metric("share_full_review_B", round(float(bands.set_index("franja").loc["B", "participacion"]), 4))
+
+    # Análisis de capacidad: configuraciones alternativas de franjas (calibradas en validación 2024)
+    cap_rows = []
+    dis = de.desacuerdo.values
+    # El límite inferior de C queda acotado por el umbral de decisión, así que la carga depende
+    # sobre todo de la precisión exigida a la franja A; se varía esa precisión.
+    for ap in [0.90, 0.93, 0.95, 0.97, 0.99]:
+        for dn in [DENY_PRECISION]:
+            lo_, hi_ = calibrate_bands(pv, yv, ap, dn, thr)
+            fr = band(p, lo_, hi_)
+            a_, b_, c_ = (fr == "A").mean(), (fr == "B").mean(), (fr == "C").mean()
+            routed = dis[fr != "A"].sum() / dis.sum()
+            hours_1000 = 1000 * (a_ * MIN_CONFIRM + (b_ + c_) * MIN_FULL_REVIEW) / 60
+            cap_rows.append({"precision_franja_A": ap, "precision_rechazo_C": dn, "limite_inferior": lo_, "limite_superior": hi_,
+                             "franja_A": a_, "franja_B": b_, "franja_C": c_, "revision_completa": b_ + c_,
+                             "desacuerdos_en_revision": routed, "horas_analista_por_1000": hours_1000,
+                             "elegida": ap == APPROVE_PRECISION and dn == DENY_PRECISION})
+    capdf = pd.DataFrame(cap_rows)
+    capdf.round(4).to_csv(TABLES / "oversight_capacity.csv", index=False)
+    run.add_output(TABLES / "oversight_capacity.csv")
+    for r in capdf.itertuples():
+        run.log(f"Capacidad | A≥{r.precision_franja_A:.2f}, C≥{r.precision_rechazo_C:.2f}: revisión completa={r.revision_completa:.1%} | "
+                f"desacuerdos capturados={r.desacuerdos_en_revision:.1%} | horas por 1.000 solicitudes={r.horas_analista_por_1000:.0f}"
+                f"{' (elegida)' if r.elegida else ''}")
+    run.metric("hours_per_1000_selected", round(float(capdf[capdf.elegida].horas_analista_por_1000.iloc[0]), 1))
 
     eq = (de.groupby("ethnicity")["franja"].value_counts(normalize=True).unstack().fillna(0).round(4))
     eq.to_csv(TABLES / "oversight_bands_by_ethnicity.csv")
@@ -120,7 +154,8 @@ def main():
                 "revision_humana": "confirmación" if r.franja == "A" else "completa y obligatoria",
                 "factores_principales": [{"variable": NOMBRES[names[j]], "contribucion": round(float(sv[k][j]), 4)} for j in top],
                 "decision_final": None, "analista": None,
-                "nota": "La decisión final la registra una persona analista; los atributos protegidos no se registran ni se usan.",
+                "motivo_de_la_decision_humana": None, "vio_recomendacion_antes_de_valorar": None,
+                "nota": "Prototipo: registro simulado. La decisión final la registraría una persona analista con su motivo; los atributos protegidos no se registran ni se usan.",
             }
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     run.add_output(path)

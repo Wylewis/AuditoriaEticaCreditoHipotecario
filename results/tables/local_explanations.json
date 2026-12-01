@@ -42,8 +42,7 @@
     "contrafactual": {
       "reduccion_monto_pct": 0,
       "reduccion_dti_pts": 3
-    },
-    "etnia_solo_auditoria": "Hispano o latino"
+    }
   },
   {
     "caso": "C2",
@@ -88,8 +87,7 @@
     "contrafactual": {
       "reduccion_monto_pct": 0,
       "reduccion_dti_pts": 3
-    },
-    "etnia_solo_auditoria": "No hispano"
+    }
   },
   {
     "caso": "C3",
@@ -134,7 +132,6 @@
     "contrafactual": {
       "reduccion_monto_pct": 5,
       "reduccion_dti_pts": 0
-    },
-    "etnia_solo_auditoria": "Hispano o latino"
+    }
   }
 ]

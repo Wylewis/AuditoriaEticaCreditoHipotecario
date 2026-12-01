@@ -1,5 +1,5 @@
-ethnicity,n,factible,costo_mediano,reduccion_monto_mediana,reduccion_dti_mediana
-Conjunta,63,0.6984,0.25,0.0,3.0
-Hispano o latino,512,0.6484,0.3,0.0,3.0
-No declarada,361,0.6343,0.2,0.0,3.0
-No hispano,1064,0.6541,0.2,0.0,3.0
+ethnicity,n,factible,cambio_moderado,costo_mediano,reduccion_monto_mediana,reduccion_dti_mediana
+Conjunta,63,0.6984,0.4762,0.25,0.0,3.0
+Hispano o latino,512,0.6484,0.3555,0.3,0.0,3.0
+No declarada,361,0.6343,0.4044,0.2,0.0,3.0
+No hispano,1064,0.6541,0.4135,0.2,0.0,3.0

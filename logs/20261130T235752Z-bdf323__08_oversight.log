@@ -1,0 +1,30 @@
+2026-11-30 19:57:52 | INFO | === Inicio de corrida 20261130T235752Z-bdf323 | etapa: 08_oversight ===
+2026-11-30 19:57:52 | INFO | Parámetros: {"selected_model": "M2_HGB_mono", "threshold": 0.7024637933538883, "approve_precision": 0.95, "deny_precision": 0.6, "seed": 20251130}
+2026-11-30 19:57:52 | INFO | Entorno: Python 3.12.13 | macOS-26.6.2-arm64-arm-64bit
+2026-11-30 19:57:52 | INFO | Paquetes: {"pandas": "3.1.2", "numpy": "2.5.5", "scikit-learn": "1.9.1", "fairlearn": "0.15.0", "shap": "0.54.1", "codecarbon": "3.3.3", "scipy": "1.18.1", "joblib": "1.6.0", "matplotlib": "3.11.2", "python-docx": "1.2.0", "python-pptx": "1.0.2"}
+2026-11-30 19:57:52 | INFO | Advertencias silenciadas (lista cerrada): FutureWarning de (sklearn|fairlearn|shap|pandas|codecarbon)(\..*)?; DeprecationWarning de (sklearn|fairlearn|shap|pandas|codecarbon|numba|pkg_resources)(\..*)?
+2026-11-30 19:57:53 | INFO | Franjas calibradas en validación 2024: C si p<0.7025; B si 0.7025<=p<0.9114; A si p>=0.9114 (umbral=0.7025)
+2026-11-30 19:57:53 | INFO | MÉTRICA band_lower = 0.7025
+2026-11-30 19:57:53 | INFO | MÉTRICA band_upper = 0.9114
+2026-11-30 19:57:53 | INFO | SALIDA  results/tables/oversight_bands.csv sha256=5c1a4f98359d0db46a49a828f212a688a13f4a59afc87526fc8e48f0eb4c259d
+2026-11-30 19:57:53 | INFO | Franja A: 100900 (46.0%) | aprobación histórica=0.950 | acuerdo=0.950 | desacuerdos=5070 (14.3%)
+2026-11-30 19:57:53 | INFO | Franja B: 68715 (31.3%) | aprobación histórica=0.837 | acuerdo=0.837 | desacuerdos=11176 (31.5%)
+2026-11-30 19:57:53 | INFO | Franja C: 49878 (22.7%) | aprobación histórica=0.386 | acuerdo=0.614 | desacuerdos=19245 (54.2%)
+2026-11-30 19:57:53 | INFO | MÉTRICA share_disagreements_routed_to_human = 0.8571
+2026-11-30 19:57:53 | INFO | MÉTRICA share_full_review_B = 0.3131
+2026-11-30 19:57:53 | INFO | SALIDA  results/tables/oversight_capacity.csv sha256=7bdbedd7c4ee178e9f87307ec804c628fb27e5a50b67542bbeee8b82f9f9351d
+2026-11-30 19:57:53 | INFO | Capacidad | A≥0.90, C≥0.60: revisión completa=22.7% | desacuerdos capturados=54.2% | horas por 1.000 solicitudes=299
+2026-11-30 19:57:53 | INFO | Capacidad | A≥0.93, C≥0.60: revisión completa=35.4% | desacuerdos capturados=70.9% | horas por 1.000 solicitudes=373
+2026-11-30 19:57:53 | INFO | Capacidad | A≥0.95, C≥0.60: revisión completa=54.0% | desacuerdos capturados=85.7% | horas por 1.000 solicitudes=482 (elegida)
+2026-11-30 19:57:53 | INFO | Capacidad | A≥0.97, C≥0.60: revisión completa=82.8% | desacuerdos capturados=96.9% | horas por 1.000 solicitudes=650
+2026-11-30 19:57:53 | INFO | Capacidad | A≥0.99, C≥0.60: revisión completa=99.9% | desacuerdos capturados=100.0% | horas por 1.000 solicitudes=749
+2026-11-30 19:57:53 | INFO | MÉTRICA hours_per_1000_selected = 481.8
+2026-11-30 19:57:53 | INFO | SALIDA  results/tables/oversight_bands_by_ethnicity.csv sha256=3133fdbc1927a874aa96cd0216e038ceeeb5ada39e7aed0817f8de72baf61f25
+2026-11-30 19:57:53 | INFO | Enrutamiento Conjunta: A=0.568 B=0.262 C=0.170
+2026-11-30 19:57:53 | INFO | Enrutamiento Hispano o latino: A=0.399 B=0.325 C=0.276
+2026-11-30 19:57:53 | INFO | Enrutamiento No declarada: A=0.449 B=0.308 C=0.243
+2026-11-30 19:57:53 | INFO | Enrutamiento No hispano: A=0.476 B=0.314 C=0.210
+2026-11-30 19:58:10 | INFO | MÉTRICA shap_additivity_max_error_log = 2.930988785010413e-14
+2026-11-30 19:58:10 | INFO | SALIDA  logs/decision_log_sample.jsonl sha256=de0378e1fd5828bd03f459f95c55f1b8a0c0f30945fb00a8ed6633734153e43a
+2026-11-30 19:58:10 | INFO | SALIDA  results/tables/oversight_thresholds.json sha256=5cd4c8c16ef92d8c942384bb3d79219ac755a6e9c8c71e7744f4ab6436ccd759
+2026-11-30 19:58:10 | INFO | === Fin de corrida 20261130T235752Z-bdf323 | estado=ok | duración=17.46s ===

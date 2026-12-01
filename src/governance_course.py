@@ -1,6 +1,12 @@
 """Documentos de gobernanza alineados con el marco ético del curso "Aspectos
 Éticos y Sociales de la Inteligencia Artificial" (capítulos 1 a 8 y rúbrica del
-proyecto final). Todas las cifras provienen de results/tables."""
+proyecto final). Todas las cifras provienen de results/tables.
+
+El objeto auditado es un modelo que reproduce la DECISIÓN HISTÓRICA de
+aprobación. "Rechazo discordante" = la práctica aprobó y el modelo rechazaría;
+"aprobación discordante" = la práctica rechazó y el modelo aprobaría. Sin datos
+de pago no se sabe si una discordancia es un error o una corrección.
+"""
 from __future__ import annotations
 
 import json
@@ -15,65 +21,80 @@ def load_course():
     C["fm"] = pd.read_csv(TABLES / "fairness_metric_matrix.csv")
     C["wg"] = pd.read_csv(TABLES / "worst_group_performance.csv")
     C["sweep"] = pd.read_csv(TABLES / "threshold_sweep.csv")
+    C["em"] = pd.read_csv(TABLES / "error_matrix_by_group.csv")
     return C
 
 
+def _ent(x):
+    return f"{int(round(x)):,}".replace(",", ".").replace("-", "−")
+
+
+def _ci(n, lo, hi, d=3):
+    return f"{n(lo, d)} a {n(hi, d)}"
+
+
 def doc_course_framework(R, K, C, n, pct):
-    m = K["mit"]
-    eg = m.loc["Gradiente exponenciado, paridad demográfica (entrenamiento)"]
     p = R["perf"].set_index(["model", "split"])
     principles = [
-        ("Beneficencia", "Decisiones más rápidas y consistentes; elimina la brecha condicionada de las decisiones humanas", f"OR hispano {n(K['or_hist'])} (humanos) frente a {n(K['or_mod'])} (modelo)", "Con la no maleficencia: aprobar más no siempre beneficia", "Se mantiene la tasa histórica de aprobación"),
-        ("No maleficencia", "Evitar tanto la exclusión injusta como el sobreendeudamiento", f"Con el mismo número de créditos, la paridad forzada excluiría a {n(K['cap_eg'].solventes_excluidos_FN - K['cap_base'].solventes_excluidos_FN, 0)} solicitantes solventes más", "Con la equidad (paridad demográfica)", "Prioridad al daño real sobre la paridad estadística"),
-        ("Autonomía", "El solicitante puede pedir revisión, aportar información y apelar", "Carta de explicación y canal de reclamación", "Con la eficiencia de la automatización", "Ninguna decisión adversa es automática"),
-        ("Justicia", "Corregir la discriminación no explicada sin ignorar la desigualdad estructural", "Brecha condicionada no significativa en el modelo", "Con la precisión: la desigualdad está en las variables legítimas", "Se documenta y se derivan medidas sociales fuera del modelo"),
-        ("Equidad", "Métricas de paridad por grupo, interseccionales y en el peor subgrupo", f"DIR mínimo {n(K['min_dir'])}; peor AUC {n(C['worst_group']['auc'])}", "Teorema de imposibilidad", "Métrica rectora: igualdad de oportunidades más un piso DIR ≥ 0,80"),
-        ("Transparencia", "Fichas del modelo y de los datos, registros y explicaciones", "Anexo de verificación y registro de decisiones", "Con la seguridad (riesgo de extracción del modelo)", "La probabilidad exacta solo la ve la persona analista"),
-        ("Seguridad", "Validación de entradas, detección OOD, integridad y robustez", f"AUROC OOD extremos {n(C['ood']['auroc_extreme'])}; ataque de membresía AUC {n(C['memorization']['mia_loss_auc'])}", "Con la transparencia", "Escalamiento humano ante dudas (fail-safe)"),
-        ("Privacidad", "Minimización, datos sensibles solo para auditar, seudonimización", "DPIA; sin señal de memorización", "Con la equidad (hacen falta datos sensibles para auditar)", "Excepción del art. 4 bis RIA con salvaguardas"),
-        ("Responsabilidad", "Responsabilidades asignadas a 9 actores; trazabilidad completa", "Matriz de responsabilidad y registros SHA-256", "—", "Comité de ética como responsable de rendición de cuentas"),
-        ("Supervisión humana", "HITL en las franjas B, C y en casos OOD", f"{pct(K['routed'])} de los desacuerdos a revisión", "Con la eficiencia (cuello de botella)", f"Se acepta revisar el {pct(K['bands'].loc['B','participacion'] + K['bands'].loc['C','participacion'])} de los casos"),
+        ("Beneficencia", "Consistencia y trazabilidad de la evaluación", "No hay evidencia de beneficio para solicitantes: el sistema no observa el pago",
+         "Con la no maleficencia: reproducir con más consistencia una práctica sesgada puede escalar el daño", "No desplegar; usar como herramienta de auditoría"),
+        ("No maleficencia", "Evitar exclusión injusta y endeudamiento excesivo",
+         f"El sistema no puede distinguir ninguno de los dos; a igual capacidad discrepa de la práctica en {_ent(K['cap_base'].rechazos_discordantes)} aprobaciones",
+         "Con la utilidad técnica (AUC alto)", "Prioridad a la validez de constructo sobre el desempeño"),
+        ("Autonomía", "El solicitante puede pedir revisión, aportar información y apelar", "Carta y canal diseñados, no probados", "Con la eficiencia", "Ninguna decisión adversa sería automática"),
+        ("Justicia", "No escalar la desigualdad histórica", f"OR histórico {n(K['or_hist'])}; el modelo hereda la brecha bruta (DIR {n(K['dir_h'])})",
+         "Con la precisión: la desigualdad está también en variables legítimas", "Documentar y derivar medidas sociales fuera del modelo"),
+        ("Equidad", "Paridad de selección a igual capacidad, por grupo, interseccional y en el peor subgrupo",
+         f"DIR mínimo {n(K['min_dir'])}; peor AUC {n(C['worst_group']['auc'])}", "Teorema de imposibilidad",
+         "Métrica principal: DIR a igual capacidad, que no depende de etiquetas sesgadas; 0,80 como alerta heurística"),
+        ("Transparencia", "Fichas, registros, código y pruebas públicas", "Anexo de verificación, CI y registro de cambios", "Con la seguridad (extracción del modelo)",
+         "Transparencia sobre el procedimiento; acceso al sistema autenticado y con límite de consultas"),
+        ("Seguridad", "Validación de entradas, OOD, integridad, modelo de amenazas",
+         f"AUROC OOD extremos {n(C['ood']['auroc_extreme'])}; un sustituto replica el {pct(C['extraction']['solo_recomendacion']['concordancia_recomendacion'])} de las recomendaciones solo con la decisión",
+         "Con la transparencia", "Escalamiento humano ante dudas; límite de consultas (ocultar la probabilidad no basta)"),
+        ("Privacidad", "Minimización y datos sensibles solo para auditar", "Registros individuales retirados del repositorio público e historial purgado",
+         "Con la equidad (hacen falta datos sensibles para auditar)", "Excepción del art. 4 bis RIA con salvaguardas reales"),
+        ("Responsabilidad", "Responsabilidades asignadas a 9 actores", "Matriz de responsabilidad; doble función autor-auditor declarada", "—",
+         "Verificación independiente posible con código y registros"),
+        ("Supervisión humana", "HITL en franjas B, C y casos OOD",
+         f"Revisión completa del {pct(K['review_share'])}; ≈ {n(K['hours_1000'], 0)} h por 1.000 solicitudes (supuestos)", "Con la eficiencia",
+         "No validado: se exige estudio con analistas antes de cualquier piloto"),
     ]
     tbl = "\n".join(f"| {a} | {b} | {c} | {d} | {e} |" for a, b, c, d, e in principles)
     return f"""
 # 09. Marco ético del curso aplicado al sistema
 
-Este documento aplica al sistema de evaluación de solvencia el marco del curso *Aspectos Éticos y Sociales de la Inteligencia Artificial*.
+Este documento aplica el marco del curso *Aspectos Éticos y Sociales de la Inteligencia Artificial* a un modelo que **reproduce decisiones históricas de aprobación hipotecaria**.
 
 ## 1. Moral, ética y legalidad
-- **Legalidad.** Es el piso: Reglamento de IA, RGPD y Carta de Derechos Fundamentales. Es estática y va un paso por detrás de la tecnología. Cumplirla no basta.
-- **Ética.** Es el análisis crítico que este proyecto agrega por encima de la ley: se cuestiona qué se optimiza, qué errores se toleran y quién los paga.
-- **Moral.** Son los valores sociales sobre el acceso al crédito y a la vivienda. La auditoría los hace explícitos, en lugar de esconderlos dentro de una métrica.
+- **Legalidad:** es el piso (Reglamento de IA, RGPD, Directiva 2014/17/UE, Carta de Derechos Fundamentales). Aquí revela algo decisivo: la Directiva exige evaluar la **solvencia**, y este sistema no la mide.
+- **Ética:** se cuestiona qué se optimiza. El modelo optimiza el parecido con la práctica pasada, no el bienestar del solicitante ni la capacidad de pago.
+- **Moral:** valores sociales sobre el acceso a la vivienda, que la auditoría explicita.
 
-## 2. La provocación central: ¿todo lo que técnicamente podemos hacer, deberíamos hacerlo?
-- **Técnicamente:** se puede automatizar por completo la decisión con un AUC de {n(K['auc_dep'])}.
-- **Éticamente:** no se debe. Un rechazo cambia la trayectoria de vida de una persona y la exactitud global oculta un impacto asimétrico: el {pct(C['asymmetry']['fnr_hisp'])} de los solicitantes hispanos que fueron aprobados históricamente serían rechazados por el modelo, frente al {pct(C['asymmetry']['fnr_nohisp'])} de los no hispanos.
-- **Conclusión:** *técnicamente correcto ≠ éticamente aceptable*. El sistema se limita a recomendar.
+## 2. ¿Todo lo que técnicamente podemos hacer, deberíamos hacerlo?
+- **Técnicamente:** se puede automatizar la decisión con un AUC de {n(K['auc_dep'])} para reproducir decisiones.
+- **Éticamente:** no se debe. Ese AUC mide imitación, no mérito crediticio. Además, el {pct(C['asymmetry']['fnr_hisp'])} de las solicitudes hispanas aprobadas por la práctica serían rechazadas por el modelo, frente al {pct(C['asymmetry']['fnr_nohisp'])} de las no hispanas.
+- **Conclusión:** *técnicamente correcto ≠ éticamente aceptable*. El sistema **no se despliega**.
 
 ## 3. Paradigma sociotécnico
-El sistema no existe en un vacío matemático:
-- **Valores morales:** qué se optimiza. Se eligió no volver al sistema más ni menos permisivo que la práctica histórica.
-- **Estructura social:** la desigualdad de ahorro y endeudamiento explica la brecha restante.
-- **Desarrollo tecnológico:** un modelo monótono, explicable y supervisado.
+- **Valores:** se eligió no ser más ni menos permisivo que la práctica histórica, porque sin datos de pago no hay base para otra elección.
+- **Estructura social:** la desigualdad de ingreso, ahorro y deuda aparece en las variables financieras.
+- **Tecnología:** modelo monótono, caja negra restringida, comparado con un GAM interpretable.
 
 ## 4. Ecosistema de la IA responsable
-| Esfera | Pregunta | Herramienta del curso | Evidencia en el proyecto |
+| Esfera | Pregunta | Herramienta del curso | Evidencia |
 |---|---|---|---|
 | Principios éticos | ¿Por qué? | Evaluación de impacto ético (UNESCO) | Documentos 05, 09 y 14 |
-| Gobernanza y ley | ¿Qué? | Cumplimiento del Reglamento de IA | Matriz 00, documentos 01 a 08 |
-| Ingeniería y riesgo | ¿Cómo? | Ciclo de vida NIST (Map, Measure, Manage) | Etapas 01 a 09 del pipeline |
+| Gobernanza y ley | ¿Qué? | Reglamento de IA | Matriz 00, documentos 01 a 08 |
+| Ingeniería y riesgo | ¿Cómo? | NIST AI RMF | Pipeline, pruebas automáticas e integración continua |
 
 ## 5. Marco de decisión basado en el riesgo
-El curso ubica el *scoring* crediticio en **riesgo alto**. Los principios privilegiados son **la equidad y la interpretabilidad**, y la mitigación esperada son **auditorías regulares y métricas de paridad**. El proyecto aplica exactamente eso:
-- un modelo monótono interpretable mediante SHAP;
-- 13 contrastes de paridad con IC 95 %;
-- un plan de seguimiento mensual.
-
-En la pirámide del Reglamento de IA, el sistema está en el nivel **alto riesgo (regulación estricta)**, no en el de riesgo inaceptable (prohibido).
+El curso ubica el *scoring* crediticio en **riesgo alto**, con equidad e interpretabilidad como principios privilegiados y auditorías regulares y métricas de paridad como mitigación.
+- **Equidad:** paridad a igual capacidad con IC; sensibilidad con efectos fijos.
+- **Interpretabilidad:** comparación con un GAM intrínsecamente interpretable. El modelo elegido no lo es.
+- **Riesgo inaceptable:** ninguna práctica prohibida aplica. El sistema no es desplegable por validez de constructo.
 
 ## 6. Los diez principios como equilibrio dinámico
-Los principios no son una lista de verificación estática: aplicar uno afecta a los demás. La tabla muestra cómo se gestionó cada tensión.
-
 | Principio | Aplicación | Evidencia | Tensión | Decisión tomada |
 |---|---|---|---|---|
 {tbl}
@@ -81,30 +102,27 @@ Los principios no son una lista de verificación estática: aplicar uno afecta a
 ## 7. Recomendación de la UNESCO (2021): cuatro pilares
 | Pilar | Evaluación |
 |---|---|
-| Derechos humanos y dignidad | La decisión sigue siendo humana, con derecho a explicación y apelación. Los atributos protegidos no se usan para decidir |
-| Sociedades pacíficas, justas e interconectadas | Se elimina la brecha no explicada de las decisiones humanas. No hay vigilancia ni puntuación social |
-| Diversidad e inclusión | Auditoría por etnia, raza, sexo, edad e intersecciones. La brecha estructural restante se reporta y no se amplifica para la etnia |
-| Sostenibilidad ambiental | El cómputo completo consumió {n(K['energy_wh'], 1)} Wh ({n(K['co2_g'], 1)} g CO₂e) |
+| Derechos humanos y dignidad | No se automatiza una decisión que el sistema no puede fundamentar en la capacidad de pago |
+| Sociedades pacíficas y justas | El riesgo principal es escalar decisiones históricas desiguales con apariencia técnica |
+| Diversidad e inclusión | Auditoría por etnia, raza, sexo, edad e intersecciones; amplificación detectada en mujeres y mayores |
+| Sostenibilidad ambiental | {n(K['energy_wh'], 1)} Wh ({n(K['co2_g'], 1)} g CO₂e) |
 
 ## 8. NIST AI RMF
 | Función | Qué se hizo |
 |---|---|
-| Gobernar (Govern) | Roles y responsabilidades (documento 10), comité de ética, regla de selección fijada de antemano, política de suspensión |
-| Mapear (Map) | Contexto de uso, stakeholders, procedencia de los datos, proxies, impacto en terceros (documentos 02, 05 y 10) |
-| Medir (Measure) | Desempeño, equidad, calibración, deriva, robustez, OOD, memorización y calidad de las explicaciones |
-| Gestionar (Manage) | Franjas de supervisión, alertas, recalibración anual, canal de reclamación, prohibición de uso fuera de Arizona sin nueva auditoría |
+| Gobernar (Govern) | Roles (documento 10), regla de selección documentada, veredicto de no despliegue, registro de cambios tras la revisión |
+| Mapear (Map) | Contexto, stakeholders, procedencia, **validez de constructo de la etiqueta**, proxies |
+| Medir (Measure) | Desempeño, validación agrupada, equidad con IC, efectos fijos, E-value, calibración por grupo, deriva, OOD, membresía, extracción, XAI |
+| Gestionar (Manage) | Prohibición de uso real; condiciones para un piloto futuro; eliminación de datos |
 
-## 9. Dilemas (trade-offs) deliberados y documentados
-- **Precisión frente a interpretabilidad.**
-  - Opciones: la regresión logística, una caja de cristal, logra AUC {n(p.loc[('M1_LR','deploy_2025'),'auc'])}; el boosting monótono, {n(K['auc_dep'])}; el boosting sin restricciones, {n(p.loc[('M3_HGB','deploy_2025'),'auc'])}.
-  - Costo en personas, con el mismo número de créditos ({n(K['k_obs'], 0)}): el modelo monótono excluye a {n(K['cap_base'].solventes_excluidos_FN - K['cap_m3'].solventes_excluidos_FN, 0)} solicitantes solventes más que el boosting sin restricciones y a {n(K['cap_lr'].solventes_excluidos_FN - K['cap_base'].solventes_excluidos_FN, 0)} menos que la regresión logística.
-  - Decisión: el término medio, monotonía verificable más explicaciones SHAP fieles. El costo de la interpretabilidad queda declarado, no oculto.
-  - Advertencia del curso: en decisiones críticas conviene priorizar modelos intrínsecamente interpretables. La regresión logística se conserva como modelo de contraste para auditorías.
-- **Utilidad frente a privacidad.** Las variables geográficas aumentan la exposición (permiten inferir la etnia con AUC {n(K['proxy_geo'])}) sin mejorar la predicción, por lo que se eliminan.
-- **Automatización frente a autonomía humana.** Revisar el {pct(K['bands'].loc['B','participacion'] + K['bands'].loc['C','participacion'])} de los casos crea un cuello de botella, que se acepta porque la decisión altera trayectorias de vida.
-- **Equidad frente a equidad.** El teorema de imposibilidad obliga a elegir una métrica (documento 12).
-
-**Conclusión:** la gobernanza es la ingeniería del compromiso ético. Los compromisos elegidos están documentados y son transparentes.
+## 9. Dilemas (trade-offs) documentados
+- **Precisión frente a interpretabilidad:**
+  - AUC 2025: regresión logística {n(p.loc[('M1_LR','deploy_2025'),'auc'])}, GAM {n(K['auc_gam_dep'])}, boosting monótono {n(K['auc_dep'])} y sin restricciones {n(p.loc[('M3_HGB','deploy_2025'),'auc'])}.
+  - Con el mismo número de aprobaciones ({_ent(K['k_obs'])}), el GAM discrepa de la práctica en {_ent(K['cap_gam'].rechazos_discordantes - K['cap_base'].rechazos_discordantes)} rechazos más que el modelo monótono. Como la referencia es la decisión histórica, eso significa *menor parecido* con la práctica, no más personas perjudicadas.
+  - Para cualquier uso con una etiqueta real de desempeño debe preferirse el modelo interpretable, salvo que la caja negra demuestre una ventaja sustantiva en esa etiqueta.
+- **Utilidad frente a privacidad:** las variables geográficas permiten inferir la etnia (AUC {n(K['proxy_geo'])}) sin mejorar la predicción, así que se excluyen.
+- **Automatización frente a autonomía:** revisar el {pct(K['review_share'])} de los casos es costoso; el análisis de capacidad muestra alternativas.
+- **Equidad frente a equidad:** el teorema de imposibilidad obliga a elegir una métrica (documento 12).
 """
 
 
@@ -115,134 +133,131 @@ def doc_stakeholders(R, K, C, n, pct):
 ## 1. Mapa de partes interesadas
 | Parte interesada | Interés | Impacto que recibe | Influencia | Cómo se considera |
 |---|---|---|---|---|
-| Solicitantes de crédito | Acceso justo a la vivienda y trato digno | Muy alto: la decisión altera su trayectoria de vida | Baja | Explicación, contrafactual, apelación, revisión humana |
-| Grupos protegidos (hispanos, indígenas, afroamericanos, mujeres, mayores) | No ser discriminados de forma directa ni indirecta | Alto | Baja | Auditoría por grupo, interseccional y del peor subgrupo, con alertas de seguimiento |
+| Solicitantes de crédito | Acceso justo a la vivienda y trato digno | Muy alto | Baja | No despliegue; explicación y apelación en el diseño |
+| Grupos protegidos (hispanos, indígenas, afroamericanos, mujeres, mayores) | No ser discriminados | Alto | Baja | Auditoría por grupo, interseccional y del peor subgrupo |
 | Co-solicitantes | Evaluación conjunta correcta | Medio | Baja | Variable de co-solicitante sin atributos protegidos |
-| Personas analistas de crédito | Herramienta útil sin perder criterio ni empleo | Alto: cambia su trabajo | Media | HITL, revisión a ciegas en la franja B, capacitación, prevención de la pérdida de habilidades |
-| Entidad financiera | Riesgo controlado, cumplimiento y reputación | Alto | Alta | Umbral que conserva la tasa histórica de aprobación; responsabilidad legal asumida |
-| Comité de ética y cumplimiento | Rendición de cuentas | Medio | Alta | Responsable de suspender el sistema y revisar alertas |
-| Reguladores (supervisor financiero, protección de datos, vigilancia del mercado) | Cumplimiento normativo | Medio | Muy alta | Matriz de trazabilidad, FRIA, DPIA, registros |
-| Equipo de desarrollo (*data scientists*, desarrolladores) | Modelo técnicamente sólido | Medio | Alta | Pipeline reproducible, pruebas y documentación |
-| Proveedor de datos (CFPB) | Uso legítimo de los datos públicos | Bajo | Media | Uso conforme a la finalidad de la ley HMDA |
-| Comunidades y barrios | Evitar el *redlining* algorítmico | Alto a nivel colectivo | Baja | Exclusión de variables geográficas |
-| Organizaciones de consumidores y sociedad civil | Transparencia y defensa | Medio | Media | Pendiente: consulta antes del uso real |
+| Personas analistas de crédito | Herramienta útil sin perder criterio | Alto | Media | Diseño HITL; estudio de capacidad y de sesgo de automatización exigido |
+| Entidad financiera | Riesgo controlado y cumplimiento | Alto | Alta | Advertencia: el modelo no mide solvencia ni satisface la Directiva 2014/17/UE |
+| Comité de ética y cumplimiento | Rendición de cuentas | Medio | Alta | Responsable de autorizar o vetar un piloto |
+| Reguladores | Cumplimiento normativo | Medio | Muy alta | Matriz de trazabilidad con niveles de evidencia |
+| Equipo de desarrollo | Modelo sólido | Medio | Alta | Pipeline reproducible, pruebas e integración continua |
+| Proveedor de datos (CFPB) | Uso legítimo de los datos | Bajo | Media | Uso conforme a la finalidad HMDA; no se redistribuyen registros |
+| Comunidades y barrios | Evitar el *redlining* algorítmico | Alto colectivo | Baja | Exclusión de variables geográficas; prueba de proxies |
+| Organizaciones de consumidores | Transparencia y defensa | Medio | Media | **Consulta no realizada**; protocolo definido abajo |
 
-## 2. Tres dimensiones de la responsabilidad
+## 2. Protocolo de consulta (no ejecutado; condición previa a cualquier piloto)
+| Grupo | Método | Preguntas clave | Uso del resultado |
+|---|---|---|---|
+| Solicitantes, con sobrerrepresentación de grupos afectados | Entrevistas y prueba de comprensión de la carta de explicación | ¿Se entiende el motivo? ¿Sabe cómo impugnar? ¿Le parece justo el criterio? | Rediseño de la explicación y del canal de apelación |
+| Asociaciones de consumidores y vivienda | Taller con los resultados de equidad | ¿Qué brechas son inaceptables? ¿Qué métrica priorizar? | Umbrales de alerta y métrica rectora |
+| Analistas de crédito | Prueba piloto en simulación con casos de control | Tiempo por caso, anulaciones, confianza en la recomendación | Dimensionamiento de franjas y medición del sesgo de automatización |
+| Expertos legales | Revisión documental | Base legal de cualquier mitigación y del uso de datos | Ajuste del diseño y de la DPIA |
+
+## 3. Tres dimensiones de la responsabilidad
 - **Responsibility (obligación):** quien ejecuta la tarea técnica.
-- **Accountability (rendición de cuentas):** quien responde por el resultado, lo explica y audita el sistema.
-- **Liability (responsabilidad legal):** quien asume las sanciones y el riesgo jurídico.
+- **Accountability (rendición de cuentas):** quien responde por el resultado.
+- **Liability (responsabilidad legal):** quien asume las sanciones.
 
 | Actor (capa) | Responsibility | Accountability | Liability |
 |---|---|---|---|
-| Proveedor de datos: CFPB (origen) | Procedencia y anonimización de los datos públicos | Calidad del conjunto publicado | Limitada: datos públicos |
-| *Data scientist* (origen) | Balancear métricas, auditar y mitigar sesgos | Ante el comité de ética | — |
-| Desarrollador (origen) | Código robusto, validación de entradas, integridad | Ante el responsable técnico | — |
-| Proveedor del modelo base: bibliotecas abiertas (origen) | Corrección de los algoritmos de scikit-learn y Fairlearn | Comunidad de código abierto | No aplica |
-| Fabricante e infraestructura (integración) | Seguridad del entorno de cómputo | Proveedor de la nube o centro de datos | Según contrato |
-| Empresa: entidad financiera (integración) | Implantación conforme a las instrucciones de uso (art. 26 RIA) | Dirección y comité de ética (ISO/IEC 42001) | **Sí**: sanciones del RIA y del RGPD, demandas antidiscriminación |
+| Proveedor de datos: CFPB (origen) | Procedencia y modificación de los datos públicos para proteger la privacidad | Calidad del conjunto publicado | Limitada |
+| *Data scientist* (origen) | Validez de la etiqueta, auditoría y mitigación de sesgos | Ante el comité de ética | — |
+| Desarrollador (origen) | Código robusto, validación de entradas, integridad, pruebas | Ante el responsable técnico | — |
+| Bibliotecas abiertas (origen) | Corrección de scikit-learn y Fairlearn | Comunidad de código abierto | No aplica |
+| Infraestructura (integración) | Seguridad del entorno | Proveedor de la nube o centro de datos | Según contrato |
+| Entidad financiera (integración) | No usar el sistema fuera de su finalidad | Dirección y comité de ética (ISO/IEC 42001) | **Sí** |
 | Institución supervisora (integración) | Vigilancia del mercado | Ante la ciudadanía | — |
-| Profesional: persona analista (aplicación) | Revisar cada caso de las franjas B, C y OOD | **Sí**: no confiar ciegamente en la máquina | Disciplinaria, según la política interna |
-| Usuario: solicitante (aplicación) | Aportar información veraz | Usar los mecanismos de apelación cuando detecta fallos | — |
+| Persona analista (aplicación) | Revisar cada caso con criterio propio | **Sí** | Disciplinaria |
+| Solicitante (aplicación) | Aportar información veraz | Usar los mecanismos de apelación | — |
 
-## 3. Caso forense: "un algoritmo deniega un préstamo injustamente"
-Supongamos una solicitante hispana solvente con propuesta de rechazo (franja C), cuyo rechazo se confirma sin revisión real.
+**Doble función:** en este proyecto, la misma persona diseñó y auditó el sistema. Se mitiga publicando el código, la procedencia de los datos, los registros y las pruebas, para que un tercero pueda repetir la auditoría.
+
+## 4. Caso forense: "un algoritmo deniega un préstamo injustamente"
+Supongamos una solicitante hispana con un perfil financiero sólido que recibe una propuesta de rechazo (franja C), y que el rechazo se confirma sin revisión real.
 
 | Dimensión | Actor | Fallo |
 |---|---|---|
-| Responsibility | *Data scientist* | Si el sesgo provenía de datos no auditados |
-| Accountability | Persona analista | Por confirmar sin revisión significativa (*rubber-stamping*) |
-| Liability | Entidad financiera | Responde ante el regulador y la persona afectada |
+| Responsibility | *Data scientist* | Entrenar con una etiqueta de decisión histórica sesgada y presentarla como mérito crediticio |
+| Accountability | Persona analista | Confirmar sin revisión significativa (*rubber-stamping*) |
+| Liability | Entidad financiera | Usar un sistema que no mide solvencia para decidir créditos |
 
-El diseño previene esta cadena de tres formas:
-- la franja C exige una justificación escrita;
-- se audita la tasa de desacuerdo entre analista y sistema;
-- el solicitante recibe una carta con un canal de apelación.
-
-## 4. Trazabilidad: quién, qué, cuándo, por qué y resultado
-| Pregunta | Campo del registro de decisiones |
+## 5. Trazabilidad: quién, qué, cuándo, por qué y resultado
+| Pregunta | Campo del registro |
 |---|---|
-| ¿Quién? | `analista` (persona) y `modelo` + `modelo_sha256` (sistema) |
-| ¿Qué? | `entrada_sha256` (huella de los datos), `factores_principales` |
-| ¿Cuándo? | `timestamp_utc` y versión del modelo |
-| ¿Por qué? | Finalidad: evaluación de solvencia (instrucciones de uso), `franja`, `recomendacion` |
+| ¿Quién? | `analista` y `modelo` + `modelo_sha256` |
+| ¿Qué? | `entrada_sha256`, `factores_principales` |
+| ¿Cuándo? | `timestamp_utc` |
+| ¿Por qué? | `franja`, `recomendacion`, `motivo_de_la_decision_humana` |
 | ¿Resultado? | `probabilidad_aprobacion`, `decision_final` |
-
-**Regla del curso:** que la IA proponga no significa que la IA esté autorizada. El sistema no ejecuta decisiones; solo una persona autorizada puede registrar `decision_final`.
 """
 
 
 def doc_security(R, K, C, n, pct):
-    o, d, mm = C["ood"], C["domain"], C["memorization"]
+    o, d, mm, ex = C["ood"], C["domain"], C["memorization"], C["extraction"]
     return f"""
 # 11. Seguridad, privacidad y robustez
 
 ## 1. Clasificar y minimizar antes de modelar
 | Capa de identidad | Datos del proyecto | Control aplicado |
 |---|---|---|
-| Datos personales y cuasi-identificadores | No hay nombres ni identificadores directos. Hay cuasi-identificadores: entidad, tramo censal, condado, montos exactos | Se eliminaron la entidad, el tramo censal y el condado. El CFPB redondea los montos y agrupa la edad y la deuda/ingreso en rangos |
-| Datos sensibles (art. 9 RGPD) | Origen étnico y racial, sexo, edad | Solo para auditar (art. 4 bis RIA). Nunca entran al modelo ni al registro de decisiones |
+| Cuasi-identificadores | Entidad, tramo censal, condado, montos | El tramo censal no se usa. La entidad y el condado son claves locales de auditoría. Los montos los redondea el CFPB. No se publican registros individuales |
+| Datos sensibles (art. 9 RGPD) | Origen étnico y racial, sexo, edad | Solo para auditar (art. 4 bis RIA); tratamiento local; nunca en el modelo ni en el registro de decisiones |
 | Datos biométricos | Ninguno | No aplica |
 
-**Pregunta de diseño del curso:** ¿este dato mejora materialmente el objetivo o solo aumenta la exposición? Las variables geográficas no mejoran el AUC y empeoran la paridad, por eso se eliminaron.
+**Incidente corregido.** La versión pública anterior del repositorio contenía los CSV brutos y los datos procesados. Se retiraron y se purgó el historial (documento 06). Una huella SHA-256 protege la integridad, no la confidencialidad.
 
 ## 2. Anonimización frente a seudonimización
-- **Datos públicos:** HMDA está *modificado* para proteger la privacidad, pero no es anonimización perfecta, por lo que se trata como dato seudonimizado.
-- **En producción, seudonimizar y no anonimizar:** el registro de decisiones usa un identificador (`solicitud_id`). Así se pueden explicar decisiones, auditar casos y atender derechos de acceso, rectificación y oposición, cosa que la anonimización completa impediría.
+- **Datos de la fuente:** HMDA es un *modified LAR*, modificado por el CFPB para proteger la privacidad. No es anonimización completa, por eso se trata como dato seudonimizado.
+- **En un sistema real:** seudonimizar con un identificador de solicitud permite explicar, rectificar y auditar decisiones.
 
-## 3. Arquitectura defensiva del ciclo de vida
-| Paso | Estado en el prototipo | Requisito en producción |
-|---|---|---|
-| Minimizar | Hecho: 16 variables; atributos sensibles separados | Mantener |
-| Cifrar | Datos públicos en almacenamiento local | TLS y cifrado en reposo (AES/KMS) del registro de decisiones |
-| Aislar | Entorno virtual reproducible | Separar desarrollo y producción; sin datos reales en desarrollo |
-| Autorizar | El sistema no decide | Acceso por rol (RBAC); solo analistas registran `decision_final` |
-| Validar | **Hecho:** validación de esquema y rangos y detector OOD | Mantener y recalibrar |
-| Monitorear | Hecho: PSI, equidad, registros | Tablero mensual y alertas |
-| Eliminar | Datos procesados eliminables | Política de retención (mínimo 6 meses de registros, art. 26.6 RIA) |
+## 3. Modelo de amenazas (STRIDE adaptado)
+| Amenaza | Vector | Control propuesto | Evidencia en el proyecto |
+|---|---|---|---|
+| Suplantación | Uso del sistema por personas no autorizadas | Autenticación y control de acceso por rol | Diseño |
+| Manipulación de entradas (*gaming*) | Declarar ingresos o valores falsos | Verificación documental; abstención OOD | Ruido del 5 % cambia hasta el {pct(K['pert'].tasa_cambio_decision.max())} de las recomendaciones |
+| Manipulación del modelo | Sustitución del archivo del modelo | Huellas SHA-256 verificadas antes de usar | Verificado en la etapa 7 |
+| Envenenamiento de datos | Registros alterados en el entrenamiento | Procedencia oficial y huellas de los CSV | Verificado |
+| Repudio | Negar una decisión o su motivo | Registro con huellas, analista y motivo | Registro simulado |
+| Divulgación: membresía | Saber si alguien estuvo en el entrenamiento | Regularización; no exponer la probabilidad | Dos ataques sin señal (resultado negativo limitado) |
+| Divulgación: extracción | Copiar el modelo con consultas | Límite de consultas, autenticación y alertas por volumen; ocultar la probabilidad no basta | Con 20.000 consultas, un sustituto replica el {pct(ex['solo_recomendacion']['concordancia_recomendacion'])} de las recomendaciones viendo solo la decisión ({pct(ex['probabilidad']['concordancia_recomendacion'])} viendo la probabilidad) |
+| Denegación de servicio | Saturar la cola de revisión humana | Límite de solicitudes; priorización | Diseño |
+| Elevación de privilegios | Registrar una `decision_final` sin autorización | Separación de funciones | Diseño |
+| Secretos y registros | Credenciales o datos personales en los logs | Sin secretos en el código; los registros excluyen atributos protegidos | Verificado en el repositorio |
+| Respuesta a incidentes | Fuga, sesgo grave o modelo alterado | Suspensión, notificación y análisis forense con los registros | Aplicado al incidente de publicación de datos |
 
 ## 4. Validación de entradas y escalamiento humano (fail-safe)
-Toda solicitud con datos fuera de esquema, fuera de rango o fuera de distribución **no recibe recomendación automática**: se escala a revisión humana completa.
-- **Despliegue 2025:** se escala el {pct(o['deploy_flag_rate'])} de las solicitudes ({pct(o['deploy_schema_invalid_rate'], 2)} por esquema o rango y {pct(o['deploy_ood_rate'])} por OOD). La proporción es pareja entre grupos étnicos (del {pct(min(o['flag_by_ethnicity'].values()))} al {pct(max(o['flag_by_ethnicity'].values()))}): la abstención no recae sobre un grupo.
-- **Calibración de certeza (AUROC del detector):**
-  - valores extremos (montos ×20 o ×0,05): {n(o['auroc_extreme'])}, con un {pct(o['extreme_flag_rate'])} de esas solicitudes escaladas;
-  - registros con dependencias rotas (columnas permutadas): {n(o['auroc_permuted'])}. Las inconsistencias sutiles entre variables son difíciles de detectar; por eso se mantienen la verificación documental y la revisión humana.
+- **Escalamiento en 2025:** el {pct(o['deploy_flag_rate'])} de las solicitudes ({pct(o['deploy_schema_invalid_rate'], 2)} por esquema o rango, {pct(o['deploy_ood_rate'])} por OOD). La proporción es pareja entre grupos étnicos (del {pct(min(o['flag_by_ethnicity'].values()))} al {pct(max(o['flag_by_ethnicity'].values()))}).
+- **AUROC del detector:**
+  - valores extremos: {n(o['auroc_extreme'])};
+  - dependencias rotas (columnas permutadas): {n(o['auroc_permuted'])}.
 
-## 5. Cambio de dominio (el pueblo Potemkin estadístico)
-El modelo de Arizona se aplicó a {n(d['n'], 0).replace(',000','')} solicitudes de **Nuevo México 2025**, una población con un {pct(d['share_hisp'])} de solicitantes hispanos.
+## 5. Cambio de dominio (evaluación externa final, Nuevo México 2025)
+Nuevo México no se usó para ninguna decisión del proyecto.
 
 | Indicador | Resultado |
 |---|---|
-| AUC | {n(d['auc'])}, igual que en Arizona ({n(K['auc_dep'])}). Lo mismo para hispanos ({n(d['auc_hisp'])}) y no hispanos ({n(d['auc_nohisp'])}) |
+| AUC para reproducir decisiones locales | {n(d['auc'])} (hispanos {n(d['auc_hisp'])}, no hispanos {n(d['auc_nohisp'])}) |
 | ECE | {n(d['ece'])} |
-| Tasa de aprobación | Prevista {pct(d['tasa_pred'])}, observada {pct(d['tasa_obs'])}: con el umbral de Arizona el sistema concede {n(K['nm_hist'].aprobaciones - K['nm_thr'].aprobaciones, 0)} créditos menos |
-| DIR hispano / no hispano con el umbral de Arizona | Modelo {n(d['DIR_hisp_pred'])}, datos {n(d['DIR_hisp_obs'])} |
-| DIR hispano / no hispano **a igual número de créditos** ({n(K['nm_hist'].aprobaciones, 0)}) | Modelo {n(K['nm_cap'].DIR_hisp)}, datos {n(K['nm_hist'].DIR_hisp)}: **amplificación de {n(K['nm_hist'].DIR_hisp - K['nm_cap'].DIR_hisp)} atribuible al modelo** |
-| AUROC del detector OOD entre Arizona y Nuevo México | {n(d['auroc_az_vs_nm'])}: la población es parecida y el detector no la distingue |
+| Aprobaciones con el umbral de Arizona | {_ent(K['nm_thr'].aprobaciones)}, frente a {_ent(K['nm_hist'].aprobaciones)} de la práctica local |
+| DIR hispano / no hispano a igual número de aprobaciones | Modelo {n(K['nm_cap'].DIR_hisp)}, práctica {n(K['nm_hist'].DIR_hisp)} |
+| AUROC del detector OOD entre Arizona y Nuevo México | {n(d['auroc_az_vs_nm'])}: el detector no advierte el cambio |
 
-**Conclusión:** un buen AUC no garantiza un comportamiento justo en otra población. Aun concediendo el mismo número de créditos que la práctica local, el modelo amplía la brecha étnica: recalibrar el umbral al volumen local reduce la amplificación, pero no la elimina. El sistema **no debe usarse fuera de Arizona sin recalibrar y repetir la auditoría**. El detector OOD no basta para advertirlo.
+**Conclusión:** un buen AUC no garantiza un comportamiento equitativo en otra población, y el detector OOD no basta para advertirlo.
 
-## 6. Auditoría de memorización (privacidad del modelo)
-- **Brecha de generalización:** AUC de {n(mm['auc_train'])} en entrenamiento frente a {n(mm['auc_holdout'])} fuera de la muestra (diferencia {n(mm['gap_auc'])}); log-loss de {n(mm['logloss_train'])} frente a {n(mm['logloss_holdout'])}.
-- **Ataque de inferencia de membresía por pérdida:** AUC {n(mm['mia_loss_auc'])}.
-- **Ataque solo con etiquetas (tipo ALOA, robustez ante ruido):** AUC {n(mm['mia_label_only_auc'])}.
-- **Conclusión:** un AUC de 0,5 equivale a adivinar al azar, así que no hay señal de memorización. La regularización (parada temprana, L2 y mínimo de 40 casos por hoja) cumple el requisito ético de regularizar.
+## 6. Privacidad del modelo
+- **Brecha de generalización:** AUC {n(mm['auc_train'])} en entrenamiento frente a {n(mm['auc_holdout'])} fuera de la muestra.
+- **Ataque de membresía por pérdida (Yeom et al., 2018):** AUC {n(mm['mia_loss_auc'])}.
+- **Ataque solo con etiquetas:** AUC {n(mm['mia_label_only_auc'])}.
+- **Lectura correcta:** estos dos ataques sencillos no obtuvieron señal. Es un **resultado negativo limitado**: no demuestra que el modelo sea privado frente a adversarios más fuertes (modelos sombra, ataques calibrados por ejemplo). Para un uso real harían falta más adversarios o privacidad diferencial.
 
-## 7. Amenazas del pipeline
-| Amenaza | Control |
-|---|---|
-| Envenenamiento del conjunto de datos | Procedencia oficial, huellas SHA-256 verificadas y revisión de anomalías |
-| Extracción o inversión del modelo | La probabilidad exacta solo la ve la persona analista; la carta al solicitante da factores y contrafactual; acceso autenticado y limitado |
-| Fuga de datos personales | Las salidas no contienen datos personales; el registro excluye atributos protegidos |
-| Manipulación de la solicitud (*gaming*) | Verificación documental de ingresos, montos y valor de la propiedad. Con ruido del 5 % cambia hasta el {pct(K['pert'].tasa_cambio_decision.max())} de las decisiones |
-| Inyección de instrucciones (*prompt injection*) | No aplica: el sistema no usa modelos de lenguaje |
-
-## 8. Blueprint del ingeniero de IA ético
+## 7. Blueprint del ingeniero de IA ético
 | Control | Estado |
 |---|---|
-| Medir la precisión en el peor subgrupo | Hecho: peor AUC {n(C['worst_group']['auc'])} ({C['worst_group']['grupo']}) frente a {n(C['worst_group']['auc_global'])} global |
-| Calibrar la certeza con AUROC para OOD | Hecho, con escalamiento humano |
-| Inmunización de datos (*Outlier Exposure*) | No aplica directamente: se formula para redes neuronales con salida *softmax*. El objetivo se cubre con el detector OOD y la abstención |
-| Auditoría de memorización | Hecho: sin señal de membresía |
+| Precisión en el peor subgrupo | Peor AUC {n(C['worst_group']['auc'])} ({C['worst_group']['grupo']}) frente a {n(C['worst_group']['auc_global'])} global |
+| Calibrar la certeza para OOD | Hecho, con escalamiento humano; no detecta el cambio de dominio |
+| Inmunización de datos (*Outlier Exposure*) | No aplica a este tipo de modelo; se cubre con detector y abstención |
+| Auditoría de memorización | Resultado negativo limitado |
+| Modelo de amenazas | Hecho (sección 3) |
 """
 
 
@@ -250,159 +265,199 @@ def doc_bias(R, K, C, n, pct):
     fm = C["fm"]
     rows = "\n".join(f"| {r.grupo} vs {r.referencia} | {pct(r.tasa_base_grupo)} / {pct(r.tasa_base_ref)} | {n(r.DIR_paridad_demografica)} | {n(r.delta_TPR)} | {n(r.delta_FPR)} | {n(r.delta_PPV)} |" for r in fm.itertuples())
     sw = C["sweep"]
-    swr = "\n".join(f"| {n(r.umbral, 4) if r.elegido else n(r.umbral, 2)}{' (elegido)' if r.elegido else ''} | {pct(r.tasa_aprobacion)} | {pct(r.fpr_sobreendeudamiento)} | {pct(r.fnr_exclusion)} | {pct(r.fnr_hisp)} / {pct(r.fnr_nohisp)} | {n(r.DIR_hisp)} |" for i, r in enumerate(sw.itertuples()) if (round(r.umbral * 1000) % 50 == 0) or r.elegido)
+    swr = "\n".join(f"| {n(r.umbral, 4) if r.elegido else n(r.umbral, 2)}{' (elegido)' if r.elegido else ''} | {pct(r.tasa_aprobacion)} | {pct(r.fpr_aprob_discordante)} | {pct(r.fnr_rechazo_discordante)} | {pct(r.fnr_hisp)} / {pct(r.fnr_nohisp)} | {n(r.DIR_hisp)} |" for r in sw.itertuples() if (round(r.umbral * 1000) % 50 == 0) or r.elegido)
     a = C["asymmetry"]
     capdf = K["cap"].reset_index()
-    capdf = capdf[~capdf.politica.isin(["Modelo con su umbral de decisión", "Regresión logística, igual capacidad",
-                                         "Boosting sin restricciones, igual capacidad"])]
-    cap_rows = "\n".join(f"| {r.politica.replace(', igual capacidad', '').replace(' a igual capacidad que la historia', ' (base)')} | {n(r.solventes_excluidos_FN, 0)} | {n(r.FN_hisp, 0)} | {n(r.FN_nohisp, 0)} | {n(r.aprobados_rechazados_hist_FP, 0)} | {n(r.DIR_hisp)} | {n(r.DIR_mujer)} | {n(r.DIR_mayor74)} | {n(r.exactitud_balanceada)} |" for r in capdf.itertuples())
+    capdf = capdf[capdf.politica != "Modelo con su umbral de decisión"]
+
+    def lab(s):
+        return s.replace(", igual capacidad", "").replace(" a igual capacidad que la historia", " (base)")
+    cap_rows = "\n".join(
+        f"| {lab(r.politica)} | {_ent(r.rechazos_discordantes)} | {_ent(r.FN_hisp)} | {_ent(r.FN_nohisp)} | "
+        f"{n(r.DIR_hisp)} ({_ci(n, r.DIR_hisp_ic95_inf, r.DIR_hisp_ic95_sup)}) | {n(r.DIR_mujer)} | {n(r.DIR_mayor74)} | "
+        f"{'—' if r.politica.startswith('Decisiones') else _ent(r.rechazos_discordantes - K['cap_base'].rechazos_discordantes) + ' (' + _ent(r.d_rechazos_ic95_inf) + ' a ' + _ent(r.d_rechazos_ic95_sup) + ')'} |"
+        for r in capdf.itertuples())
+    em = C["em"]
+    emt = em[em.politica == "Modelo a igual capacidad que la historia"]
+    em_rows = "\n".join(f"| {r.grupo} | {_ent(r.n)} | {_ent(r.aprobados_historicos)} | {_ent(r.concordancia_aprobacion_TP)} | {_ent(r.rechazo_discordante_FN)} ({pct(r.FNR)}) | "
+                        f"{_ent(r.rechazados_historicos)} | {_ent(r.aprobacion_discordante_FP)} ({pct(r.FPR)}) | {_ent(r.concordancia_rechazo_TN)} |" for r in emt.itertuples())
     wg = C["wg"].head(5)
-    wgr = "\n".join(f"| {r.grupo} | {n(r.n, 0)} | {n(r.auc)} | {n(r.exactitud_balanceada)} | {n(r.ece)} |" for r in wg.itertuples())
+    wgr = "\n".join(f"| {r.grupo} | {_ent(r.n)} | {n(r.auc)} | {n(r.exactitud_balanceada)} | {n(r.ece)} |" for r in wg.itertuples())
+    sens = R["sens"]
+    sens_rows = "\n".join(f"| {'Práctica histórica' if r.resultado.startswith('decision_historica') else 'Modelo'} | {r.especificacion} | {n(r.coef_hispano_pp, 2)} | "
+                          f"{_ci(n, r.ic95_inf_pp, r.ic95_sup_pp, 2)} | {_ent(r.n_entidades)} / {_ent(r.n_condados)} |" for r in sens.itertuples())
+    cal = K["cal"]
+    cal_rows = "\n".join(f"| {r.grupo} | {pct(r.tasa_obs)} | {pct(r.p_media)} | {n(r.sesgo_calibracion)} | {n(r.ece)} |" for r in cal.itertuples())
     return f"""
 # 12. Sesgos, métricas de equidad y asimetría del error
 
-## 1. Los algoritmos no son jueces objetivos: taxonomía del sesgo aplicada
+**Advertencia de lectura.** La etiqueta es la decisión histórica del prestamista. Toda métrica que la usa como verdad (TPR, FPR, PPV, exactitud) mide **concordancia con una práctica que puede estar sesgada**, no mérito crediticio. Un "rechazo discordante" es una persona que la práctica aprobó y el modelo rechazaría: puede ser un error del modelo o una corrección de la práctica, y sin datos de pago no se puede saber.
+
+## 1. Taxonomía del sesgo aplicada
 | Tipo de sesgo | ¿Presente? | Evidencia | Tratamiento |
 |---|---|---|---|
-| Histórico | Sí | Brecha observada hispano/no hispano de {n(K['dir_h_obs'])} y brecha condicionada humana OR {n(K['or_hist'])} | El modelo no observa la etnia; se audita la brecha condicionada |
-| De representación | Sí | Grupos pequeños (Hawái e islas del Pacífico, n < 700; indígenas, n ≈ 2.900) | Métricas con IC y del peor subgrupo |
-| De medición | Sí | Deuda/ingreso publicada en rangos; ingreso declarado; sin puntaje crediticio | Se documenta como limitación |
-| De selección y muestreo | Sí | Solo solicitudes decididas; un solo estado | Validación en Nuevo México; advertencia de alcance |
-| De etiqueta | **Sí, crítico** | La etiqueta es la *decisión humana*, no el pago efectivo del crédito | La brecha condicionada separa sesgo de etiqueta y diferencias financieras |
-| Algorítmico | Bajo | Optimizar la pérdida global podría ignorar minorías | AUC por grupo entre {n(C['wg'].auc.min())} y {n(C['wg'].auc.max())} |
-| De datos (proxies) | Sí | Las variables financieras permiten inferir la etnia (AUC {n(K['proxy_auc'])}) y la geografía también ({n(K['proxy_geo'])}) | Geografía excluida; auditoría de proxies |
+| De etiqueta | **Sí, crítico** | La etiqueta es la decisión humana, no el pago | Objetivo reformulado; no se infiere solvencia; DIR como métrica principal |
+| Histórico | Sí | Brecha observada {n(K['dir_h_obs'])}; asociación condicionada OR {n(K['or_hist'])} | Sensibilidad con efectos fijos y E-value |
+| De representación | Sí | Grupos pequeños (Hawái, indígenas) | IC y peor subgrupo |
+| De medición | Sí | Deuda/ingreso en rangos; ingreso declarado; sin puntaje | Limitación declarada |
+| De selección | Sí | Solo solicitudes decididas; un estado | Validación en Nuevo México |
+| Algorítmico | Medio | Amplificación para mujeres y mayores a igual capacidad | Seguimiento por grupo |
+| Por proxies | Sí | Variables del modelo infieren la etnia (AUC {n(K['proxy_auc'])}); geografía ({n(K['proxy_geo'])}) | Geografía excluida; la información étnica persiste |
 
 ## 2. La falacia de la ceguera
-Eliminar la etnia del modelo (*fairness through unawareness*) **no elimina el sesgo**: el atributo sensible no está en X, pero P(etnia | X) sigue siendo informativa (AUC {n(K['proxy_auc'])}). Por eso la etnia se conserva para auditar y no se oculta.
+Quitar la etnia del modelo no elimina el sesgo: P(etnia | X) sigue siendo informativa (AUC {n(K['proxy_auc'])}). Por eso la etnia se conserva para auditar.
 
 ## 3. Matriz de métricas y teorema de imposibilidad
-| Contraste | Tasa base (grupo / referencia) | Paridad demográfica (DIR) | ΔTPR (igualdad de oportunidades) | ΔFPR (*equalized odds*) | ΔPPV (paridad predictiva) |
+| Contraste | Tasa base (grupo / referencia) | DIR | ΔTPR | ΔFPR | ΔPPV |
 |---|---|---|---|---|---|
 {rows}
 
-Las tasas base difieren (por ejemplo, {pct(fm.iloc[0].tasa_base_grupo)} frente a {pct(fm.iloc[0].tasa_base_ref)}). Por lo tanto, es **matemáticamente imposible** igualar a la vez las tres métricas.
+Las tasas base difieren, así que no se pueden igualar las tres familias de métricas a la vez (Kleinberg et al., 2017). La incompatibilidad depende de esas tasas base y de que la predicción no sea perfecta.
 
 **Elección explícita:**
-- **Igualdad de oportunidades (ΔTPR) como métrica rectora**, porque el daño más grave en el crédito es excluir a quien es solvente.
-- **Piso legal DIR ≥ 0,80** (regla de los cuatro quintos).
-- **Paridad condicionada** a variables financieras.
+- **Métrica principal: paridad de selección (DIR) a igual número de aprobaciones.** Es la única que no depende de la etiqueta potencialmente sesgada y no se ve afectada por el volumen.
+- **ΔTPR y ΔFPR:** se reportan como diferencias de concordancia con la práctica, no como "igualdad de oportunidades" en sentido sustantivo.
+- **Umbral de 0,80:** solo alerta heurística. Proviene de la regla de cuatro quintos del empleo en EE. UU. (29 CFR 1607.4(D)); no es un piso legal europeo, donde la evaluación es contextual (Wachter et al., 2021), ni una prueba de ausencia de discriminación.
 
-Se descarta forzar la paridad demográfica porque obligaría a aprobar créditos con riesgo de sobreendeudamiento.
+## 4. Asociación condicionada y sensibilidad
+- **Logit de la práctica histórica:** OR hispano {n(K['or_hist'])} (IC 95 % {_ci(n, K['or_hist_lo'], K['or_hist_hi'])}).
+- **Logit de las decisiones del modelo:** OR {n(K['or_mod'])} (IC 95 % {_ci(n, K['or_mod_lo'], K['or_mod_hi'])}).
 
-## 4. Desempeño en el peor subgrupo
+El modelo no reproduce la asociación negativa de la práctica: su OR es levemente mayor que 1. Esto es en buena parte una propiedad del diseño, porque el modelo decide solo con las variables que la regresión usa como control. **No prueba ausencia de discriminación**: la información étnica está en esas mismas variables.
+
+**Sensibilidad.** Modelos de probabilidad lineal, coeficiente hispano en puntos porcentuales, con errores agrupados por entidad:
+
+| Resultado | Especificación | Coeficiente (pp) | IC 95 % | Entidades / condados |
+|---|---|---|---|---|
+{sens_rows}
+
+- **E-value** (VanderWeele y Ding, 2017): {n(K['ev_hist']['e_value'], 2)} para el OR histórico (límite del IC: {n(K['ev_hist']['e_value_limite_ic'], 2)}). Un factor omitido asociado con la etnia y con la aprobación con un riesgo relativo de {n(K['ev_hist']['e_value'], 2)} bastaría para explicar la brecha. El puntaje crediticio es un candidato plausible.
+- **Lectura:** la brecha histórica es una **asociación robusta a entidad y territorio, no una prueba causal de discriminación**.
+
+## 5. Matriz de errores por grupo frente a la decisión histórica
+Modelo a igual número de aprobaciones que la práctica, población de 2025.
+
+| Grupo | n | Aprobados por la práctica | Concordancia en aprobación | Rechazos discordantes (FNR) | Rechazados por la práctica | Aprobaciones discordantes (FPR) | Concordancia en rechazo |
+|---|---|---|---|---|---|---|---|
+{em_rows}
+
+## 6. Calibración por grupo (2025)
+| Grupo | Tasa observada | Probabilidad media | Sesgo (p − tasa) | ECE |
+|---|---|---|---|---|
+{cal_rows}
+
+## 7. Desempeño en el peor subgrupo
 | Grupo (5 peores por AUC) | n | AUC | Exactitud balanceada | ECE |
 |---|---|---|---|---|
 {wgr}
 
-## 5. La asimetría del error: no todos los fallos cuestan lo mismo
-- **Falso positivo:** recomendar aprobar a quien fue rechazado históricamente. **Costo: sobreendeudamiento** del solicitante y pérdida para la entidad.
-- **Falso negativo:** recomendar rechazar a quien fue aprobado históricamente. **Costo: exclusión** del acceso a la vivienda.
+## 8. Asimetría del error respecto de la práctica
+- **Aprobación discordante:** el modelo aprobaría a quien la práctica rechazó. Puede corregir un rechazo injusto o aprobar a alguien sin capacidad de pago; el sistema no puede distinguirlo.
+- **Rechazo discordante:** el modelo rechazaría a quien la práctica aprobó. Puede excluir a alguien o corregir una aprobación laxa; tampoco puede distinguirlo.
 
-En el umbral elegido ({n(a['threshold'], 3)}):
-- hay {n(a['fp'], 0).replace(',000','')} falsos positivos (FPR {pct(a['fpr'])}) y {n(a['fn'], 0).replace(',000','')} falsos negativos (FNR {pct(a['fnr'])});
-- **la exclusión errónea afecta más a los solicitantes hispanos** (FNR {pct(a['fnr_hisp'])} frente a {pct(a['fnr_nohisp'])}). Por eso toda propuesta de rechazo pasa por revisión humana obligatoria.
+En el umbral elegido ({n(a['threshold'], 3)}) hay {_ent(a['fp'])} aprobaciones discordantes y {_ent(a['fn'])} rechazos discordantes. Los rechazos discordantes son más frecuentes entre solicitudes hispanas aprobadas por la práctica (FNR {pct(a['fnr_hisp'])} frente a {pct(a['fnr_nohisp'])}).
 
-| Umbral | Tasa de aprobación | FPR (sobreendeudamiento) | FNR (exclusión) | FNR hispano / no hispano | DIR hispano |
+| Umbral | Tasa de aprobación | FPR (aprob. discordante) | FNR (rechazo discordante) | FNR hispano / no hispano | DIR hispano |
 |---|---|---|---|---|---|
 {swr}
 
-Elegir el umbral es una **declaración de valores morales**, no un problema de ingeniería. El umbral elegido reproduce la permisividad histórica: no traslada el riesgo de sobreendeudamiento a los solicitantes ni aumenta la exclusión.
+Elegir el umbral es una decisión de valores. Sin datos de pago, la única opción defendible es **preservar el volumen histórico**, no optimizar un riesgo que no se observa.
 
-## 6. Justicia (sistémica) frente a equidad (matemática)
-- **Equidad matemática:** el modelo no trata distinto a perfiles financieramente equivalentes (OR {n(K['or_mod'])}).
-- **Justicia sistémica:** queda una brecha estructural de ahorro y endeudamiento que **no puede programarse como salida del modelo**. Las respuestas sociotécnicas son tres:
-  - intervención en el pipeline (auditoría y mitigación evaluadas);
-  - métricas contextuales, según el costo del falso negativo frente al falso positivo;
-  - supervisión humana con contestabilidad.
+## 9. Comparación a igual capacidad: el mismo número de aprobaciones
+Una política solo puede compararse con otra concediendo **exactamente el mismo número de créditos**. Aquí se usan los {_ent(K['k_obs'])} de 2025, con conteos absolutos e IC bootstrap.
 
-Además, la entidad puede ofrecer **programas de apoyo al pago inicial** fuera del modelo.
-
-## 7. Comparación a igual capacidad: el mismo número de créditos
-Una política "más equitativa" solo puede atribuirse a la equidad si se compara con la línea base **concediendo exactamente el mismo número de créditos**. Si no, la mejora de una brecha puede esconder dos cosas:
-- más personas solventes excluidas en total;
-- un simple cambio en el volumen aprobado.
-
-Por eso todas las estrategias se comparan aquí con los **{n(K['k_obs'], 0)} créditos** que se concedieron en 2025, y se reportan **conteos absolutos**, no solo tasas.
-
-| Política (todas con {n(K['k_obs'], 0)} créditos) | Solventes excluidos | Hispanos excluidos | No hispanos excluidos | Aprobados que la historia rechazó | DIR hispano | DIR mujer | DIR mayor de 74 | Exactitud balanceada |
-|---|---|---|---|---|---|---|---|---|
+| Política (todas con {_ent(K['k_obs'])} aprobaciones) | Rechazos discordantes | Hispanos | No hispanos | DIR hispano (IC 95 %) | DIR mujer | DIR mayor de 74 | Δ rechazos discordantes vs base (IC 95 %) |
+|---|---|---|---|---|---|---|---|
 {cap_rows}
 
-Con el mismo número de créditos que la historia, cada aprobación indebida implica una exclusión indebida. Por eso las columnas de solventes excluidos y de aprobados que la historia rechazó coinciden.
+A igual capacidad, cada rechazo discordante se compensa con una aprobación discordante. La referencia es la práctica histórica, que puede estar sesgada: una diferencia de conteos significa **redistribución de discordancias**, no personas solventes excluidas.
 
-Lectura:
-- **Modelo base:** con el mismo volumen que la historia no amplifica la brecha étnica ({n(K['cap_base'].DIR_hisp)} frente a {n(K['cap_hist'].DIR_hisp)}), pero sí la de mujeres y mayores de 74 años.
-- **Reponderación:** mejora levemente todo ({n(K['cap_base'].solventes_excluidos_FN - K['cap_rw'].solventes_excluidos_FN, 0)} solventes excluidos menos, DIR {n(K['cap_rw'].DIR_hisp)}). Es una mejora marginal, sin costo.
-- **Gradiente exponenciado:** sube la paridad a {n(K['cap_eg'].DIR_hisp)}, pero **excluye a {n(K['cap_eg'].solventes_excluidos_FN - K['cap_base'].solventes_excluidos_FN, 0)} solicitantes solventes más** que el modelo base. Baja {n(K['cap_base'].FN_hisp - K['cap_eg'].FN_hisp, 0)} exclusiones hispanas a costa de {n(K['cap_eg'].FN_nohisp - K['cap_base'].FN_nohisp, 0)} no hispanas. La brecha se cierra sobre todo porque empeora la situación de los no hispanos, más que por la mejora de los hispanos.
-- **Umbrales por grupo:** logran la paridad ({n(K['cap_gt'].DIR_hisp)}) redistribuyendo errores: {n(K['cap_base'].FN_hisp - K['cap_gt'].FN_hisp, 0)} exclusiones hispanas menos y {n(K['cap_gt'].FN_nohisp - K['cap_base'].FN_nohisp, 0)} no hispanas más ({n(K['cap_gt'].solventes_excluidos_FN - K['cap_base'].solventes_excluidos_FN, 0)} más en total). Además usan la etnia en cada decisión y empeoran el DIR de mayores de 74 años ({n(K['cap_gt'].DIR_mayor74)}).
-- **Con su umbral:** el modelo concede {n(K['k_gap'], 0)} créditos menos que la práctica de 2025. Por eso las brechas medidas con ese umbral (DIR mayor de 74 de {n(K['dir_74'])}) son algo mayores que a igual capacidad. Ese efecto de volumen se corrige recalibrando el umbral.
+**Lectura:**
+- **Modelo base:** no amplía la brecha étnica, pero sí la de mujeres y la de mayores de 74 años.
+- **Reponderación:** cambia la distribución de forma marginal ({_ent(K['cap_rw'].rechazos_discordantes - K['cap_base'].rechazos_discordantes)} rechazos discordantes respecto del base).
+- **Gradiente exponenciado:**
+  - sube el DIR a {n(K['cap_eg'].DIR_hisp)};
+  - aumenta las discordancias en {_ent(K['cap_eg'].rechazos_discordantes - K['cap_base'].rechazos_discordantes)};
+  - reduce {_ent(K['cap_base'].FN_hisp - K['cap_eg'].FN_hisp)} discordancias hispanas y añade {_ent(K['cap_eg'].FN_nohisp - K['cap_base'].FN_nohisp)} no hispanas.
+- **Umbrales por grupo:** logran la paridad ({n(K['cap_gt'].DIR_hisp)}) usando la etnia en cada decisión. Su licitud depende de la jurisdicción, la finalidad y la base legal, por lo que aquí son solo un experimento. Además empeoran el DIR de mayores de 74 años ({n(K['cap_gt'].DIR_mayor74)}).
+- **Con su umbral:** el modelo concede {_ent(K['k_gap'])} créditos menos que la práctica de 2025, lo que infla las brechas medidas.
+
+*Estas comparaciones usan 2025 después de congelar el modelo: son un análisis exploratorio, no una evaluación confirmatoria.*
 """
 
 
 def doc_transparency_oversight(R, K, C, n, pct):
     x = C["xai_quality"]
     b = K["bands"]
+    capx = K["capx"]
+    cap_rows = "\n".join(f"| {pct(r.precision_franja_A, 0)}{' (elegida)' if r.elegida else ''} | {pct(r.revision_completa)} | "
+                         f"{pct(r.desacuerdos_en_revision)} | {n(r.horas_analista_por_1000, 0)} |"
+                         for r in capx.drop_duplicates("precision_franja_A").itertuples())
     return f"""
 # 13. Transparencia, explicabilidad y supervisión humana
 
-## 1. Los cinco niveles de transparencia y sus audiencias
-| Nivel | Objetivo | Artefacto del proyecto | Audiencia |
+## 1. Los cinco niveles de transparencia
+| Nivel | Objetivo | Artefacto | Audiencia |
 |---|---|---|---|
-| Trazabilidad | Reconstruir la historia del sistema | `logs/runs.jsonl`, huellas SHA-256, registro de decisiones | Ingeniería y cumplimiento |
-| Auditabilidad | Certificar el cumplimiento | Anexo de verificación, matriz 00, ALTAI | Auditores externos y reguladores |
-| Transparencia | Informar la naturaleza del sistema | Fichas del modelo y de los datos, instrucciones de uso | Público y solicitantes |
-| Interpretabilidad | Entender la mecánica | Restricciones monótonas, odds ratios de la regresión logística | Ciencia de datos |
-| Explicabilidad | Justificar decisiones individuales | SHAP local, contrafactual y carta | Solicitantes y analistas |
+| Trazabilidad | Reconstruir la historia | `logs/runs.jsonl`, huellas SHA-256, registro de cambios | Ingeniería y cumplimiento |
+| Auditabilidad | Verificar | Anexo, matriz 00, pruebas automáticas e integración continua | Auditores y reguladores |
+| Transparencia | Informar la naturaleza del sistema | Fichas del modelo y de los datos: qué predice y qué no | Público y solicitantes |
+| Interpretabilidad | Entender la mecánica | GAM de referencia (intrínseco); el modelo elegido es una caja negra restringida | Ciencia de datos |
+| Explicabilidad | Justificar casos | SHAP local post hoc, contrafactual indicativo, carta | Solicitantes y analistas |
 
-## 2. Calidad de las explicaciones (evaluación operativa de la XAI)
+## 2. Interpretabilidad intrínseca frente a explicación post hoc
+- **Modelo elegido:** suma cientos de árboles con interacciones. Las restricciones monótonas garantizan el sentido de cuatro variables, pero no hacen legible el modelo.
+- **SHAP:** describe lo que el modelo hace, con aditividad verificada; no lo vuelve interpretable ni revela causas.
+- **GAM:** una curva por variable, intrínsecamente interpretable. Reproduce las decisiones con AUC {n(K['auc_gam_dep'])}, frente a {n(K['auc_dep'])}.
+- **Recomendación** (Rudin, 2019): con una etiqueta real de desempeño, preferir el GAM salvo ventaja sustantiva de la caja negra.
+
+## 3. Calidad de las explicaciones
 | Criterio | Prueba | Resultado |
 |---|---|---|
-| Concisión | Proporción de la influencia explicada por 3 factores | {pct(x['concision_top3_share'])} |
-| Robustez | Correlación de Spearman de los SHAP con dos fondos distintos | {n(x['robustness_spearman'])}. Top-3 idéntico en el {pct(x['robustness_top3_identical'])} de los casos: la carta presenta factores, no un ranking exacto |
-| Fidelidad (local y global) | Prueba de eliminación: Δ log-odds al reemplazar los 3 factores principales frente a 3 al azar | {n(x['fidelity_delta_top3'])} frente a {n(x['fidelity_delta_random3'])} (**×{n(x['fidelity_ratio'], 1)}**) |
-| Aditividad | Base + suma de SHAP = salida del modelo | Error < 10⁻¹³ |
+| Concisión | Influencia explicada por 3 factores | {pct(x['concision_top3_share'])} |
+| Robustez | Spearman de SHAP con dos fondos distintos | {n(x['robustness_spearman'])}; top-3 idéntico en el {pct(x['robustness_top3_identical'])} |
+| Fidelidad | Δ log-odds al reemplazar los 3 factores principales frente a 3 al azar | {n(x['fidelity_delta_top3'])} frente a {n(x['fidelity_delta_random3'])} (×{n(x['fidelity_ratio'], 1)}) |
+| Aditividad | Base + suma de SHAP = salida | Error < 10⁻¹³ |
+| Comprensión humana | Estudio con solicitantes | **No realizado** |
 
-*La explicabilidad sin fidelidad es relaciones públicas algorítmicas.* Las pruebas muestran que las explicaciones reflejan lo que el modelo realmente usa.
+La fidelidad y la aditividad muestran consistencia matemática, no comprensibilidad ni causalidad.
 
-Contrafactuales plausibles y accionables:
-- solo varían el monto o la deuda/ingreso;
-- nunca la edad ni atributos inmutables;
-- existe un cambio accionable en el {pct(K['cf_feasible'])} de los rechazos propuestos.
-
-## 3. La paradoja de la explicación
-Las explicaciones demasiado técnicas generan sobrecarga y rechazo. Por eso la carta al solicitante:
-- usa lenguaje claro;
-- muestra tres factores y una acción concreta;
-- no presenta valores SHAP ni gráficos técnicos.
-
-La persona analista sí recibe el detalle técnico.
+**Contrafactuales:**
+- Recorren una cuadrícula de reducción del monto y de la deuda/ingreso.
+- Existe un cambio que modifica la recomendación en el {pct(K['cf_feasible'])} de los rechazos propuestos, pero solo en el {pct(K['cf_moderate'])} el cambio es moderado (monto ≤ 20 % y deuda/ingreso ≤ 6 puntos).
+- No consideran factibilidad, tiempo, costos ni causalidad (Wachter et al., 2018): son **indicativos** y no garantizan la aprobación.
 
 ## 4. Posición del humano frente al algoritmo
 | Configuración | ¿Se usa? | Motivo |
 |---|---|---|
-| Human-in-the-loop (HITL) | **Sí**, para la concesión de crédito | El curso lo exige para el crédito: una denegación hipotecaria altera la trayectoria vital |
-| Human-on-the-loop (HOTL) | Solo en el seguimiento agregado | El comité de ética puede suspender el sistema |
-| Human-out-of-the-loop (HOOTL) | **No** | Prohibido por diseño (art. 22 RGPD) |
+| Human-in-the-loop (HITL) | Diseño propuesto | El crédito exige HITL; no validado con analistas |
+| Human-on-the-loop (HOTL) | Seguimiento agregado | Suspensión por el comité |
+| Human-out-of-the-loop (HOOTL) | **No** | Prohibido por diseño |
 
-En la matriz de calibración de la autonomía del curso, la decisión está en el cuadrante **HITL estricto**: alto impacto y alta necesidad de contexto.
+## 5. Condiciones de una revisión humana significativa
+"Una persona confirma" no basta. Una revisión significativa exige:
 
-## 5. Revisión humana significativa (criterios del EDPB)
-| Criterio | Medida |
-|---|---|
-| No a la aprobación automática sin revisión (*rubber-stamping*) | Revisión **a ciegas** en la franja B: la persona analista registra su valoración antes de ver la recomendación |
-| Acceso a la información | La persona analista ve probabilidad, factores, contrafactual y alertas OOD |
-| Capacidad real de modificar | Puede apartarse siempre; el desacuerdo queda registrado sin penalización |
-| Procedimientos y recursos | Capacitación, tiempo asignado por caso y segunda revisión en apelaciones |
+| Condición | Medida propuesta | Estado |
+|---|---|---|
+| Autoridad real | Puede cambiar la recomendación sin penalización | Diseño |
+| Información independiente | Documentación verificada y entrevista, no solo la salida del modelo | Diseño |
+| Tiempo suficiente | Dimensionado con el análisis de capacidad | Estimación con supuestos |
+| Capacitación | Sesgo de automatización y limitaciones de la etiqueta | Diseño |
+| Registro de razones | `motivo_de_la_decision_humana` obligatorio | Campo en el registro simulado |
+| Medición del sesgo de automatización | Revisión a ciegas en B, casos de control, tasa de anulación por grupo y analista | Protocolo; no medido |
 
-**Indicadores de seguimiento:**
-- tasa de desacuerdo entre analista y sistema (una tasa cercana a 0 % indica sesgo de automatización);
-- tiempo medio por caso;
-- tasa de apelaciones aceptadas.
+## 6. Análisis de capacidad (estudio de escritorio)
+Supuestos ilustrativos, no medidos: 10 minutos para confirmar un caso de la franja A y 45 minutos para una revisión completa (B y C). Las franjas se calibran en la validación de 2024.
 
-## 6. Sesgo de automatización y pérdida de habilidades
-- **Dependencia excesiva:** casos de control con respuesta conocida y auditoría de concordancia trimestral.
-- **Pérdida de habilidades (*deskilling*):** una fracción mensual de casos se evalúa sin apoyo del sistema, para mantener el criterio experto ante casos límite.
-- **Distribución del trabajo:** franja A {pct(b.loc['A','participacion'])}, B {pct(b.loc['B','participacion'])}, C {pct(b.loc['C','participacion'])}, más un {pct(C['ood']['deploy_flag_rate'])} escalado por validación u OOD.
+| Precisión exigida a la franja A | Revisión completa (B + C) | Discrepancias capturadas | Horas de analista por 1.000 solicitudes |
+|---|---|---|---|
+{cap_rows}
+
+**Lectura:**
+- La configuración elegida envía a revisión completa el {pct(K['review_share'])} de los casos y captura el {pct(K['routed'])} de las discrepancias con la práctica.
+- Reducir la carga captura menos discrepancias.
+- Sin un estudio con analistas no se puede afirmar que la revisión sea viable ni que evite el sesgo de automatización.
+- Reparto actual: A {pct(b.loc['A','participacion'])}, B {pct(b.loc['B','participacion'])}, C {pct(b.loc['C','participacion'])}, más un {pct(C['ood']['deploy_flag_rate'])} escalado por validación u OOD.
 """
 
 
@@ -411,43 +466,36 @@ def doc_social(R, K, C, n, pct):
 # 14. Impacto social y riesgos
 
 ## 1. Impacto en las personas y en la sociedad
-- **Acceso a la vivienda e inclusión financiera:**
-  - el sistema no reduce la tasa de aprobación respecto de la práctica histórica;
-  - elimina la brecha no explicada de las decisiones humanas (OR {n(K['or_hist'])} → {n(K['or_mod'])}).
-- **Desigualdad estructural:**
-  - reproduce la brecha que explican las diferencias de ahorro y deuda (DIR {n(K['dir_h'])});
-  - no debe presentarse como neutral, porque automatizarla a escala podría consolidarla;
-  - por eso se acompaña de seguimiento y de propuestas de política fuera del modelo.
-- **Personas mayores y mujeres:** sufren una leve amplificación de la brecha, que persiste a igual número de créditos ({n(K['cap_base'].DIR_mayor74)} y {n(K['cap_base'].DIR_mujer)} frente a {n(K['cap_hist'].DIR_mayor74)} y {n(K['cap_hist'].DIR_mujer)}). La alerta para mayores de 74 años está activa y sus rechazos tienen segunda revisión.
-- **Confianza:** la contestabilidad (explicación más apelación) y la transparencia sobre los compromisos elegidos son la base de la confianza, más que la precisión.
-- **Riesgo territorial:** en otra población, Nuevo México, la brecha étnica se amplía incluso concediendo los mismos créditos que la práctica local ({n(K['nm_cap'].DIR_hisp)} frente a {n(K['nm_hist'].DIR_hisp)}). Trasladar el sistema sin auditar dañaría a comunidades enteras.
+- **Escalar la práctica histórica:**
+  - el sistema reproduce con alta consistencia (AUC {n(K['auc_dep'])}) decisiones que el propio análisis considera posiblemente sesgadas (OR {n(K['or_hist'])});
+  - automatizarlas puede consolidar esa desigualdad con apariencia técnica;
+  - es el riesgo social principal.
+- **Sin evidencia sobre el pago:** el sistema no sabe si un rechazo protege o excluye, ni si una aprobación ayuda o endeuda. Por eso no puede afirmarse ningún beneficio para los solicitantes.
+- **Proxies:** excluir la geografía reduce la exposición, pero las 16 variables restantes permiten inferir la etnia (AUC {n(K['proxy_auc'])}).
+- **Personas mayores y mujeres:** la brecha se amplía a igual capacidad ({n(K['cap_base'].DIR_mayor74)} y {n(K['cap_base'].DIR_mujer)}, frente a {n(K['cap_hist'].DIR_mayor74)} y {n(K['cap_hist'].DIR_mujer)}).
+- **Riesgo territorial:** en Nuevo México la brecha étnica se amplía ({n(K['nm_cap'].DIR_hisp)} frente a {n(K['nm_hist'].DIR_hisp)}).
+- **Transferencia a otros mercados:** lo transferible es el **procedimiento de auditoría**, no el modelo. Aplicarlo en mercados latinoamericanos requeriría datos, normas y validación locales.
 
 ## 2. Impacto en el trabajo
-Según la evidencia que revisa el curso sobre el mercado laboral:
-- la IA tiende a congelar la contratación de nivel inicial más que a provocar despidos;
-- la automatización prolongada erosiona el criterio experto.
-
-Para este sistema:
-- **Analistas:** el sistema concentra su trabajo en los casos difíciles: el {pct(K['bands'].loc['B','participacion'] + K['bands'].loc['C','participacion'])} de las solicitudes requiere revisión completa.
-- **Compromisos:**
-  - mantener puestos de análisis con formación continua;
-  - no reducir la contratación de analistas junior sin evaluar su efecto;
-  - medir el desplazamiento de tareas.
+Revisar el {pct(K['review_share'])} de las solicitudes requiere ≈ {n(K['hours_1000'], 0)} horas de analista por cada 1.000 solicitudes, con los supuestos del documento 13. Un sistema que reduzca esa carga a costa de confirmar recomendaciones sin revisión (*rubber-stamping*) trasladaría el riesgo a los solicitantes. Compromisos para un piloto:
+- formación continua;
+- medición del desplazamiento de tareas;
+- no reducir la contratación de analistas junior sin evaluar su efecto.
 
 ## 3. Impacto ambiental
-El pipeline completo consumió **{n(K['energy_wh'], 1)} Wh** ({n(K['co2_g'], 1)} g CO₂e, estimación de codecarbon con la red eléctrica de Bolivia). Es un costo ecológico mínimo frente a modelos masivos.
+El pipeline consumió **{n(K['energy_wh'], 1)} Wh** ({n(K['co2_g'], 1)} g CO₂e, estimación de codecarbon con la red de Bolivia).
 
-## 4. Riesgos principales (resumen del registro, documento 04)
+## 4. Riesgos principales (resumen del documento 04)
 | Riesgo | Nivel residual |
 |---|---|
-| Reproducción del sesgo histórico de las etiquetas | Medio |
-| Amplificación para mujeres y mayores | Medio, con alerta activa |
-| Exclusión errónea mayor en hispanos (FNR {pct(C['asymmetry']['fnr_hisp'])} frente a {pct(C['asymmetry']['fnr_nohisp'])}) | Medio, mitigado por revisión obligatoria |
-| Uso fuera del dominio sin recalibrar | Alto, mitigado con prohibición expresa |
-| Sesgo de automatización de analistas | Medio |
-| Decisiones automatizadas (art. 22 RGPD) | Bajo |
-| Memorización y fuga de datos | Bajo |
-| Datos anómalos o manipulados | Bajo o medio, mitigado con validación OOD y verificación documental |
+| Validez de constructo (etiqueta = decisión histórica) | **Alto: impide el despliegue** |
+| Reproducción y escalado del sesgo histórico | Alto |
+| Amplificación para mujeres y mayores | Medio |
+| Rechazos discordantes más frecuentes en hispanos (FNR {pct(C['asymmetry']['fnr_hisp'])} frente a {pct(C['asymmetry']['fnr_nohisp'])}) | Medio |
+| Uso fuera del dominio | Alto, mitigado con prohibición expresa |
+| Sesgo de automatización y capacidad de revisión | Medio-alto (no medido) |
+| Difusión de registros individuales | Medio-bajo (incidente corregido) |
+| Extracción del modelo y membresía | Medio |
 """
 
 
@@ -455,25 +503,25 @@ def doc_verdict(R, K, C, n, pct):
     return f"""
 # 15. Conclusión: ¿debería desplegarse el sistema?
 
+**Veredicto: no.** El sistema es un **prototipo no desplegable**. Solo es útil como herramienta de investigación para auditar la práctica histórica.
+
 | Modalidad de uso | Veredicto | Motivo |
 |---|---|---|
-| Decisión totalmente automatizada (HOOTL) | **No** | Alto riesgo, art. 22 RGPD, asimetría del error contra solicitantes hispanos (FNR {pct(C['asymmetry']['fnr_hisp'])} frente a {pct(C['asymmetry']['fnr_nohisp'])}) |
-| Herramienta de apoyo con supervisión humana (HITL), en Arizona | **Sí, con condiciones** | Desempeño fuera de tiempo (AUC {n(K['auc_dep'])}), sin brecha condicionada, regla 4/5 cumplida, explicaciones fieles, sin memorización |
-| Uso en otra población (por ejemplo, Nuevo México) sin recalibrar | **No** | Aun con el mismo número de créditos, la brecha étnica se amplía ({n(K['nm_cap'].DIR_hisp)} frente a {n(K['nm_hist'].DIR_hisp)} observada) |
+| Decisión totalmente automatizada | **No** | Alto riesgo; art. 22 RGPD; no mide capacidad de pago |
+| Apoyo a analistas en decisiones reales (HITL), incluso en Arizona | **No, en su estado actual** | La etiqueta es la decisión histórica: no satisface la evaluación de solvencia (Directiva 2014/17/UE, art. 18). Sin validación prospectiva, humana ni legal; supervisión no probada |
+| Uso en otra población | **No** | En Nuevo México la brecha étnica se amplía ({n(K['nm_cap'].DIR_hisp)} frente a {n(K['nm_hist'].DIR_hisp)}) |
+| Herramienta de auditoría de la práctica histórica (investigación) | **Sí** | Permite medir brechas, discrepancias y su sensibilidad, sin decidir sobre personas |
 
-## Condiciones obligatorias para el despliegue
-1. Supervisión humana en las franjas B y C y en todo caso escalado por validación u OOD, con revisión a ciegas en la franja B.
-2. Ningún rechazo sin justificación escrita, carta de explicación y canal de apelación con segunda persona analista.
-3. Seguimiento mensual de equidad:
-   - suspensión si un DIR baja de 0,80;
-   - alerta si la brecha se amplía más de 0,05;
-   - la alerta para mayores de 74 años está **activa** desde la línea base, con segunda revisión obligatoria;
-   - se vigilan además el FNR de solicitantes hispanos y el DIR de mujeres.
-4. Recalibración del umbral para conceder el mismo volumen de créditos que la práctica vigente (en 2025 el modelo concedería {n(K['k_gap'], 0)} menos), y nueva auditoría completa antes de usarlo en otro territorio o con nuevas variables. Toda política de equidad se evalúa a igual número de créditos, con conteos de personas excluidas.
-5. Incorporar el puntaje crediticio y el historial de pagos, con una nueva auditoría, para reducir el sesgo de etiqueta y de variable omitida.
-6. Consulta previa con organizaciones de consumidores y representantes de los grupos afectados.
-7. Pruebas adversariales dirigidas (*gaming*) y verificación documental de los datos declarados.
-8. Sistema de gestión de IA (ISO/IEC 42001) con comité de ética, registros conservados al menos seis meses y control de acceso por rol.
+## Condiciones para reconsiderar un piloto en el futuro
+No son condiciones para desplegar hoy, sino para reabrir la evaluación:
+1. **Etiqueta de desempeño real** (mora, impago o pago a 24 meses), obtenida con base legal, y reentrenamiento con ella.
+2. **Validación prospectiva** y validación externa por entidad y por territorio.
+3. **Modelo intrínsecamente interpretable** (GAM o *scorecard*) como primera opción, salvo ventaja sustantiva demostrada de una caja negra.
+4. **Estudio con analistas** (capacidad, tiempos, anulaciones, sesgo de automatización) y **estudio de comprensión** de las explicaciones con solicitantes.
+5. **Consulta documentada** con solicitantes, asociaciones de consumidores y analistas (protocolo del documento 10).
+6. **Revisión jurídica** del uso de datos sensibles, de cualquier técnica de mitigación y de la clasificación de riesgo.
+7. **Seguimiento de equidad** a igual capacidad, con IC y alertas por grupo, incluidas mujeres, mayores de 74 años y grupos pequeños.
+8. **Seguridad:** modelo de amenazas implementado, control de acceso y límite de consultas. La prueba de extracción muestra que ocultar la probabilidad no basta.
 
-**Síntesis:** el sistema es **éticamente desplegable solo como apoyo a la decisión humana, dentro de su dominio y bajo gobernanza activa**. Su valor ético no está en el modelo, sino en el conjunto de controles que lo rodean. *La equidad no es un plugin estadístico; es un compromiso continuo con el diseño responsable.*
+**Síntesis:** la auditoría muestra que un modelo puede tener buen AUC, no usar atributos protegidos y no heredar la asociación negativa entre etnia y aprobación de la práctica, y aun así no ser éticamente desplegable. Mide lo que hacía la práctica, no lo que merece cada solicitante. *La equidad no es un plugin estadístico; empieza por preguntar qué mide la etiqueta.*
 """

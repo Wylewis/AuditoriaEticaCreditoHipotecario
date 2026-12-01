@@ -7,8 +7,23 @@ cd "$(dirname "$0")"
 PY=".venv/bin/python"
 if [ ! -x "$PY" ]; then
   echo "Creando entorno virtual (Python 3.12) e instalando dependencias exactas..."
-  uv venv --python 3.12 .venv
-  uv pip install --python "$PY" -r requirements.txt
+  if command -v uv >/dev/null 2>&1; then
+    uv venv --python 3.12 .venv
+    uv pip install --python "$PY" -r requirements.txt -r requirements-dev.txt
+  else
+    # Sin uv: se requiere Python 3.12 instalado en el sistema (python3.12 en el PATH).
+    if ! command -v python3.12 >/dev/null 2>&1; then
+      echo "ERROR: instale uv (https://docs.astral.sh/uv/) o Python 3.12 (python3.12 en el PATH)." >&2
+      exit 1
+    fi
+    python3.12 -m venv .venv
+    "$PY" -m pip install --upgrade pip
+    "$PY" -m pip install -r requirements.txt -r requirements-dev.txt
+  fi
+fi
+if ! "$PY" -c "import pytest" >/dev/null 2>&1; then
+  if command -v uv >/dev/null 2>&1; then uv pip install --python "$PY" -r requirements-dev.txt
+  else "$PY" -m pip install -r requirements-dev.txt; fi
 fi
 if [ "${1:-}" = "--fresh" ]; then rm -f data/raw/*.csv; fi
 # Registros y resultados se regeneran desde cero para que sean coherentes entre sí
@@ -24,4 +39,6 @@ echo ">>> Anexo de verificación"
 "$PY" -I annex/build_annex.py
 echo ">>> Informe de auditoría ética (proyecto final del curso)"
 "$PY" -I report/build_audit_report.py
+echo ">>> Pruebas automáticas (invariantes, métricas, igual capacidad, huellas y esquema)"
+"$PY" -m pytest -q -rs tests
 echo "Listo. Ver report/, article/, annex/, governance/, logs/ y results/."

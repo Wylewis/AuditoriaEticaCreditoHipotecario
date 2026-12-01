@@ -1,7 +1,12 @@
 """Etapa 5. Mitigación de sesgos y costo de cada intervención.
 
-Tres familias de técnicas sobre el modelo seleccionado, todas evaluadas en la
-población de despliegue 2025:
+Tres familias de técnicas sobre el modelo seleccionado. Se comparan en 2025 en
+un análisis EXPLORATORIO posterior a la congelación del modelo (2025 deja de ser
+una evaluación independiente para estas decisiones). La comparación válida es a
+igual número de aprobaciones (etapa 9, sección H); esta tabla con el umbral
+propio de cada técnica queda solo como referencia. Todas las métricas se miden
+frente a la decisión histórica, que puede contener sesgo: "error" significa
+discrepancia con la práctica pasada, no daño demostrado.
 
   (a) Pre-procesamiento: reponderación de Kamiran y Calders. El atributo
       protegido se usa SOLO durante el entrenamiento (art. 4 bis RIA, antes 10.5).
@@ -10,13 +15,12 @@ población de despliegue 2025:
       solo al entrenar.
   (c) Post-procesamiento: umbrales por grupo (Hardt et al.). Necesita el
       atributo protegido EN CADA DECISIÓN, lo que equivale a trato
-      diferenciado directo y choca con el art. 21 de la Carta y con el uso
-      prohibido de categorías especiales para evaluar la solvencia. Se reporta
-      solo como referencia comparativa: NO es desplegable.
+      diferenciado directo; su licitud depende de la jurisdicción, la finalidad
+      y la base legal (Carta, art. 21), por lo que aquí se trata solo como
+      experimento de referencia.
 """
 import json
 import sys
-import warnings
 from pathlib import Path
 
 import joblib
@@ -28,12 +32,11 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import accuracy_score, balanced_accuracy_score, roc_auc_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import hgb_preprocessor, load_data  # noqa: E402
+from common import configure_warnings, hgb_preprocessor, load_data  # noqa: E402
 from config import CATEGORICAL_FEATURES, DATA_PROCESSED, FEATURES, LOGS, MODELS, NUMERIC_FEATURES, SEED, TABLES  # noqa: E402
 from s03_train import MONO  # noqa: E402
 from tracking import Run, save_json, sha256  # noqa: E402
 
-warnings.filterwarnings("ignore")
 SENS = "ethnicity"
 
 
@@ -69,6 +72,7 @@ def main():
     n_iter = reg[base_name]["n_iter"]
     run = Run("05_mitigation", {"base_model": base_name, "base_params": base_params, "n_iter_fixed": n_iter,
                                 "sensitive_attribute": SENS, "techniques": ["reweighing", "exponentiated_gradient_DP", "threshold_optimizer_DP (referencia)"]})
+    configure_warnings(run)
     df = load_data()
     tr, va, de = df[df.split == "train"], df[df.split == "valid"], df[df.split == "deploy"]
     tracker = OfflineEmissionsTracker(country_iso_code="BOL", output_dir=str(LOGS), project_name="05_mitigation",
@@ -94,7 +98,7 @@ def main():
     thr = float(np.quantile(base.predict_proba(Xva)[:, 1], 1 - hist_rate))
     p = base.predict_proba(Xde)[:, 1]
     r = fairness_summary(de, (p >= thr).astype(int), p)
-    rows.append({"estrategia": "Sin mitigación (línea base)", "usa_atributo_en_decision": "No", "desplegable": "Sí", **r})
+    rows.append({"estrategia": "Sin mitigación (línea base)", "usa_atributo_en_decision": "No", **r})
     run.log(f"Línea base: {r}")
 
     # (a) Reponderación
@@ -108,7 +112,7 @@ def main():
     thr_rw = float(np.quantile(rw.predict_proba(Xva)[:, 1], 1 - hist_rate))
     p = rw.predict_proba(Xde)[:, 1]
     r = fairness_summary(de, (p >= thr_rw).astype(int), p)
-    rows.append({"estrategia": "Reponderación (pre-procesamiento)", "usa_atributo_en_decision": "No", "desplegable": "Sí", **r})
+    rows.append({"estrategia": "Reponderación (pre-procesamiento)", "usa_atributo_en_decision": "No", **r})
     run.log(f"Reponderación: {r}")
     joblib.dump({"prep": prep, "clf": rw, "threshold": thr_rw}, MODELS / "MIT_reweighing.joblib")
     run.add_output(MODELS / "MIT_reweighing.joblib")
@@ -121,8 +125,7 @@ def main():
     p = eg._pmf_predict(Xde)[:, 1]
     yhat = eg.predict(Xde, random_state=SEED)
     r = fairness_summary(de, yhat, p)
-    rows.append({"estrategia": "Gradiente exponenciado, paridad demográfica (entrenamiento)", "usa_atributo_en_decision": "No",
-                 "desplegable": "Sí", **r})
+    rows.append({"estrategia": "Gradiente exponenciado, paridad demográfica (entrenamiento)", "usa_atributo_en_decision": "No", **r})
     run.log(f"Gradiente exponenciado: {r}")
     joblib.dump({"prep": prep, "eg": eg}, MODELS / "MIT_expgrad_dp.joblib")
     run.add_output(MODELS / "MIT_expgrad_dp.joblib")
@@ -133,9 +136,8 @@ def main():
     to.fit(Xva, va.approved, sensitive_features=va[SENS])
     yhat = to.predict(Xde, sensitive_features=de[SENS], random_state=SEED)
     r = fairness_summary(de, yhat, None)
-    rows.append({"estrategia": "Umbrales por grupo (post-procesamiento)", "usa_atributo_en_decision": "Sí",
-                 "desplegable": "No (trato directo diferenciado)", **r})
-    run.log(f"Umbrales por grupo (referencia, no desplegable): {r}")
+    rows.append({"estrategia": "Umbrales por grupo (post-procesamiento)", "usa_atributo_en_decision": "Sí (trato directo diferenciado)", **r})
+    run.log(f"Umbrales por grupo (experimento de referencia): {r}")
 
     out = pd.DataFrame(rows)
     out.to_csv(TABLES / "mitigation.csv", index=False)

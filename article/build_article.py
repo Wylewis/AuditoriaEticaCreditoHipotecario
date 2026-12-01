@@ -39,18 +39,27 @@ TITLE_EN = "Ethical audit of artificial intelligence in mortgage credit: discrim
 TITLE_PT = "Auditoria ética da inteligência artificial no crédito hipotecário: discriminação e transparência"
 
 # --------------------------------------------------------------------------
-# Referencias (APA 7). Todos los DOI fueron verificados en Crossref/DataCite.
+# Referencias (APA 7). Todos los DOI y URL se verificaron (resuelven a la obra citada).
 # cita = texto que debe aparecer en el cuerpo del artículo.
 # --------------------------------------------------------------------------
 REFS = [
+    ("Agarwal et al., 2018", "Agarwal, A., Beygelzimer, A., Dudík, M., Langford, J., y Wallach, H. (2018). A reductions approach to fair classification. En *Proceedings of the 35th International Conference on Machine Learning* (Vol. 80, pp. 60–69). PMLR.", "https://proceedings.mlr.press/v80/agarwal18a.html"),
+    ("Hardt et al., 2016", "Hardt, M., Price, E., y Srebro, N. (2016). Equality of opportunity in supervised learning. En *Advances in Neural Information Processing Systems 29* (pp. 3315–3323).", "https://doi.org/10.48550/arXiv.1610.02413"),
+    ("Hastie y Tibshirani, 1986", "Hastie, T., y Tibshirani, R. (1986). Generalized additive models. *Statistical Science, 1*(3), 297–310.", "https://doi.org/10.1214/ss/1177013604"),
+    ("Jacobs y Wallach, 2021", "Jacobs, A. Z., y Wallach, H. (2021). Measurement and fairness. En *Proceedings of the 2021 ACM Conference on Fairness, Accountability, and Transparency* (pp. 375–385). ACM.", "https://doi.org/10.1145/3442188.3445901"),
+    ("Kamiran y Calders, 2012", "Kamiran, F., y Calders, T. (2012). Data preprocessing techniques for classification without discrimination. *Knowledge and Information Systems, 33*(1), 1–33.", "https://doi.org/10.1007/s10115-011-0463-8"),
+    ("Liu et al., 2008", "Liu, F. T., Ting, K. M., y Zhou, Z.-H. (2008). Isolation forest. En *2008 Eighth IEEE International Conference on Data Mining* (pp. 413–422). IEEE.", "https://doi.org/10.1109/ICDM.2008.17"),
+    ("Lundberg y Lee, 2017", "Lundberg, S. M., y Lee, S.-I. (2017). A unified approach to interpreting model predictions. En *Advances in Neural Information Processing Systems 30* (pp. 4765–4774).", "https://doi.org/10.48550/arXiv.1705.07874"),
+    ("Siddiqi, 2006", "Siddiqi, N. (2006). *Credit risk scorecards: Developing and implementing intelligent credit scoring*. Wiley.", "https://doi.org/10.1002/9781119201731"),
+    ("Uniform Guidelines on Employee Selection Procedures, 1978", "Uniform Guidelines on Employee Selection Procedures, 29 C.F.R. § 1607.4(D) (1978).", "https://www.ecfr.gov/current/title-29/section-1607.4"),
+    ("VanderWeele y Ding, 2017", "VanderWeele, T. J., y Ding, P. (2017). Sensitivity analysis in observational research: Introducing the E-value. *Annals of Internal Medicine, 167*(4), 268–274.", "https://doi.org/10.7326/M16-2607"),
+    ("Yeom et al., 2018", "Yeom, S., Giacomelli, I., Fredrikson, M., y Jha, S. (2018). Privacy risk in machine learning: Analyzing the connection to overfitting. En *2018 IEEE 31st Computer Security Foundations Symposium* (pp. 268–282). IEEE.", "https://doi.org/10.1109/CSF.2018.00027"),
     ("Barocas y Selbst, 2016", "Barocas, S., y Selbst, A. D. (2016). Big data's disparate impact. *California Law Review, 104*(3), 671–732.", "https://doi.org/10.15779/Z38BG31"),
     ("Bartlett et al., 2022", "Bartlett, R., Morse, A., Stanton, R., y Wallace, N. (2022). Consumer-lending discrimination in the FinTech era. *Journal of Financial Economics, 143*(1), 30–56.", "https://doi.org/10.1016/j.jfineco.2021.05.047"),
     ("Bhutta et al., 2025", "Bhutta, N., Hizmo, A., y Ringo, D. (2025). How much does racial bias affect mortgage lending? Evidence from human and algorithmic credit decisions. *The Journal of Finance, 80*(3), 1463–1496.", "https://doi.org/10.1111/jofi.13444"),
     ("Consumer Financial Protection Bureau [CFPB], 2026", "Consumer Financial Protection Bureau. (2026). *HMDA public data (starting in 2017)* [Conjunto de datos]. data.gov.", "https://catalog.data.gov/dataset/hmda-public-data-starting-in-2017"),
     ("Fuster et al., 2022", "Fuster, A., Goldsmith-Pinkham, P., Ramadorai, T., y Walther, A. (2022). Predictably unequal? The effects of machine learning on credit markets. *The Journal of Finance, 77*(1), 5–47.", "https://doi.org/10.1111/jofi.13090"),
     ("Grupo de Expertos de Alto Nivel sobre IA [HLEG], 2019", "Grupo de Expertos de Alto Nivel sobre Inteligencia Artificial. (2019). *Directrices éticas para una IA fiable*. Comisión Europea.", "https://digital-strategy.ec.europa.eu/en/library/ethics-guidelines-trustworthy-ai"),
-    ("HLEG, 2020", "Grupo de Expertos de Alto Nivel sobre Inteligencia Artificial. (2020). *The assessment list for trustworthy artificial intelligence (ALTAI) for self-assessment*. Comisión Europea.", "https://digital-strategy.ec.europa.eu/en/library/assessment-list-trustworthy-artificial-intelligence-altai-self-assessment"),
-    ("Hurlin et al., 2026", "Hurlin, C., Pérignon, C., y Saurin, S. (2026). The fairness of credit scoring models. *Management Science, 72*(1), 406–425.", "https://doi.org/10.1287/mnsc.2022.03888"),
     ("Kleinberg et al., 2017", "Kleinberg, J., Mullainathan, S., y Raghavan, M. (2017). Inherent trade-offs in the fair determination of risk scores. En *8th Innovations in Theoretical Computer Science Conference (ITCS 2017)* (pp. 43:1–43:23). Schloss Dagstuhl.", "https://doi.org/10.4230/LIPIcs.ITCS.2017.43"),
     ("Kozodoi et al., 2022", "Kozodoi, N., Jacob, J., y Lessmann, S. (2022). Fairness in credit scoring: Assessment, implementation and profit implications. *European Journal of Operational Research, 297*(3), 1083–1094.", "https://doi.org/10.1016/j.ejor.2021.06.023"),
     ("Lee y Floridi, 2021", "Lee, M. S. A., y Floridi, L. (2021). Algorithmic fairness in mortgage lending: From absolute conditions to relational trade-offs. *Minds and Machines, 31*(1), 165–191.", "https://doi.org/10.1007/s11023-020-09529-4"),
@@ -194,12 +203,6 @@ def main():
     n_total = K["n24"] + K["n25"]
     hist = R["runs"]["02_prepare"]["metrics"]
     gapsa = pd.read_csv(TABLES / "shap_gap_sex_age.csv", index_col=0)
-    eg = m.loc["Gradiente exponenciado, paridad demográfica (entrenamiento)"]
-    to = m.loc["Umbrales por grupo (post-procesamiento)"]
-    rw = m.loc["Reponderación (pre-procesamiento)"]
-    base = m.loc["Sin mitigación (línea base)"]
-    # Brecha étnica de cada candidato a IGUAL número de créditos que la historia (sin efecto de volumen)
-    dir3 = {"M1_LR": K["cap_lr"].DIR_hisp, "M2_HGB_mono": K["cap_base"].DIR_hisp, "M3_HGB": K["cap_m3"].DIR_hisp}
 
     # ===================== PRIMERA PÁGINA ===================================
     set_par(e[1], TITLE_ES)
@@ -225,48 +228,58 @@ def main():
         elif "revista3i@" in txt:
             set_par(prg, EMAIL)
         elif "Domingo Savio" in txt:
-            set_par(prg, UNIVERSITY)
+            set_par(prg, f"{UNIVERSITY}, Bolivia")
     A.body.remove(e[8])  # sin línea "Recibido": la fecha la registra la revista al recibir el envío
 
+    vauc = K["vauc"]
+    gv = C["grouped_validation"]
+    ex = C["extraction"]
+    mm = C["memorization"]
+    em = C["em"]
+    emc = em[em.politica == "Modelo a igual capacidad que la historia"].set_index("grupo")
+    cb = K["cap_base"]
+    N25 = int(K["n25"])
+    tp_all = int(cb.aprobaciones - cb.aprobaciones_discordantes)
+    tn_all = int(N25 - tp_all - cb.rechazos_discordantes - cb.aprobaciones_discordantes)
+    ev = K["ev_hist"]
+    fe = K["fe_hist"]
     resumen = (
-        "El objetivo de la investigación fue auditar, conforme al marco ético y normativo europeo, un sistema de inteligencia "
-        "artificial de evaluación de solvencia en el crédito hipotecario, con énfasis en la discriminación y la transparencia. "
-        f"Se desarrolló un estudio cuantitativo, no experimental y de alcance explicativo con {ent(n_total)} solicitudes reales de "
-        "Arizona (2024-2025) del registro hipotecario público de Estados Unidos; se entrenaron tres "
-        "modelos de aprendizaje automático, se seleccionó uno con restricciones monótonas y se evaluaron la equidad por etnia, raza, "
-        "sexo y edad, la explicabilidad con valores SHAP y contrafactuales, la robustez y la supervisión humana. "
-        f"El modelo alcanzó un AUC de {n(K['auc_dep'])} en datos del año siguiente; la razón de impacto dispar entre solicitantes "
-        f"hispanos y no hispanos fue {n(K['dir_h'])}, igual a la brecha histórica, y ningún grupo incumplió la regla de los cuatro "
-        f"quintos. Al controlar variables financieras, las decisiones humanas históricas mostraron una brecha significativa "
-        f"(OR = {n(K['or_hist'], 2)}) que no aparece en el modelo (OR = {n(K['or_mod'], 2)}), aunque se detectó una leve amplificación "
-        "para mujeres y personas mayores. En conclusión, la ética del crédito automatizado depende más de una gobernanza integral, "
-        "con transparencia, supervisión humana y seguimiento continuo, que de una técnica aislada de corrección.")
+        "El objetivo de la investigación fue auditar, conforme al marco ético y normativo europeo, un modelo de inteligencia "
+        "artificial que reproduce las decisiones históricas de aprobación de créditos hipotecarios, con énfasis en la "
+        "discriminación y la transparencia. Se realizó un estudio cuantitativo, predictivo y de auditoría observacional con "
+        f"{ent(n_total)} solicitudes de Arizona (2024-2025) del registro hipotecario público de Estados Unidos, que no incluye datos "
+        "de pago; se compararon cuatro modelos, uno de ellos aditivo e interpretable, y se evaluaron la equidad con igual número de "
+        "aprobaciones, la explicabilidad, la robustez y la supervisión humana. El modelo seleccionado reprodujo las decisiones del "
+        f"año siguiente con un AUC de {n(K['auc_dep'])}. Con las mismas aprobaciones que la práctica no amplió la brecha entre "
+        f"solicitantes hispanos y no hispanos (razón de impacto dispar {n(cb.DIR_hisp)} frente a {n(K['cap_hist'].DIR_hisp)}), "
+        f"pero sí la de mujeres y personas mayores. La asociación condicionada entre etnia y aprobación histórica (OR = "
+        f"{n(K['or_hist'], 2)}) persistió con efectos fijos de entidad y condado, aunque variables omitidas podrían explicarla. "
+        "Se concluye que el modelo no es desplegable porque mide la práctica pasada y no la capacidad de pago; lo transferible es "
+        "el procedimiento de auditoría.")
     abstract = (
         "The objective of the research was to audit, in accordance with the European ethical and regulatory framework, an artificial "
-        "intelligence system for assessing creditworthiness in mortgage credit, with emphasis on discrimination and transparency. "
-        f"A quantitative, non-experimental, explanatory study was conducted with {n_total:,} real applications from Arizona (2024-2025) "
-        "from the United States public mortgage register; three machine learning models were trained, a monotonically "
-        "constrained model was selected, and fairness by ethnicity, race, sex and age, explainability through SHAP values and "
-        "counterfactuals, robustness and human oversight were evaluated. "
-        f"The model achieved an AUC of {K['auc_dep']:.3f} on data from the following year; the disparate impact ratio between Hispanic "
-        f"and non-Hispanic applicants was {K['dir_h']:.3f}, equal to the historical gap, and no group failed the four-fifths rule. "
-        f"Controlling for financial variables, historical human decisions showed a significant gap (OR = {K['or_hist']:.2f}) that is "
-        f"absent in the model (OR = {K['or_mod']:.2f}), although a slight amplification was detected for women and older people. "
-        "In conclusion, the ethics of automated credit depends more on comprehensive governance, with transparency, human oversight "
-        "and continuous monitoring, than on any single bias correction technique.")
+        "intelligence model that reproduces historical mortgage approval decisions, with emphasis on discrimination and transparency. "
+        f"A quantitative, predictive and observational audit study was conducted with {n_total:,} applications from Arizona "
+        "(2024-2025) from the United States public mortgage register, which contains no repayment data; four models were compared, "
+        "one of them additive and interpretable, and fairness at an equal number of approvals, explainability, robustness and human "
+        f"oversight were evaluated. The selected model reproduced the following year's decisions with an AUC of {K['auc_dep']:.3f}. "
+        "With the same approvals as the historical practice it did not widen the gap between Hispanic and non-Hispanic applicants "
+        f"(disparate impact ratio {cb.DIR_hisp:.3f} versus {K['cap_hist'].DIR_hisp:.3f}), but it did widen the gap for women and "
+        f"older people. The conditional association between ethnicity and historical approval (OR = {K['or_hist']:.2f}) persisted "
+        "with lender and county fixed effects, although omitted variables could explain it. The model is not deployable because it "
+        "measures past practice rather than repayment capacity; the audit procedure is what can be transferred.")
     resumo = (
-        "O objetivo da pesquisa foi auditar, de acordo com o marco ético e normativo europeu, um sistema de inteligência artificial "
-        "para avaliar a solvência no crédito hipotecário, com ênfase na discriminação e na transparência. "
-        f"Foi desenvolvido um estudo quantitativo, não experimental e de alcance explicativo com {ent(n_total)} solicitações reais do "
-        "Arizona (2024-2025) do registro hipotecário público dos Estados Unidos; foram treinados três "
-        "modelos de aprendizado de máquina, selecionou-se um com restrições monotônicas e avaliaram-se a equidade por etnia, raça, "
-        "sexo e idade, a explicabilidade com valores SHAP e contrafactuais, a robustez e a supervisão humana. "
-        f"O modelo alcançou um AUC de {n(K['auc_dep'])} em dados do ano seguinte; a razão de impacto desigual entre solicitantes "
-        f"hispânicos e não hispânicos foi {n(K['dir_h'])}, igual à lacuna histórica, e nenhum grupo descumpriu a regra dos quatro "
-        f"quintos. Controlando variáveis financeiras, as decisões humanas históricas mostraram uma lacuna significativa "
-        f"(OR = {n(K['or_hist'], 2)}) ausente no modelo (OR = {n(K['or_mod'], 2)}), embora se tenha detectado uma leve amplificação "
-        "para mulheres e pessoas idosas. Em conclusão, a ética do crédito automatizado depende mais de uma governança integral, com "
-        "transparência, supervisão humana e monitoramento contínuo, do que de uma técnica isolada de correção de vieses.")
+        "O objetivo da pesquisa foi auditar, de acordo com o marco ético e normativo europeu, um modelo de inteligência artificial "
+        "que reproduz as decisões históricas de aprovação de créditos hipotecários, com ênfase na discriminação e na transparência. "
+        f"Realizou-se um estudo quantitativo, preditivo e de auditoria observacional com {ent(n_total)} solicitações do Arizona "
+        "(2024-2025) do registro hipotecário público dos Estados Unidos, que não inclui dados de pagamento; compararam-se quatro "
+        "modelos, um deles aditivo e interpretável, e avaliaram-se a equidade com igual número de aprovações, a explicabilidade, a "
+        f"robustez e a supervisão humana. O modelo selecionado reproduziu as decisões do ano seguinte com um AUC de {n(K['auc_dep'])}. "
+        "Com as mesmas aprovações da prática, não ampliou a lacuna entre solicitantes hispânicos e não hispânicos (razão de impacto "
+        f"desigual {n(cb.DIR_hisp)} frente a {n(K['cap_hist'].DIR_hisp)}), mas ampliou a de mulheres e pessoas idosas. A "
+        f"associação condicionada entre etnia e aprovação histórica (OR = {n(K['or_hist'], 2)}) persistiu com efeitos fixos de "
+        "instituição e condado, embora variáveis omitidas possam explicá-la. Conclui-se que o modelo não é implantável porque mede a "
+        "prática passada e não a capacidade de pagamento; o transferível é o procedimento de auditoria.")
     for txt, lim in [(resumen, 200), (abstract, 200), (resumo, 200)]:
         wc = len(txt.split())
         print(f"Palabras del resumen: {wc}")
@@ -277,16 +290,13 @@ def main():
     set_par(e[20], "**Keywords:** artificial intelligence, ethics, credit, discrimination, transparency.")
     set_par(e[36], resumo)
     set_par(e[37], "**Palavras-chave:** inteligência artificial, ética, crédito, discriminação, transparência.")
-    # Espaciadores vacíos de la plantilla entre Abstract y Resumo y líneas en blanco duplicadas
     for el in e[21:34] + [e[7], e[10], e[17], e[35]]:
         A.body.remove(el)
-    # Se elimina todo el cuerpo de instrucciones de la plantilla (desde Introducción)
-    keep_end = {e[102], e[103], e[106]}  # Derechos de uso + licencia CC BY
+    keep_end = {e[102], e[103], e[106]}
     for el in e[38:113]:
         if el not in keep_end:
             A.body.remove(el)
-    A.anchor = e[102]  # se inserta todo antes de "Derechos de uso"
-    # Limpieza de relaciones huérfanas (gráfico e hipervínculos de la plantilla)
+    A.anchor = e[102]
     used = set(re.findall(r'r:(?:id|embed)="([^"]+)"', A.body.xml))
     for rid, rel in list(A.doc.part.rels.items()):
         if rid not in used and (rel.reltype.endswith("/chart") or rel.reltype.endswith("/hyperlink")):
@@ -294,206 +304,181 @@ def main():
 
     # ===================== INTRODUCCIÓN =====================================
     A.H1("Introducción")
-    A.P("La inteligencia artificial se ha incorporado a decisiones financieras de alto impacto, como la concesión de créditos para "
-        "vivienda, donde puede reproducir a gran escala, y con apariencia de neutralidad, las desigualdades de los datos históricos. "
-        "La Unión Europea convirtió los principios éticos en exigencias verificables: las Directrices éticas para una IA fiable "
-        "definieron siete requisitos y una lista de autoevaluación (Grupo de Expertos de Alto Nivel sobre IA [HLEG], 2019; HLEG, "
-        "2020), y el Reglamento (UE) 2024/1689 clasificó como de alto riesgo los sistemas que evalúan la solvencia de personas "
-        "físicas. El Reglamento (UE) 2016/679 limita, además, las decisiones basadas únicamente "
-        "en tratamiento automatizado, y el puntaje crediticio puede constituir por sí mismo una de ellas (Tribunal de Justicia de la "
-        "Unión Europea [TJUE], 2023).")
-    A.P("En el crédito hipotecario, la evidencia sobre discriminación algorítmica es matizada: los algoritmos fintech discriminan "
-        "menos que los prestamistas presenciales en el precio del crédito (Bartlett et al., 2022), los modelos más flexibles pueden ampliar las brechas "
-        "entre grupos (Fuster et al., 2022) y gran parte de la diferencia de rechazos se explica por la información de suscripción "
-        "(Bhutta et al., 2025). Como las definiciones de equidad son incompatibles entre sí (Kleinberg et al., 2017), elegir una "
-        "métrica es una decisión ética y no solo técnica (Lee y Floridi, 2021).")
-    A.P("Son escasos los trabajos que aplican de punta a punta el marco europeo a un sistema concreto, con datos reales y evidencia "
-        "verificable; los registros hipotecarios públicos de Estados Unidos, recogidos por ley para detectar "
-        "préstamos discriminatorios, lo permiten (Consumer Financial Protection Bureau [CFPB], 2026). El objetivo de esta investigación fue auditar, conforme al marco ético y normativo europeo, un sistema "
-        "de inteligencia artificial de evaluación de solvencia hipotecaria, con énfasis en la discriminación y la transparencia. El "
-        f"manuscrito es resultado del trabajo final de la asignatura {COURSE}, de la carrera de {CAREER}, nivel licenciatura, "
-        f"de la {UNIVERSITY}.")
+    A.P("La inteligencia artificial se usa en decisiones de alto impacto, como el crédito para vivienda, donde puede reproducir a "
+        "gran escala las desigualdades de los datos históricos. La Unión Europea "
+        "convirtió los principios éticos en exigencias verificables: siete requisitos para una IA fiable (Grupo de Expertos de "
+        "Alto Nivel sobre IA [HLEG], 2019) y la clasificación como de alto riesgo de los "
+        "sistemas que evalúan la solvencia de personas físicas (Reglamento (UE) 2024/1689). El Reglamento (UE) 2016/679 limita las "
+        "decisiones exclusivamente automatizadas, y un puntaje determinante puede ser una de ellas (Tribunal de Justicia de la Unión "
+        "Europea [TJUE], 2023).")
+    A.P("En el crédito hipotecario la evidencia es matizada: los algoritmos fintech discriminan menos que los prestamistas "
+        "presenciales en el precio (Bartlett et al., 2022), los modelos flexibles pueden ampliar brechas (Fuster et al., 2022) y gran "
+        "parte de la diferencia de rechazos se explica con información de suscripción que los datos públicos no contienen (Bhutta et "
+        "al., 2025). Las definiciones de equidad son incompatibles cuando difieren las tasas base (Kleinberg et al., 2017), por lo que "
+        "elegir una métrica es una decisión ética (Lee y Floridi, 2021), y si la etiqueta es una decisión humana usada como sustituto "
+        "del mérito, el modelo hereda su sesgo (Jacobs y Wallach, 2021).")
+    A.P("Los registros hipotecarios públicos de Estados Unidos, recogidos por ley para detectar préstamos discriminatorios, permiten "
+        "auditar con datos reales (Consumer Financial Protection Bureau [CFPB], 2026), pero registran la decisión del prestamista y "
+        "no el pago posterior. El objetivo fue auditar, conforme al marco ético y normativo europeo, un modelo que reproduce las "
+        "decisiones históricas de aprobación hipotecaria, con énfasis en la discriminación y la transparencia, y determinar si podría "
+        f"desplegarse. El manuscrito es resultado del trabajo final de la asignatura {COURSE}, de la carrera de {CAREER}, nivel "
+        f"licenciatura, de la {UNIVERSITY}.")
 
     # ===================== METODOLOGÍA ======================================
     A.H1("Metodología")
-    A.P(f"Se desarrolló una investigación cuantitativa, no experimental, longitudinal de dos cortes y de alcance explicativo. La "
-        f"población fueron las solicitudes de crédito hipotecario con decisión final del estado de Arizona registradas bajo la Home "
-        f"Mortgage Disclosure Act, descargadas de la API oficial del Consumer Financial Protection Bureau (conjunto listado en "
-        f"data.gov). Tras excluir operaciones comerciales, hipotecas inversas y solicitantes que no son personas físicas, la muestra "
-        f"fue de {ent(K['n24'])} solicitudes de 2024 y {ent(K['n25'])} de 2025 (Tabla 1). Los datos de "
-        f"2024 se dividieron en entrenamiento, validación y prueba (70/15/15, estratificado), los de 2025 se reservaron como "
-        f"despliegue simulado y {ent(C['domain']['n'])} solicitudes de Nuevo México (2025) evaluaron el cambio de dominio.")
-    g = R["groups"]
-
-    def grow(attr, grp, label=None):
-        r4 = g[(g.atributo == attr) & (g.year == 2024) & (g.grupo == grp)].iloc[0]
-        r5 = g[(g.atributo == attr) & (g.year == 2025) & (g.grupo == grp)].iloc[0]
-        return [label or grp, ent(r4.n), pct(r4.tasa_aprobacion), ent(r5.n), pct(r5.participacion), pct(r5.tasa_aprobacion)]
-    rows = [grow("ethnicity", "Hispano o latino", "Etnia: hispano o latino"), grow("ethnicity", "No hispano", "Etnia: no hispano"),
-            grow("race", "Blanca", "Raza: blanca"),
-            grow("race", "Negra o afroamericana", "Raza: negra o afroamericana"),
-            grow("race", "Indígena americana o nativa de Alaska", "Raza: indígena americana"),
-            grow("sex", "Hombre", "Sexo: hombre"), grow("sex", "Mujer", "Sexo: mujer"),
-            ["**Total**", ent(K["n24"]), pct(hist["approval_rate_2024"]), ent(K["n25"]), "100,0 %", pct(hist["approval_rate_2025"])]]
-    A.table("Población de estudio y tasa de aprobación observada por grupo",
-            ["Grupo", "n 2024", "Aprobación 2024", "n 2025", "% 2025", "Aprobación 2025"], rows,
-            [3400, 1150, 1250, 1150, 1100, 1250],
-            "Elaboración propia con datos públicos HMDA; el anexo de verificación incluye todos los grupos.",
-            font_sz=17)
-    A.P("El modelo recibe 16 variables financieras y de la operación; etnia, raza, sexo y edad se usan solo para auditar; las "
-        "variables geográficas, posibles proxies étnicos, se reservaron para un experimento controlado, y se excluyeron 15 variables "
-        "con fuga de información, como la tasa de interés, que solo existe en préstamos aprobados. Se entrenaron una regresión "
-        "logística, un gradient boosting con restricciones monótonas (la probabilidad de aprobación no aumenta con la deuda/ingreso ni "
-        "con la relación préstamo/valor) y uno sin restricciones, con validación cruzada de cinco pliegues sobre 28 configuraciones. "
-        "La regla de selección, fijada antes de ver los resultados, elige el modelo más interpretable cuyo AUC difiera en no más de "
-        "0,01 del mejor; el umbral reproduce la tasa histórica de aprobación.")
-    A.P("La equidad se midió con la razón de impacto dispar [1], que incumple la regla de los cuatro quintos si es menor que 0,80, y "
-        "con la diferencia de igualdad de oportunidades [2], con intervalos bootstrap de 500 remuestreos:")
+    ge = R["groups"]
+    g25 = ge[(ge.year == 2025) & (ge.atributo == "ethnicity")].set_index("grupo")
+    A.P(f"Se realizó una investigación cuantitativa, predictiva y de auditoría observacional, con dos cortes temporales y sin "
+        f"identificar efectos causales. Se usaron las solicitudes hipotecarias con decisión final de Arizona registradas bajo la Home "
+        f"Mortgage Disclosure Act y descargadas de la API del CFPB (conjunto listado en data.gov): {ent(K['n24'])} de 2024 y "
+        f"{ent(K['n25'])} de 2025, tras excluir operaciones comerciales, hipotecas inversas y solicitantes que no son personas "
+        f"físicas. La variable objetivo es la decisión del prestamista "
+        f"(préstamo originado = 1; rechazo = 0), por lo que el modelo estima si la práctica habría aprobado la solicitud, no la "
+        f"capacidad de pago. 2024 se dividió en entrenamiento, validación y prueba (70/15/15); 2025 evaluó el modelo congelado y, de "
+        f"forma exploratoria, la mitigación y la supervisión; Nuevo México 2025 ({ent(C['domain']['n'])} solicitudes, no usadas en "
+        f"ninguna decisión) fue la evaluación externa.")
+    A.P(f"El modelo recibe 16 variables financieras y de la operación; etnia, raza, sexo y edad solo se usan para auditar, la "
+        f"geografía se reservó para un experimento de proxies y se excluyeron 15 variables posteriores a la decisión. Se compararon, "
+        f"de más a menos interpretable, una regresión logística, un modelo aditivo generalizado (GAM) con una curva por variable "
+        f"(Hastie y Tibshirani, 1986) y dos gradient boosting, con y sin restricciones monótonas, en {K['n_configs']} configuraciones "
+        f"con validación cruzada. La regla, documentada en el código antes de evaluar 2025 pero sin preregistro independiente, elige "
+        f"el modelo más interpretable a no más de 0,01 de AUC del mejor; sin datos de pago no hay utilidad que optimizar, así que el "
+        f"umbral reproduce la tasa histórica de aprobación.")
+    A.P("La equidad se midió con la razón de impacto dispar [1], con 0,80 solo como alerta, porque proviene de la selección de "
+        "personal en Estados Unidos (Uniform Guidelines on Employee Selection Procedures, 1978) y no es un umbral legal europeo "
+        "(Wachter et al., 2021). Las tasas condicionadas a la etiqueta miden concordancia con la práctica, y toda comparación entre "
+        "políticas concede el mismo número de aprobaciones que la historia, con conteos e intervalos bootstrap:")
     A.equation(m_sub(m_r("DIR", False), m_r("g")) + m_r("=") +
                m_f(m_r("P") + m_d(m_r("Ŷ=1 ∣ A=g")), m_r("P") + m_d(m_r("Ŷ=1 ∣ A=ref"))))
-    A.equation(m_sub(m_r("EOD", False), m_r("g")) + m_r("=P") + m_d(m_r("Ŷ=1 ∣ Y=1, A=g")) + m_r("−P") +
-               m_d(m_r("Ŷ=1 ∣ Y=1, A=ref")))
-    A.P("La brecha condicionada se estimó con regresiones logísticas de las decisiones históricas y de las del modelo que incluyen "
-        "las variables financieras y los atributos protegidos, y se compararon tres técnicas de mitigación: reponderación, gradiente "
-        "exponenciado con restricción de paridad demográfica y umbrales por grupo. La explicabilidad se evaluó con valores SHAP por permutación y explicaciones contrafactuales sobre el monto y la "
-        "deuda/ingreso; la robustez, con el índice de estabilidad poblacional, perturbaciones del 5 %, detección fuera de distribución "
-        "e inferencia de membresía; y la "
-        "supervisión humana, con tres franjas de probabilidad. La gobernanza se documentó con fichas de datos y del modelo, registro "
-        "de riesgos, evaluaciones de impacto y la autoevaluación ALTAI; el código, los registros y el anexo de verificación son "
-        "material complementario.")
+    A.P("La asociación condicionada se estimó con regresiones logísticas, con efectos fijos de entidad y de condado y el E-value "
+        "(VanderWeele y Ding, 2017). Se compararon reponderación (Kamiran y Calders, 2012), gradiente exponenciado (Agarwal et al., "
+        "2018) y umbrales por grupo (Hardt et al., 2016), y se evaluaron SHAP (Lundberg y Lee, 2017), contrafactuales, estabilidad "
+        "poblacional (Siddiqi, 2006), perturbaciones, validación agrupada por entidad, Isolation Forest (Liu et al., 2008), "
+        "inferencia de membresía (Yeom et al., 2018), extracción y supervisión en tres franjas. Solo se publican código, resultados "
+        "agregados, huellas SHA-256 y registros.")
 
     # ===================== RESULTADOS =======================================
     A.H1("Resultados y discusión")
     A.SUB("Desempeño y selección del modelo")
-    A.P(f"Según la regla fijada, se descarta la regresión logística, que pierde {n(cv_best['M3_HGB'] - cv_best['M1_LR'])} de AUC en "
-        f"validación cruzada frente al mejor modelo, y se selecciona el boosting monótono (diferencia de "
-        f"{n(cv_best['M3_HGB'] - cv_best['M2_HGB_mono'])}), sin violaciones de monotonía en 20.000 pruebas (Tabla 2). En 2025 alcanza "
-        f"un AUC de {n(K['auc_dep'])}, una exactitud de {pct(K['acc_dep'])} y un error de calibración de {n(K['ece_dep'])}; la caída "
-        f"de {n(K['auc_test'] - K['auc_dep'])} frente a 2024 muestra que validar dentro del mismo año sobrestima el desempeño. "
-        f"Con los mismos {ent(K['k_obs'])} créditos, la interpretabilidad tiene un costo en personas: el modelo monótono excluye a "
-        f"{ent(K['cap_base'].solventes_excluidos_FN - K['cap_m3'].solventes_excluidos_FN)} solventes más que el boosting sin "
-        f"restricciones y a {ent(K['cap_lr'].solventes_excluidos_FN - K['cap_base'].solventes_excluidos_FN)} menos que la regresión logística.")
+    A.P(f"La regresión logística y el GAM quedaron a {n(K['vauc_best'] - vauc['M1_LR'])} y {n(K['vauc_best'] - vauc['M4_GAM'])} "
+        f"de AUC del mejor modelo, fuera de la tolerancia, y se seleccionó el boosting monótono, sin violaciones de monotonía en "
+        f"20.000 pruebas (Tabla 1): una caja negra restringida con explicaciones post hoc. En 2025 reproduce las decisiones con un AUC "
+        f"de {n(K['auc_dep'])}; con validación agrupada por entidad, el AUC de 2024 baja de "
+        f"{n(gv['Aleatoria estratificada']['auc_media'])} a {n(gv['Agrupada por entidad (LEI)']['auc_media'])}. Estas cifras miden "
+        f"imitación de la práctica, no capacidad de identificar a quien pagará.")
     rows = []
-    for mm, label in [("M1_LR", "Regresión logística"), ("M2_HGB_mono", "Boosting monótono (seleccionado)"), ("M3_HGB", "Boosting sin restricciones")]:
-        rows.append([label, n(cv_best[mm]), n(p.loc[(mm, "test_2024"), "auc"]), n(p.loc[(mm, "deploy_2025"), "auc"]),
-                     n(p.loc[(mm, "deploy_2025"), "balanced_accuracy"]), n(p.loc[(mm, "deploy_2025"), "brier"]), n(dir3[mm])])
-    A.table("Desempeño y equidad de los modelos candidatos", ["Modelo", "AUC validación cruzada", "AUC prueba 2024", "AUC 2025",
-            "Exactitud balanceada 2025", "Brier 2025", "DIR hispano 2025"], rows, [2700, 1100, 1050, 1000, 1250, 1000, 1200],
-            f"Brier: error cuadrático medio de la probabilidad. DIR: razón de impacto dispar hispano / no hispano, con los "
-            f"{ent(K['k_obs'])} créditos concedidos en 2025 para los tres modelos.",
-            font_sz=17)
+    for mm_, label in [("M1_LR", "Regresión logística"), ("M4_GAM", "GAM aditivo"), ("M2_HGB_mono", "Boosting monótono (seleccionado)"),
+                       ("M3_HGB", "Boosting sin restricciones")]:
+        capr = {"M1_LR": K["cap_lr"], "M4_GAM": K["cap_gam"], "M2_HGB_mono": K["cap_base"], "M3_HGB": K["cap_m3"]}[mm_]
+        rows.append([label, n(vauc[mm_]), n(p.loc[(mm_, "test_2024"), "auc"]), n(p.loc[(mm_, "deploy_2025"), "auc"]),
+                     n(p.loc[(mm_, "deploy_2025"), "brier"]), n(capr.DIR_hisp), ent(capr.rechazos_discordantes)])
+    A.table("Reproducción de las decisiones históricas y equidad de los modelos candidatos",
+            ["Modelo", "AUC validación 2024", "AUC prueba 2024", "AUC 2025", "Brier 2025", "DIR hispano 2025",
+             "Rechazos discordantes 2025"], rows, [2700, 1100, 1050, 950, 950, 1150, 1450],
+            f"DIR: razón de impacto dispar hispano / no hispano. Las dos últimas columnas conceden los {ent(K['k_obs'])} créditos "
+            f"de 2025. Rechazos discordantes: aprobados por la práctica que el modelo rechazaría.", font_sz=18)
 
     A.SUB("Discriminación y equidad")
-    gm = R["gm"][(R["gm"].modelo == sel) & (R["gm"].muestra == "deploy_2025")].set_index(["atributo", "grupo"])
-    figgroups = [("ethnicity", "Hispano o latino", "Hispano o latino"), ("ethnicity", "No hispano", "No hispano"),
-                 ("race", "Negra o afroamericana", "Afroamericana"), ("race", "Indígena americana o nativa de Alaska", "Indígena americana"),
-                 ("race", "Blanca", "Blanca"), ("sex", "Mujer", "Mujer"), ("sex", "Hombre", "Hombre"),
-                 ("age_group", ">74", "Mayor de 74"), ("age_group", "35-44", "35 a 44 años")]
-    A.P(f"En 2025, la razón de impacto dispar entre solicitantes hispanos y no hispanos es {n(K['dir_h'])} (IC 95 %: "
-        f"{n(K['dir_h_ci'][0])}–{n(K['dir_h_ci'][1])}), idéntica a la brecha observada ({n(K['dir_h_obs'])}), aunque el modelo "
-        f"rechaza por error a {ent(K['cap_thr'].FN_hisp)} solicitantes hispanos solventes ({pct(C['asymmetry']['fnr_hisp'])}) frente "
-        f"al {pct(C['asymmetry']['fnr_nohisp'])} de los no hispanos (Figura 1). "
-        f"Ninguno de los {K['n_ct']} contrastes incumple la regla de los cuatro quintos; el mínimo corresponde a la población indígena "
-        f"americana ({n(K['min_dir'])}), brecha que ya existe en los datos ({n(K['dir_ind_obs'])}). Concediendo el mismo número de "
-        f"créditos que la historia ({ent(K['k_obs'])}), el modelo no amplifica la brecha étnica ({n(K['cap_base'].DIR_hisp)}), pero sí "
-        f"la de las mujeres ({n(K['cap_base'].DIR_mujer)} frente a {n(K['cap_hist'].DIR_mujer)}) y la de las personas mayores de 74 "
-        f"años ({n(K['cap_base'].DIR_mayor74)} frente a {n(K['cap_hist'].DIR_mayor74)}).")
-    A.P(f"La brecha condicionada aporta el hallazgo central: con las mismas variables financieras, las decisiones históricas otorgan "
-        f"a las personas hispanas menor probabilidad de aprobación (OR = {n(K['or_hist'])}; IC 95 %: {n(K['or_hist_lo'])}–"
-        f"{n(K['or_hist_hi'])}; p < 0,001), mientras que en el modelo la brecha desaparece (OR = {n(K['or_mod'])}; p = "
-        f"{n(K['or_mod_p'])}). Estos datos indican que la diferencia que el modelo conserva proviene de diferencias financieras entre "
-        f"grupos, sobre todo en la relación préstamo/valor y la deuda/ingreso según la descomposición SHAP, y no de un trato distinto "
-        f"ante perfiles equivalentes. Las variables geográficas permiten "
-        f"inferir la etnia (AUC {n(K['proxy_geo'])}) y, al añadirlas, no mejoran la predicción (AUC {n(K['auc_proxy_model'])}) pero "
-        f"empeoran la paridad ({n(K['dir_h_proxy'])}), lo que confirma el riesgo de discriminación indirecta (Barocas y Selbst, 2016) "
-        f"y justifica excluirlas.")
-
-    A.figure("Tasa de aprobación observada y recomendada por el modelo según grupo, 2025",
-             [lab for _, _, lab in figgroups],
-             {"Observada": [float(gm.loc[(a, gg), "tasa_obs"]) for a, gg, _ in figgroups],
-              "Recomendada por el modelo": [float(gm.loc[(a, gg), "tasa_pred"]) for a, gg, _ in figgroups]},
-             f"Población de despliegue simulado ({ent(K['n25'])} solicitudes). Gráfico editable con datos en la hoja de cálculo incrustada.",
+    emq = em[em.politica == "Modelo a igual capacidad que la historia"].set_index("grupo")
+    figgroups = [("Hispano o latino", "Hispano"), ("No hispano", "No hisp."), ("Negra o afroamericana", "Afroam."),
+                 ("Indígena americana o nativa de Alaska", "Indígena"), ("Blanca", "Blanca"), ("Mujer", "Mujer"),
+                 ("Hombre", "Hombre"), (">74", "> 74"), ("35-44", "35-44")]
+    A.P(f"Con los mismos {ent(K['k_obs'])} créditos que la práctica de 2025, el modelo no amplía la brecha étnica (razón "
+        f"{n(cb.DIR_hisp)}; IC 95 %: {n(cb.DIR_hisp_ic95_inf)}–{n(cb.DIR_hisp_ic95_sup)}, frente a {n(K['cap_hist'].DIR_hisp)}), pero "
+        f"sí la de las mujeres ({n(cb.DIR_mujer)} frente a {n(K['cap_hist'].DIR_mujer)}) y la de las personas mayores de 74 años "
+        f"({n(cb.DIR_mayor74)} frente a {n(K['cap_hist'].DIR_mayor74)}) (Figura 1). Ningún contraste cae bajo la alerta de 0,80; el mínimo es el de la "
+        f"población indígena americana ({n(K['min_dir'])}), ya presente en la práctica ({n(K['dir_ind_obs'])}). El modelo rechazaría "
+        f"el {pct(emc.loc['Hispano o latino', 'FNR'])} de las solicitudes hispanas aprobadas por la práctica, frente al "
+        f"{pct(emc.loc['No hispano', 'FNR'])} de las no hispanas; la Tabla 2 resume qué puede afirmarse de esas discordancias.")
+    A.figure("Tasa de aprobación histórica y del modelo con igual número de aprobaciones, según grupo, 2025",
+             [lab for _, lab in figgroups],
+             {"Histórica": [float(emq.loc[g_, "aprobados_historicos"] / emq.loc[g_, "n"]) for g_, _ in figgroups],
+              "Modelo (igual capacidad)": [float(emq.loc[g_, "tasa_seleccion"]) for g_, _ in figgroups]},
+             f"{ent(K['n25'])} solicitudes; ambas series conceden {ent(K['k_obs'])} créditos. Gráfico editable con datos en la hoja "
+             f"de cálculo incrustada.",
              number_format="0%", axis_max=1.0, axis_min=0.0, width_cm=16.0, height_cm=5.5, gap_width=50, overlap=-5)
+    A.P(f"Con las mismas variables financieras, la práctica asocia la etnia hispana con menor aprobación (OR = {n(K['or_hist'])}; "
+        f"IC 95 %: {n(K['or_hist_lo'])}–{n(K['or_hist_hi'])}), y la asociación persiste con efectos fijos de entidad y de condado "
+        f"({n(fe.coef_hispano_pp, 2)} puntos porcentuales; IC 95 %: {n(fe.ic95_inf_pp, 2)} a {n(fe.ic95_sup_pp, 2)}); su E-value de "
+        f"{n(ev['e_value'], 2)} indica que un factor omitido, como el puntaje crediticio, podría explicarla, por lo que es una "
+        f"asociación robusta y no una prueba causal. El modelo no reproduce esa asociación negativa (OR = {n(K['or_mod'])}), en "
+        f"parte por diseño, y eso no prueba ausencia de discriminación, pues sus variables permiten inferir la etnia (AUC "
+        f"{n(K['proxy_auc'])}); añadir la geografía no "
+        f"mejora la predicción y empeora la paridad ({n(K['dir_h_proxy'])}), como anticipan Barocas y Selbst (2016).")
+    rows = [["Aprobada", "Aprueba", ent(tp_all), ent(emc.loc["Hispano o latino", "concordancia_aprobacion_TP"]), "Coinciden; no implica capacidad de pago"],
+            ["Aprobada", "Rechaza", ent(cb.rechazos_discordantes), ent(emc.loc["Hispano o latino", "rechazo_discordante_FN"]), "Error del modelo o aprobación laxa corregida"],
+            ["Rechazada", "Aprueba", ent(cb.aprobaciones_discordantes), ent(emc.loc["Hispano o latino", "aprobacion_discordante_FP"]), "Rechazo injusto corregido o endeudamiento excesivo"],
+            ["Rechazada", "Rechaza", ent(tn_all), ent(emc.loc["Hispano o latino", "concordancia_rechazo_TN"]), "Coinciden; no implica incapacidad de pago"]]
+    A.table("Qué puede afirmarse de la concordancia entre el modelo y la práctica, 2025",
+            ["Decisión histórica", "Modelo", "Solicitudes", "Hispanas", "Lectura posible (no observable sin datos de pago)"], rows,
+            [1400, 1000, 1200, 1000, 4750],
+            f"Modelo con los {ent(K['k_obs'])} créditos de 2025. HMDA no registra el pago, por lo que ninguna celda distingue "
+            f"solvencia de insolvencia.", font_sz=18, align=["left", "left", "right", "right", "left"])
     A.SUB("Transparencia y explicabilidad")
-    top = shap.head(8)
-    A.P(f"La deuda/ingreso ({pct(top.iloc[0].participacion)} de la influencia total), el propósito del préstamo "
-        f"({pct(top.iloc[1].participacion)}), la relación préstamo/valor ({pct(top.iloc[2].participacion)}) y la prelación del "
-        f"gravamen ({pct(top.iloc[3].participacion)}) dominan la recomendación según los valores SHAP, cuya aditividad se verificó "
-        f"con un error inferior a 10⁻¹³. En el "
-        f"{pct(K['cf_feasible'])} de los rechazos propuestos existe un cambio accionable que conduce a la aprobación, con una carga "
-        f"mediana algo mayor para personas hispanas ({n(cfb.loc['Hispano o latino', 'costo_mediano'], 2)}) que no hispanas "
-        f"({n(cfb.loc['No hispano', 'costo_mediano'], 2)}), información que recibe el solicitante en una carta de explicación.")
+    top = shap.head(3)
+    A.P(f"Según SHAP dominan la deuda/ingreso ({pct(top.iloc[0].participacion)} de la influencia), el propósito del préstamo "
+        f"({pct(top.iloc[1].participacion)}) y la relación préstamo/valor ({pct(top.iloc[2].participacion)}); la aditividad se "
+        f"verificó y quitar los tres factores principales altera la salida {n(C['xai_quality']['fidelity_ratio'], 1)} veces más "
+        f"que tres al azar: fidelidad, no comprensibilidad. Un "
+        f"cambio en monto o deuda/ingreso modifica la recomendación en el {pct(K['cf_feasible'])} de los rechazos propuestos, pero "
+        f"solo es moderado en el {pct(K['cf_moderate'])}, con mayor carga mediana para personas hispanas "
+        f"({n(cfb.loc['Hispano o latino', 'costo_mediano'], 2)}) que no hispanas ({n(cfb.loc['No hispano', 'costo_mediano'], 2)}).")
     A.SUB("Mitigación de sesgos")
     rows = []
-    for r, label, dep_ok in [(K["cap_base"], "Sin mitigación", "Sí"), (K["cap_rw"], "Reponderación", "Sí"),
-                             (K["cap_eg"], "Gradiente exponenciado", "Sí"), (K["cap_gt"], "Umbrales por grupo", "No")]:
-        rows.append([label, ent(r.solventes_excluidos_FN), ent(r.FN_hisp), ent(r.FN_nohisp), n(r.DIR_hisp), n(r.DIR_mayor74),
-                     n(r.exactitud_balanceada), dep_ok])
-    A.P(f"Para atribuir cada cambio a la técnica y no al volumen, todas se compararon concediendo los mismos {ent(K['k_obs'])} "
-        f"créditos aprobados en 2025, con conteos de solventes excluidos (Tabla 3). La reponderación aporta una mejora marginal "
-        f"({ent(K['cap_base'].solventes_excluidos_FN - K['cap_rw'].solventes_excluidos_FN)} excluidos menos), que no justifica usar la "
-        f"etnia al entrenar. El gradiente exponenciado eleva la razón a {n(K['cap_eg'].DIR_hisp)}, pero excluye a "
-        f"{ent(K['cap_eg'].solventes_excluidos_FN - K['cap_base'].solventes_excluidos_FN)} solventes más: reduce en "
-        f"{ent(K['cap_base'].FN_hisp - K['cap_eg'].FN_hisp)} las exclusiones hispanas a costa de "
-        f"{ent(K['cap_eg'].FN_nohisp - K['cap_base'].FN_nohisp)} no hispanas. Los umbrales por grupo logran la paridad redistribuyendo "
-        f"errores, usan la etnia en cada decisión (trato directo diferenciado) y empeoran la situación de las personas mayores "
-        f"({n(K['cap_gt'].DIR_mayor74)}). Por ello se mantiene el modelo sin mitigación algorítmica y se refuerza la gobernanza.")
-    A.table(f"Estrategias de mitigación con igual número de créditos ({ent(K['k_obs'])}), población de 2025",
-            ["Estrategia", "Solventes excluidos", "Hispanos excluidos", "No hispanos excluidos", "DIR hispano", "DIR mayor de 74",
-             "Exactitud balanceada", "Desplegable"], rows, [1850, 1150, 1150, 1200, 950, 1050, 1100, 1250],
-            "Solventes excluidos: aprobados históricamente que la estrategia rechazaría. Los umbrales por grupo usan la etnia en "
-            "cada decisión.", font_sz=16)
+    for r, label in [(K["cap_base"], "Sin mitigación"), (K["cap_rw"], "Reponderación"), (K["cap_eg"], "Gradiente exponenciado"),
+                     (K["cap_gt"], "Umbrales por grupo")]:
+        d_ = "—" if label == "Sin mitigación" else f"{ent(r.rechazos_discordantes - cb.rechazos_discordantes)} ({ent(r.d_rechazos_ic95_inf)} a {ent(r.d_rechazos_ic95_sup)})"
+        rows.append([label, ent(r.rechazos_discordantes), d_, ent(r.FN_hisp), ent(r.FN_nohisp),
+                     f"{n(r.DIR_hisp)} ({n(r.DIR_hisp_ic95_inf)}–{n(r.DIR_hisp_ic95_sup)})", n(r.DIR_mayor74)])
+    A.P(f"Con igual número de aprobaciones, cada técnica redistribuye las discordancias con la práctica (Tabla 3). La reponderación "
+        f"apenas cambia el resultado; el gradiente exponenciado eleva la razón a {n(K['cap_eg'].DIR_hisp)} con "
+        f"{ent(K['cap_eg'].rechazos_discordantes - cb.rechazos_discordantes)} discordancias más ({ent(cb.FN_hisp - K['cap_eg'].FN_hisp)} "
+        f"menos entre hispanos y {ent(K['cap_eg'].FN_nohisp - cb.FN_nohisp)} más entre no hispanos), y los umbrales por grupo alcanzan "
+        f"la paridad usando la etnia en cada decisión y empeoran la razón de las personas mayores ({n(K['cap_gt'].DIR_mayor74)}). Como "
+        f"la referencia es una práctica posiblemente sesgada, estas cifras miden cuánto se aparta cada técnica de la historia, no "
+        f"cuántas personas solventes se excluyen.")
+    A.table(f"Estrategias de mitigación con igual número de créditos ({ent(K['k_obs'])}), 2025",
+            ["Estrategia", "Rechazos discordantes", "Δ frente al modelo base (IC 95 %)", "Hispanos", "No hispanos",
+             "DIR hispano (IC 95 %)", "DIR mayor de 74"], rows, [1650, 1350, 1600, 950, 1050, 1750, 1000],
+            "Análisis exploratorio, posterior a congelar el modelo. Los umbrales por grupo usan la etnia en cada decisión.",
+            font_sz=18)
 
-    A.SUB("Robustez, supervisión humana y cumplimiento")
-    A.P(f"Un error del 5 % en el monto cambia el {pct(pert.loc['Ruido 5 % en monto', 'tasa_cambio_decision'])} de las decisiones, "
-        f"de forma desigual ({pct(pert.loc['Ruido 5 % en monto', 'cambio_Hispano o latino'])} de las solicitudes hispanas y "
-        f"{pct(pert.loc['Ruido 5 % en monto', 'cambio_No hispano'])} de las no hispanas), y un validador de entradas escala a "
-        f"revisión humana el {pct(C['ood']['deploy_flag_rate'])} de solicitudes atípicas. En Nuevo México el modelo conserva el AUC "
-        f"({n(C['domain']['auc'])}), pero, aun concediendo los mismos créditos que la práctica local, amplía la brecha étnica "
-        f"({n(K['nm_cap'].DIR_hisp)} frente a {n(K['nm_hist'].DIR_hisp)}), por lo que no debe trasladarse sin recalibrar. Las franjas de revisión "
-        f"completa y de rechazo propuesto "
-        f"({pct(b.loc['B', 'participacion'] + b.loc['C', 'participacion'])} de los casos) concentran el {pct(K['routed'])} de los "
-        f"desacuerdos con las decisiones históricas, y todo rechazo exige revisión humana y explicación al solicitante. El cómputo "
-        f"consumió {n(K['energy_wh'], 1)} Wh ({n(K['co2_g'], 1)} g de CO₂e) y la Tabla 4 sintetiza la verificación.")
-    rows = [
-        ["RIA arts. 5, 6 y 9", "Sin prácticas prohibidas; alto riesgo; registro de 12 riesgos con controles", "Cumple"],
-        ["RIA art. 10; Carta de Derechos Fundamentales, art. 21", f"Atributos protegidos solo para auditar; {K['n_ct']} contrastes de sesgo; sin brecha condicionada (OR {n(K['or_mod'])})", "Cumple con observaciones"],
-        ["RIA arts. 11 a 14", f"Fichas del modelo y de datos, registros SHA-256; {pct(K['routed'])} de desacuerdos a revisión humana", "Cumple"],
-        ["RIA art. 15", f"AUC {n(K['auc_dep'])} fuera de tiempo; PSI {n(K['psi_score'])}; integridad verificada", "Cumple con observaciones"],
-        ["RIA arts. 27 y 86; RGPD arts. 5, 9, 22 y 35", "Evaluaciones de impacto, explicación individual, minimización e intervención humana", "Cumple"],
-        ["HLEG y ALTAI (7 requisitos)", "13 de 16 preguntas plenas y 3 con observaciones", "Cumple con observaciones"],
-    ]
-    A.table("Verificación del cumplimiento del marco ético y normativo europeo", ["Exigencia", "Evidencia principal", "Resultado"],
-            rows, [2700, 4900, 1750], "RIA: Reglamento (UE) 2024/1689; RGPD: Reglamento (UE) 2016/679. La matriz completa figura en el "
-            "anexo de verificación.", font_sz=17, align=["left", "left", "center"])
+    A.SUB("Robustez, seguridad y supervisión humana")
+    A.P(f"Un error del 5 % en el monto cambia el {pct(pert.loc['Ruido 5 % en monto', 'tasa_cambio_decision'])} de las "
+        f"recomendaciones, más en solicitudes hispanas ({pct(pert.loc['Ruido 5 % en monto', 'cambio_Hispano o latino'])}) que no "
+        f"hispanas ({pct(pert.loc['Ruido 5 % en monto', 'cambio_No hispano'])}). En Nuevo México el AUC se mantiene "
+        f"({n(C['domain']['auc'])}), pero con las mismas aprobaciones que la práctica local la brecha étnica se amplía "
+        f"({n(K['nm_cap'].DIR_hisp)} frente a {n(K['nm_hist'].DIR_hisp)}) sin que el detector fuera de distribución lo advierta. Dos "
+        f"ataques de membresía no obtuvieron señal (AUC {n(mm['mia_loss_auc'])}), un resultado negativo limitado; un sustituto "
+        f"entrenado con 20.000 consultas replica el {pct(ex['solo_recomendacion']['concordancia_recomendacion'])} de las "
+        f"recomendaciones sin ver la probabilidad. La revisión humana del {pct(K['review_share'])} de los casos, con el "
+        f"{pct(K['routed'])} de las discrepancias, exigiría unas {n(K['hours_1000'], 0)} horas por cada 1.000 solicitudes.")
 
     A.SUB("Discusión")
-    A.P(f"Los resultados coinciden con Bhutta et al. (2025) en que los factores de riesgo observables explican la mayor parte de la "
-        f"brecha de rechazos, y con Bartlett et al. (2022) en que la decisión algorítmica puede discriminar menos que la humana: aquí, "
-        f"un modelo que no observa la etnia elimina la brecha condicionada de las decisiones históricas. A diferencia de Fuster et "
-        f"al. (2022), la flexibilidad no amplió la brecha étnica (Tabla 2), pero sí la de mujeres y personas mayores, que una "
-        f"auditoría de un solo atributo no detecta.")
-    A.P("El dilema de la mitigación ilustra la incompatibilidad entre criterios de equidad (Kleinberg et al., 2017) y coincide con "
-        "Kozodoi et al. (2022) y Hurlin et al. (2026) en que la paridad tiene costos que deben ponderarse; igualar tasas no equivale a "
-        "justicia si aumenta el total de personas solventes excluidas (Lee y Floridi, 2021). Los umbrales por grupo son "
-        "inviables en Europa por constituir trato directo (Wachter et al., 2021), y solo caben las técnicas que usan el atributo al "
-        "entrenar, conforme a la excepción del Reglamento (UE) 2024/1689.")
-    A.P("En transparencia, el modelo monótono sigue la recomendación de Rudin (2019) de preferir la interpretabilidad en decisiones de "
-        "alto impacto, y los contrafactuales (Wachter et al., 2018) traducen el modelo en acciones comprensibles, como exige el derecho "
-        "a explicación (TJUE, 2025). Las limitaciones son la ausencia del puntaje crediticio, que obliga a leer con cautela la brecha "
-        "histórica, y la falta de consulta directa con personas solicitantes.")
+    A.P("Que un modelo ciego a la etnia no reproduzca la asociación negativa de la práctica coincide con Bartlett et al. (2022) y Bhutta et al. "
+        "(2025), pero aquí es en parte un efecto del diseño, porque la información étnica persiste en las variables y la etiqueta "
+        "hereda la práctica (Jacobs y Wallach, 2021). El estudio no refuta a Fuster et al. (2022), pues usa otra etiqueta y otra "
+        "muestra: la flexibilidad no amplió la brecha étnica, pero sí la de mujeres y mayores, que una auditoría de un solo atributo "
+        "no detecta.")
+    A.P("La paridad tiene costos (Kozodoi et al., 2022) que solo se juzgan en contexto (Lee y Floridi, 2021); "
+        "medidos contra decisiones históricas son discrepancias, no daños demostrados. El derecho de la Unión no fija un umbral "
+        "universal de disparidad (Wachter et al., 2021), y la licitud de los umbrales por grupo depende de la finalidad y la base "
+        "legal. El modelo elegido no es intrínsecamente interpretable: con una etiqueta de desempeño real debería preferirse el GAM "
+        "salvo ventaja sustantiva de la caja negra (Rudin, 2019). Los contrafactuales no consideran factibilidad ni causalidad "
+        "(Wachter et al., 2018), y la explicación comprensible que exige la jurisprudencia (TJUE, 2025) no se validó con personas. "
+        "Son limitaciones la falta de datos de pago y de puntaje, la supervisión simulada, la ausencia de consulta y que el autor "
+        "diseñó y auditó el sistema.")
 
     # ===================== CONCLUSIONES =====================================
     A.H1("Conclusiones")
-    A.P(f"La auditoría demuestra que un sistema de evaluación de solvencia hipotecaria puede cumplir las exigencias europeas de alto "
-        f"riesgo si la equidad y la transparencia se incorporan desde el diseño: el modelo combina desempeño fuera de tiempo (AUC "
-        f"{n(K['auc_dep'])}), coherencia económica y ausencia de brecha condicionada por etnia, como apoyo a una decisión humana y "
-        f"dentro de la población validada.")
-    A.P("Un modelo puede eliminar la discriminación no explicada de las decisiones humanas y, a la vez, reproducir la desigualdad "
-        "estructural de las variables financieras, por lo que no debe presentarse como neutral. La mitigación algorítmica implica "
-        "dilemas que exigen criterios éticos explícitos, y la supervisión humana, las explicaciones accionables, los registros "
-        "verificables y el seguimiento de todos los grupos son la garantía principal de una inteligencia artificial fiable en el "
-        "crédito, con un procedimiento transferible a mercados latinoamericanos.")
+    A.P(f"Un modelo puede reproducir con precisión las decisiones hipotecarias (AUC {n(K['auc_dep'])}), no usar atributos "
+        f"protegidos y no heredar la asociación negativa entre etnia y aprobación, y aun así no ser desplegable: mide la práctica pasada y no "
+        f"la capacidad de pago, por lo que no puede sustituir la evaluación de solvencia que exige el marco europeo. Con igual número "
+        f"de aprobaciones no amplía la brecha étnica, pero sí las de mujeres y personas mayores, y la amplía en otra población.")
+    A.P("Lo transferible es el procedimiento: definir qué mide la etiqueta, comparar políticas con igual capacidad y conteos, "
+        "someter la brecha condicionada a efectos fijos y a variables omitidas, contrastar con un modelo interpretable y declarar el "
+        "nivel de evidencia de cada control. Aplicarlo en mercados latinoamericanos requerirá datos de desempeño crediticio, "
+        "consulta con las personas afectadas y validación local.")
 
     # ===================== REFERENCIAS ======================================
     A.H1("Referencias")
@@ -502,14 +487,18 @@ def main():
 
     # ===================== SECCIONES FINALES ================================
     A.H1("Sobre el autor")
-    A.P(f"{AUTHOR} cursa la carrera de {CAREER} en la {UNIVERSITY}, donde desarrolló este trabajo en la asignatura {COURSE}.")
+    A.P(f"{AUTHOR} es estudiante de {CAREER} en la {UNIVERSITY} (Bolivia). Sus intereses de investigación son la equidad "
+        f"algorítmica, la explicabilidad y la gobernanza de la IA en servicios financieros. En la asignatura {COURSE} "
+        f"desarrolló este estudio y un procedimiento reproducible de auditoría ética.")
     A.H1("Financiamiento de la investigación")
     A.P("Con recursos propios.")
     A.H1("Declaración de intereses")
-    A.P("Se declara no tener conflictos de intereses que hayan influido en los resultados o en su interpretación.")
+    A.P("El autor diseñó y auditó el modelo; el código y los registros publicados permiten verificarlo de forma independiente. "
+        "No existen otros conflictos de intereses.")
     A.H1("Declaración de consentimiento informado")
-    A.P("El estudio se realizó respetando el Código de ética y buenas prácticas editoriales de publicación. Al usar solo datos "
-        "públicos anonimizados, no requirió consentimiento informado.")
+    A.P("Se respetó el Código de ética y buenas prácticas editoriales de publicación. Se usaron solo datos públicos modificados por "
+        "el CFPB para proteger la privacidad, tratados como seudonimizados y sin redistribuir registros; sin contacto con personas, "
+        "no se requirió consentimiento informado.")
     # Derechos de uso: actualizar nombre
     set_par(e[103], f"Copyright© 2026 por {AUTHOR}. Este texto está protegido por la Licencia Creative Commons Atribución 4.0 Internacional.")
     # la imagen CC BY se conserva: volver a insertar el dibujo de la plantilla

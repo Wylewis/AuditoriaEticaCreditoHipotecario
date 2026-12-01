@@ -3,14 +3,19 @@
 * Delimita la población: solicitudes de crédito de consumo para vivienda
   (excluye fines comerciales, hipotecas inversas, solicitantes que no son
   personas físicas y registros exentos de reporte).
-* Minimiza los datos: descarta identificadores (entidad, tramo censal, condado)
-  y conserva solo las variables necesarias.
+* Minimiza los datos: el modelo solo recibe 16 variables financieras. Se descartan
+  el tramo censal, el área metropolitana y las variables de proceso. El
+  identificador de la entidad (LEI) y el condado se conservan SOLO como claves de
+  auditoría en la copia local (validación agrupada por entidad y efectos fijos);
+  nunca entran al modelo y los datos a nivel de registro no se publican.
+* Define la variable objetivo como la DECISIÓN HISTÓRICA del prestamista
+  (originado = 1, rechazado = 0). No es pago, mora ni solvencia.
 * Separa tres familias de variables: financieras (entrada del modelo),
   protegidas (solo auditoría) y proxies geográficos (solo experimento de
   discriminación indirecta).
 * Documenta las variables excluidas por fuga de información.
 * Divide 2024 en entrenamiento / validación / prueba (70/15/15, estratificado)
-  y reserva 2025 completo como población de despliegue (fuera de tiempo).
+  y reserva 2025 completo para la evaluación temporal del modelo congelado.
 """
 import sys
 from pathlib import Path
@@ -20,7 +25,7 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from config import (ACTIONS, CATEGORICAL_FEATURES, DATA_PROCESSED, DATA_RAW, DOMAIN_STATE, LEAKAGE,  # noqa: E402
+from config import (ACTIONS, AUDIT_KEYS, CATEGORICAL_FEATURES, DATA_PROCESSED, DATA_RAW, DOMAIN_STATE, LEAKAGE,  # noqa: E402
                     NUMERIC_FEATURES, PROXIES, SEED, STATE, TABLES, YEAR_DEPLOY, YEAR_TRAIN)
 from tracking import Run, save_json  # noqa: E402
 
@@ -102,6 +107,9 @@ def load_year(year: int, run: Run, state: str = STATE) -> tuple[pd.DataFrame, li
     # Proxies geográficos (solo experimento de discriminación indirecta)
     for p in PROXIES:
         out[p] = num(df[p])
+    # Claves solo de auditoría (validación agrupada y efectos fijos); nunca entran al modelo
+    out["lei"] = df["lei"].astype(str)
+    out["county_code"] = df["county_code"].fillna("NA").astype(str)
     # Motivo de rechazo (solo para describir; nunca entra al modelo)
     out["denial_reason_1"] = df["denial_reason-1"]
     return out.reset_index(drop=True), funnel, pd.DataFrame(leak_rows)
@@ -183,8 +191,11 @@ def main():
     run.metric(f"approval_rate_domain_{DOMAIN_STATE}", round(dnm["approved"].mean(), 4))
 
     save_json({"features_model": NUMERIC_FEATURES + CATEGORICAL_FEATURES, "protected": ["ethnicity", "race", "sex", "age_group"],
+               "target": "approved = 1 si action_taken == 1 (préstamo originado); 0 si action_taken == 3 (rechazo). "
+                         "Es la decisión histórica del prestamista, no el pago ni la solvencia.",
                "proxies": PROXIES, "excluded_leakage": LEAKAGE,
-               "excluded_minimization": ["lei", "census_tract", "county_code", "state_code", "derived_msa-md",
+               "audit_only_keys_not_model_inputs_not_published": AUDIT_KEYS,
+               "excluded_minimization": ["census_tract", "state_code", "derived_msa-md",
                                          "applicant_credit_score_type", "aus-1..5", "preapproval",
                                          "submission_of_application", "initially_payable_to_institution"]},
               DATA_PROCESSED / "feature_registry.json")

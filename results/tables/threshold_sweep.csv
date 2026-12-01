@@ -1,4 +1,4 @@
-umbral,tasa_aprobacion,falsos_positivos,falsos_negativos,fpr_sobreendeudamiento,fnr_exclusion,DIR_hisp,fnr_hisp,fnr_nohisp,elegido
+umbral,tasa_aprobacion,falsos_positivos,falsos_negativos,fpr_aprob_discordante,fnr_rechazo_discordante,DIR_hisp,fnr_hisp,fnr_nohisp,elegido
 0.5,0.8571,21906,6403,0.4673,0.0371,0.9463,0.0479,0.0337,False
 0.525,0.8496,21256,7398,0.4534,0.0429,0.9417,0.0565,0.0387,False
 0.55,0.8421,20674,8461,0.441,0.049,0.9391,0.0642,0.0446,False

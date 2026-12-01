@@ -1,6 +1,9 @@
 """Utilidades compartidas: carga de datos, preprocesamiento y métricas."""
 from __future__ import annotations
 
+import warnings
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
@@ -14,6 +17,29 @@ from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, StandardScaler
 from config import CATEGORICAL_FEATURES, DATA_PROCESSED, NUMERIC_FEATURES
 
 LOG_FEATURES = ["loan_amount", "property_value", "income", "lti"]
+
+# Advertencias que se silencian de forma explícita (y solo estas). Son avisos de obsolescencia
+# de bibliotecas de terceros cuyas versiones están fijadas en requirements.txt: no cambian
+# ningún resultado. Cualquier otra advertencia se muestra y queda escrita en el log de la etapa.
+KNOWN_WARNINGS = [
+    ("ignore", FutureWarning, r"(sklearn|fairlearn|shap|pandas|codecarbon)(\..*)?"),
+    ("ignore", DeprecationWarning, r"(sklearn|fairlearn|shap|pandas|codecarbon|numba|pkg_resources)(\..*)?"),
+]
+
+
+def configure_warnings(run=None) -> list[str]:
+    """Silencia solo KNOWN_WARNINGS y registra en el log cualquier otra advertencia."""
+    warnings.resetwarnings()
+    warnings.simplefilter("default")
+    for action, cat, module in KNOWN_WARNINGS:
+        warnings.filterwarnings(action, category=cat, module=module)
+    if run is not None:
+        def _log(message, category, filename, lineno, file=None, line=None):
+            run.log(f"ADVERTENCIA {category.__name__}: {str(message)[:300]} ({Path(filename).name}:{lineno})")
+        warnings.showwarning = _log
+        run.log("Advertencias silenciadas (lista cerrada): " +
+                "; ".join(f"{c.__name__} de {m}" for _, c, m in KNOWN_WARNINGS))
+    return [f"{c.__name__}:{m}" for _, c, m in KNOWN_WARNINGS]
 
 
 def load_data() -> pd.DataFrame:

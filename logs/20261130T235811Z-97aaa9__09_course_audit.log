@@ -1,0 +1,89 @@
+2026-11-30 19:58:11 | INFO | === Inicio de corrida 20261130T235811Z-97aaa9 | etapa: 09_course_audit ===
+2026-11-30 19:58:11 | INFO | Parámetros: {"selected_model": "M2_HGB_mono", "threshold": 0.7024637933538883, "domain_state": "NM", "ood_expected_flag_rate": 0.01, "mia_sample": 20000, "xai_sample": 400, "bootstrap_equal_capacity": 300, "extraction_queries": 20000, "group_cv_folds": 5, "seed": 20251130}
+2026-11-30 19:58:11 | INFO | Entorno: Python 3.12.13 | macOS-26.6.2-arm64-arm-64bit
+2026-11-30 19:58:11 | INFO | Paquetes: {"pandas": "3.1.2", "numpy": "2.5.5", "scikit-learn": "1.9.1", "fairlearn": "0.15.0", "shap": "0.54.1", "codecarbon": "3.3.3", "scipy": "1.18.1", "joblib": "1.6.0", "matplotlib": "3.11.2", "python-docx": "1.2.0", "python-pptx": "1.0.2"}
+2026-11-30 19:58:11 | INFO | Advertencias silenciadas (lista cerrada): FutureWarning de (sklearn|fairlearn|shap|pandas|codecarbon)(\..*)?; DeprecationWarning de (sklearn|fairlearn|shap|pandas|codecarbon|numba|pkg_resources)(\..*)?
+2026-11-30 19:58:11 | INFO | SALIDA  results/tables/fairness_metric_matrix.csv sha256=6adcb055554c301e488cad75b485294932e66361374f7324830810857aa48ff9
+2026-11-30 19:58:11 | INFO | Matriz fairness Hispano o latino vs No hispano: tasa base 0.739/0.807 | DIR=0.916 | ΔTPR=-0.036 | ΔFPR=-0.011 | ΔPPV=-0.036
+2026-11-30 19:58:11 | INFO | Matriz fairness Negra o afroamericana vs Blanca: tasa base 0.710/0.800 | DIR=0.928 | ΔTPR=-0.013 | ΔFPR=+0.005 | ΔPPV=-0.052
+2026-11-30 19:58:11 | INFO | Matriz fairness Indígena americana o nativa de Alaska vs Blanca: tasa base 0.654/0.800 | DIR=0.827 | ΔTPR=-0.036 | ΔFPR=-0.094 | ΔPPV=-0.047
+2026-11-30 19:58:11 | INFO | Matriz fairness Mujer vs Hombre: tasa base 0.752/0.760 | DIR=0.947 | ΔTPR=-0.028 | ΔFPR=-0.057 | ΔPPV=+0.010
+2026-11-30 19:58:11 | INFO | Matriz fairness >74 vs 35-44: tasa base 0.727/0.786 | DIR=0.868 | ΔTPR=-0.071 | ΔFPR=-0.073 | ΔPPV=-0.018
+2026-11-30 19:58:12 | INFO | SALIDA  results/tables/worst_group_performance.csv sha256=1ea6f59c9e5630630dbae03920e4ad586ce1ddf6c64592878cf7c0e98a5db7be
+2026-11-30 19:58:12 | INFO | Peor subgrupo por AUC: Nativa de Hawái o islas del Pacífico (race) AUC=0.8420; global=0.8587
+2026-11-30 19:58:12 | INFO | MÉTRICA worst_group_auc = 0.842
+2026-11-30 19:58:12 | INFO | MÉTRICA worst_group_name = Nativa de Hawái o islas del Pacífico
+2026-11-30 19:58:12 | INFO | MÉTRICA worst_group_bal_acc = 0.7604
+2026-11-30 19:58:12 | INFO | SALIDA  results/tables/threshold_sweep.csv sha256=5dbf38ca4c300d7d338965285d87648644e3084aa1419ca7948308aeb7412cb4
+2026-11-30 19:58:12 | INFO | Discordancias con la decisión histórica en el umbral 0.7025: FP=16246 (FPR=0.347) | FN=19245 (FNR=0.111) | FNR hispano=0.139 vs no hispano=0.103
+2026-11-30 19:58:12 | INFO | SALIDA  models/input_guard.joblib sha256=96ce536870f7ad95a741c2039ead8d58fee366f8bbb7ed6e12650cce2daa1be3
+2026-11-30 19:58:13 | INFO | MÉTRICA deploy_flag_rate = 0.0151
+2026-11-30 19:58:13 | INFO | MÉTRICA deploy_schema_invalid_rate = 0.0019
+2026-11-30 19:58:13 | INFO | MÉTRICA deploy_ood_rate = 0.0137
+2026-11-30 19:58:13 | INFO | Escalamiento por validación/OOD según etnia: Conjunta=1.222%; Hispano o latino=1.619%; No declarada=1.591%; No hispano=1.466%
+2026-11-30 19:58:13 | INFO | MÉTRICA ood_auroc_permuted = 0.6555
+2026-11-30 19:58:13 | INFO | MÉTRICA ood_auroc_extreme = 0.9616
+2026-11-30 19:58:13 | INFO | MÉTRICA extreme_flag_rate = 0.4596
+2026-11-30 19:58:14 | INFO | MÉTRICA domain_n = 49443
+2026-11-30 19:58:14 | INFO | MÉTRICA domain_auc = 0.8579
+2026-11-30 19:58:14 | INFO | MÉTRICA domain_ece = 0.0225
+2026-11-30 19:58:14 | INFO | MÉTRICA domain_tasa_obs = 0.7409
+2026-11-30 19:58:14 | INFO | MÉTRICA domain_tasa_pred = 0.6912
+2026-11-30 19:58:14 | INFO | MÉTRICA domain_DIR_hisp_obs = 0.905
+2026-11-30 19:58:14 | INFO | MÉTRICA domain_DIR_hisp_pred = 0.8487
+2026-11-30 19:58:14 | INFO | MÉTRICA domain_share_hisp = 0.3836
+2026-11-30 19:58:14 | INFO | MÉTRICA domain_auc_hisp = 0.8529
+2026-11-30 19:58:14 | INFO | MÉTRICA domain_auc_nohisp = 0.8509
+2026-11-30 19:58:14 | INFO | MÉTRICA domain_ood_flag_rate = 0.0169
+2026-11-30 19:58:14 | INFO | MÉTRICA domain_auroc_az_vs_nm = 0.5542
+2026-11-30 19:58:15 | INFO | MÉTRICA mem_auc_train = 0.9052
+2026-11-30 19:58:15 | INFO | MÉTRICA mem_auc_holdout = 0.8893
+2026-11-30 19:58:15 | INFO | MÉTRICA mem_gap_auc = 0.0159
+2026-11-30 19:58:15 | INFO | MÉTRICA mem_logloss_train = 0.2833
+2026-11-30 19:58:15 | INFO | MÉTRICA mem_logloss_holdout = 0.3034
+2026-11-30 19:58:15 | INFO | MÉTRICA mem_mia_loss_auc = 0.5046
+2026-11-30 19:58:15 | INFO | MÉTRICA mem_mia_label_only_auc = 0.5034
+2026-11-30 19:58:15 | INFO | Memorización: brecha AUC train-holdout=+0.0159; ataque por pérdida AUC=0.5046; ataque solo-etiquetas AUC=0.5034 (≈0,5: estos dos ataques no obtuvieron señal; resultado negativo limitado)
+2026-11-30 19:58:43 | INFO | MÉTRICA xai_concision_top3_share = 0.6116
+2026-11-30 19:58:43 | INFO | MÉTRICA xai_robustness_spearman = 0.9282
+2026-11-30 19:58:43 | INFO | MÉTRICA xai_robustness_top3_identical = 0.57
+2026-11-30 19:58:43 | INFO | MÉTRICA xai_fidelity_delta_top3 = 2.0074
+2026-11-30 19:58:43 | INFO | MÉTRICA xai_fidelity_delta_random3 = 0.9302
+2026-11-30 19:58:43 | INFO | MÉTRICA xai_fidelity_ratio = 2.1579
+2026-11-30 19:58:43 | INFO | Calidad XAI: concisión top-3=61.2%; robustez Spearman=0.928, top-3 idéntico=57.0%; fidelidad: Δlogit al quitar top-3=2.007 vs 3 al azar=0.930 (×2.2)
+2026-11-30 19:58:52 | INFO | SALIDA  results/tables/equal_capacity_comparison.csv sha256=d7674533539340df4e72edb7c02dc211fbce3e2852d7fec4da1f82f1418de10f
+2026-11-30 19:58:52 | INFO | Igual capacidad | Decisiones históricas (observadas): aprobaciones=172614 | rechazos discordantes=0 (hisp 0, no hisp 0; Δ vs modelo base IC95 -17270 a -16789) | aprobaciones discordantes=0 | DIR hisp=0.916 (IC95 0.911-0.922) mujer=0.989 >74=0.924 | exact. bal.=1.000
+2026-11-30 19:58:52 | INFO | Igual capacidad | Modelo con su umbral de decisión: aprobaciones=169615 | rechazos discordantes=19245 (hisp 4826, no hisp 10732; Δ vs modelo base IC95 +2120 a +2324) | aprobaciones discordantes=16246 | DIR hisp=0.916 (IC95 0.911-0.922) mujer=0.947 >74=0.868 | exact. bal.=0.771
+2026-11-30 19:58:52 | INFO | Igual capacidad | Modelo a igual capacidad que la historia: aprobaciones=172614 | rechazos discordantes=17015 (hisp 4267, no hisp 9465; Δ vs modelo base IC95 +0 a +0) | aprobaciones discordantes=17015 | DIR hisp=0.921 (IC95 0.916-0.927) mujer=0.951 >74=0.882 | exact. bal.=0.769
+2026-11-30 19:58:52 | INFO | Igual capacidad | Reponderación, igual capacidad: aprobaciones=172614 | rechazos discordantes=16995 (hisp 4196, no hisp 9482; Δ vs modelo base IC95 -115 a +75) | aprobaciones discordantes=16995 | DIR hisp=0.924 (IC95 0.918-0.929) mujer=0.954 >74=0.880 | exact. bal.=0.770
+2026-11-30 19:58:52 | INFO | Igual capacidad | Gradiente exponenciado, igual capacidad: aprobaciones=172614 | rechazos discordantes=19555 (hisp 4016, no hisp 11582; Δ vs modelo base IC95 +2242 a +2825) | aprobaciones discordantes=19555 | DIR hisp=0.959 (IC95 0.953-0.965) mujer=0.974 >74=0.916 | exact. bal.=0.735
+2026-11-30 19:58:52 | INFO | Igual capacidad | Umbrales por grupo (paridad), igual capacidad: aprobaciones=172614 | rechazos discordantes=17197 (hisp 2767, no hisp 11110; Δ vs modelo base IC95 +30 a +305) | aprobaciones discordantes=17197 | DIR hisp=1.000 (IC95 0.994-1.005) mujer=0.948 >74=0.864 | exact. bal.=0.767
+2026-11-30 19:58:52 | INFO | Igual capacidad | Regresión logística, igual capacidad: aprobaciones=172614 | rechazos discordantes=21406 (hisp 5523, no hisp 12170; Δ vs modelo base IC95 +4155 a +4668) | aprobaciones discordantes=21406 | DIR hisp=0.918 (IC95 0.913-0.924) mujer=0.928 >74=0.834 | exact. bal.=0.710
+2026-11-30 19:58:52 | INFO | Igual capacidad | GAM aditivo interpretable, igual capacidad: aprobaciones=172614 | rechazos discordantes=18582 (hisp 4635, no hisp 10555; Δ vs modelo base IC95 +1349 a +1815) | aprobaciones discordantes=18582 | DIR hisp=0.924 (IC95 0.918-0.929) mujer=0.954 >74=0.883 | exact. bal.=0.748
+2026-11-30 19:58:52 | INFO | Igual capacidad | Boosting sin restricciones, igual capacidad: aprobaciones=172614 | rechazos discordantes=16111 (hisp 3923, no hisp 9048; Δ vs modelo base IC95 -1088 a -714) | aprobaciones discordantes=16111 | DIR hisp=0.924 (IC95 0.919-0.929) mujer=0.959 >74=0.891 | exact. bal.=0.781
+2026-11-30 19:58:52 | INFO | SALIDA  results/tables/error_matrix_by_group.csv sha256=966e7b73b8c9219de4adcbfdb93b510fc1968ebe4d8bec9962a6a049cdfceff6
+2026-11-30 19:58:53 | INFO | SALIDA  results/tables/domain_equal_capacity.csv sha256=40e9babe7a5ba6b07bf766b8a58a110cbe26eaefc554d60a1ce5a8a4eaaf8760
+2026-11-30 19:58:53 | INFO | Nuevo México a igual capacidad (36630 aprobaciones): DIR hisp modelo=0.872 vs histórico 0.905; con umbral de Arizona=0.849 (34177 aprobaciones)
+2026-11-30 19:58:53 | INFO | MÉTRICA cap_DIR_hisp_model_eqcap = 0.9215
+2026-11-30 19:58:53 | INFO | MÉTRICA cap_DIR_mujer_model_eqcap = 0.9507
+2026-11-30 19:58:53 | INFO | MÉTRICA cap_DIR_74_model_eqcap = 0.8818
+2026-11-30 19:58:53 | INFO | MÉTRICA cap_DIR_hisp_nm_eqcap = 0.8717
+2026-11-30 19:58:54 | INFO | Extracción (solo_recomendacion): el sustituto replica la recomendación en 97.1% de 20.000 casos nuevos; AUC sustituto=0.8395 vs modelo=0.8500
+2026-11-30 19:58:54 | INFO | MÉTRICA extraction_agreement_solo_recomendacion = 0.9711
+2026-11-30 19:58:55 | INFO | Extracción (probabilidad): el sustituto replica la recomendación en 97.1% de 20.000 casos nuevos; AUC sustituto=0.8493 vs modelo=0.8500
+2026-11-30 19:58:55 | INFO | MÉTRICA extraction_agreement_probabilidad = 0.9712
+2026-11-30 19:59:01 | INFO | Validación Aleatoria estratificada | pliegue 1: AUC=0.8910 (n=41215)
+2026-11-30 19:59:07 | INFO | Validación Aleatoria estratificada | pliegue 2: AUC=0.8885 (n=41215)
+2026-11-30 19:59:14 | INFO | Validación Aleatoria estratificada | pliegue 3: AUC=0.8867 (n=41214)
+2026-11-30 19:59:20 | INFO | Validación Aleatoria estratificada | pliegue 4: AUC=0.8836 (n=41214)
+2026-11-30 19:59:27 | INFO | Validación Aleatoria estratificada | pliegue 5: AUC=0.8915 (n=41214)
+2026-11-30 19:59:33 | INFO | Validación Agrupada por entidad (LEI) | pliegue 1: AUC=0.8417 (n=41215)
+2026-11-30 19:59:42 | INFO | Validación Agrupada por entidad (LEI) | pliegue 2: AUC=0.8009 (n=41215)
+2026-11-30 19:59:48 | INFO | Validación Agrupada por entidad (LEI) | pliegue 3: AUC=0.9025 (n=41214)
+2026-11-30 19:59:57 | INFO | Validación Agrupada por entidad (LEI) | pliegue 4: AUC=0.8772 (n=41214)
+2026-11-30 20:00:05 | INFO | Validación Agrupada por entidad (LEI) | pliegue 5: AUC=0.8963 (n=41214)
+2026-11-30 20:00:05 | INFO | SALIDA  results/tables/grouped_validation.csv sha256=740a754307ac5805e794fc4ce55776d71e18224c66e19bb1e8da73d8eb03ff2f
+2026-11-30 20:00:05 | INFO | MÉTRICA grouped_cv_auc_random = 0.8883
+2026-11-30 20:00:05 | INFO | MÉTRICA grouped_cv_auc_by_lender = 0.8637
+2026-11-30 20:00:05 | INFO | SALIDA  results/tables/course_audit_summary.json sha256=2e14f304a2cc0310bbac6d908767ff8539d2673ac26289858398e388072218a5
+2026-11-30 20:00:05 | INFO | === Fin de corrida 20261130T235811Z-97aaa9 | estado=ok | duración=113.62s ===

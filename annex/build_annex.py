@@ -203,15 +203,15 @@ def main():
     sel = reg["_selected"]
 
     A._add(clone(A.title, "Anexo de verificación"))
-    A._add(clone(A.sub, "Auditoría ética de inteligencia artificial en el crédito hipotecario: discriminación y transparencia"))
+    A._add(clone(A.sub, "Auditoría ética de un modelo que reproduce decisiones históricas de aprobación hipotecaria"))
     A.P(f"Documento generado automáticamente el {datetime.now().strftime('%d-%m-%Y %H:%M')} a partir de los artefactos "
         "del pipeline (registros, tablas, modelos y documentos de gobernanza). Su propósito es que cualquier persona "
         "evaluadora pueda verificar cada cifra del artículo y reproducir el estudio de punta a punta.")
 
     # 1. Cómo verificar
     A.H1("1. Cómo reproducir y verificar")
-    for b in ["Instalar uv y ejecutar ./run_all.sh en la carpeta del proyecto. El script crea el entorno con las versiones exactas de requirements.txt, ejecuta las nueve etapas y regenera el artículo y este anexo.",
-              "Con ./run_all.sh --fresh se vuelven a descargar los datos de la API oficial del CFPB; las huellas SHA-256 de la Tabla A2 permiten comprobar que los archivos son idénticos.",
+    for b in ["Ejecutar ./run_all.sh en la carpeta del proyecto (con uv o, si no está instalado, con Python 3.12). El script crea el entorno con las versiones exactas de requirements.txt, ejecuta las diez etapas, regenera el artículo, el informe y este anexo y corre las pruebas automáticas (pytest), que también se ejecutan en la integración continua de GitHub.",
+              "Los datos a nivel de registro no se publican en el repositorio: run_all.sh los descarga de la API oficial del CFPB y las huellas SHA-256 de la Tabla A2 permiten comprobar que los archivos son idénticos a los usados. scripts/purge_local_data.sh los elimina al terminar.",
               "Cada etapa escribe un log legible (logs/<run_id>__<etapa>.log) y un registro estructurado (logs/runs.jsonl) con parámetros, métricas, entradas y salidas con su huella SHA-256.",
               f"La semilla aleatoria es {runs[0]['params'].get('seed')} en todas las etapas; los modelos se recargan y reproducen predicciones idénticas (ver etapa 07).",
               "Las cifras del artículo se leen directamente de results/tables/ al construir el documento; no hay números copiados a mano."]:
@@ -276,10 +276,10 @@ def main():
                 kind="line", number_format="0.000", height_cm=6.0, axis_title="Log-loss",
                 note=f"{len(c)} iteraciones hasta la parada temprana (25 iteraciones sin mejora). Eje horizontal: iteración. "
                      "Datos completos en results/tables/training_curves.csv.")
-    rows = [[k, v["file"], v["sha256"], f"{v['threshold']:.4f}", str(v["n_iter"]), "Sí" if v["deployable"] else "No", json.dumps(v["params"])]
+    rows = [[k, v["file"], v["sha256"], f"{v['threshold']:.4f}", str(v["n_iter"]), "Sí" if v.get("candidate_model") else "No (experimento)", json.dumps(v["params"])]
             for k, v in reg.items() if not k.startswith("_")]
     A.table("Registro de modelos entrenados (models/model_registry.json)", rows,
-            headers=["Modelo", "Archivo", "SHA-256", "Umbral", "Iter.", "Despl.", "Hiperparámetros"], widths=[1400, 1500, 2600, 700, 500, 500, 2100], font_sz=11,
+            headers=["Modelo", "Archivo", "SHA-256", "Umbral", "Iter.", "Cand.", "Hiperparámetros"], widths=[1400, 1500, 2600, 700, 500, 500, 2100], font_sz=11,
             note=f"Modelo seleccionado: {sel}. Regla: {reg['_selection_rule']}. Huella de los datos de entrenamiento: {reg['_training_data_sha256']}.")
     perf = pd.read_csv(TABLES / "performance.csv")
     A.table("Desempeño por modelo y muestra", [[r.model, r.split, f"{r.auc:.4f}", f"{r.accuracy:.4f}", f"{r.balanced_accuracy:.4f}", f"{r.f1_approve:.4f}",
@@ -298,8 +298,8 @@ def main():
     ct = ct[ct.modelo == sel]
     A.table(f"Contrastes de equidad del modelo {sel} con intervalos bootstrap al 95 %",
             [[r.muestra, r.atributo, r.grupo, r.referencia, str(r.n), f"{r.DIR_pred:.3f}", r.DIR_pred_ic95, f"{r.DIR_obs:.3f}", f"{r.EOD_tpr:+.3f}",
-              "Sí" if r.cumple_4_5 else "No"] for r in ct.itertuples()],
-            headers=["Muestra", "Atributo", "Grupo", "Referencia", "n", "DIR modelo", "IC 95 %", "DIR obs.", "EOD", "4/5"],
+              "Sí" if r.sobre_umbral_4_5 else "No"] for r in ct.itertuples()],
+            headers=["Muestra", "Atributo", "Grupo", "Referencia", "n", "DIR modelo", "IC 95 %", "DIR obs.", "EOD", "≥ 0,80 (alerta)"],
             widths=[1100, 900, 1700, 900, 700, 800, 1300, 700, 700, 500], font_sz=11)
     gm = pd.read_csv(TABLES / "fairness_group_metrics.csv")
     g2 = gm[(gm.modelo == sel) & (gm.muestra == "deploy_2025") & (gm.atributo == "eth_sex")]
@@ -315,7 +315,12 @@ def main():
             list(shp.nombre), {"SHAP medio absoluto": [float(v) for v in shp.shap_medio_abs]}, horizontal=True, number_format="0.00",
             legend=False, height_cm=8.5, gap_width=40,
             note="Método de permutación sobre 3.000 solicitudes de 2025 con 200 de fondo; aditividad verificada (error < 1e-13).")
-    for name, title in [("equal_capacity_comparison.csv", "Comparación a igual capacidad: todas las políticas con el mismo número de créditos que la historia (2025), con conteos absolutos"),
+    for name, title in [("equal_capacity_comparison.csv", "Comparación a igual capacidad: todas las políticas con el mismo número de créditos que la historia (2025), con conteos absolutos e IC bootstrap. Rechazos/aprobaciones discordantes: discrepancias con la decisión histórica, no con el pago"),
+                        ("error_matrix_by_group.csv", "Matriz de errores por grupo frente a la decisión histórica, con conteos y denominadores"),
+                        ("conditional_gap_sensitivity.csv", "Sensibilidad de la asociación condicionada: modelos lineales con efectos fijos de entidad y condado (errores agrupados por entidad)"),
+                        ("calibration_by_group.csv", "Calibración por grupo (2025)"),
+                        ("grouped_validation.csv", "Validación agrupada por entidad (LEI) frente a partición aleatoria, 2024"),
+                        ("oversight_capacity.csv", "Análisis de capacidad de la supervisión humana (supuestos: 10 min confirmación, 45 min revisión completa)"),
                         ("domain_equal_capacity.csv", "Nuevo México: decisiones históricas, modelo con umbral de Arizona y modelo a igual capacidad"),
                         ("mitigation.csv", "Referencia: estrategias de mitigación con su propio umbral (volúmenes distintos; no permite atribuir efectos a la equidad)"),
                         ("shap_global.csv", "Importancia global SHAP del modelo seleccionado"),
@@ -334,9 +339,10 @@ def main():
         df = df.map(lambda v: f"{v:.4f}" if isinstance(v, float) else v)
         n = len(df.columns)
         A.table(title, df, widths=[int(9300 / n)] * n, font_sz=11 if n > 7 else 13)
-    for name, title in [("proxy_analysis.json", "Análisis de variables proxy"), ("monotonicity_check.json", "Verificación de monotonía"),
+    for name, title in [("conditional_gap_evalue.json", "E-value de la asociación condicionada (VanderWeele y Ding, 2017)"),
+                        ("proxy_analysis.json", "Análisis de variables proxy"), ("monotonicity_check.json", "Verificación de monotonía"),
                         ("robustness_summary.json", "Integridad y robustez"), ("local_explanations.json", "Explicaciones locales (casos C1–C3)"),
-                        ("course_audit_summary.json", "Marco del curso: OOD, cambio de dominio, memorización y calidad XAI")]:
+                        ("course_audit_summary.json", "Marco del curso: OOD, cambio de dominio, memorización, extracción, validación agrupada y calidad XAI")]:
         A.H2(title)
         A.mono(json.dumps(json.loads((TABLES / name).read_text()), ensure_ascii=False, indent=1), size=7)
 

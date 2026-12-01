@@ -6,38 +6,52 @@ Sociales de la IA" (capítulos 1 a 8).
      paridad de valor predictivo (PPV), con las tasas base de cada grupo.
   B. Desempeño en el peor subgrupo ("medir la precisión en el peor subgrupo
      demográfico, no solo el promedio global").
-  C. Asimetría del error: barrido del umbral con falsos positivos (aprobar a
-     quien fue rechazado: riesgo de sobreendeudamiento) y falsos negativos
-     (rechazar a quien fue aprobado: exclusión). Elegir el error es una
-     decisión moral, no de ingeniería.
+  C. Asimetría del error respecto de la DECISIÓN HISTÓRICA: barrido del umbral
+     con aprobaciones discordantes (el modelo aprueba a quien la práctica
+     rechazó) y rechazos discordantes (rechaza a quien la práctica aprobó).
+     Sin datos de pago no se sabe si una discordancia es un error o una
+     corrección de la práctica: no se habla de solvencia ni de impago.
   D. Validación de entradas y detección fuera de distribución (OOD) con
      escalamiento humano (fail-safe): esquema, rangos y detector de anomalías,
      medido con AUROC.
   E. Cambio de dominio: el modelo de Arizona aplicado a Nuevo México.
-  F. Auditoría de memorización: brecha entrenamiento–prueba y ataques de
-     inferencia de membresía (por pérdida y solo con etiquetas, tipo ALOA).
+  F. Auditoría de memorización: brecha entrenamiento–prueba y dos ataques
+     simples de inferencia de membresía (por pérdida, Yeom et al., 2018, y solo
+     con etiquetas). Un AUC ≈ 0,5 es un resultado negativo LIMITADO: esos
+     ataques no obtuvieron señal; no demuestra privacidad del modelo.
   G. Calidad de las explicaciones (XAI): concisión, robustez y fidelidad.
+  H. Comparación a igual capacidad (mismo número de aprobaciones), con conteos
+     absolutos, matriz de errores por grupo con denominadores e IC bootstrap.
+  I. Extracción del modelo: un atacante con consultas entrena un sustituto.
+  J. Validación agrupada por entidad (GroupKFold por LEI) frente a la
+     partición aleatoria, para medir la dependencia por prestamista.
+
+Partición de las evidencias: prueba 2024 (selección cerrada), evaluación
+temporal 2025 del modelo congelado (confirmatoria para desempeño y equidad del
+modelo seleccionado) y análisis exploratorios posteriores sobre 2025
+(mitigación, franjas, umbrales). Nuevo México 2025 no se usó para ninguna
+decisión: es la evaluación externa final.
 """
 import json
 import sys
-import warnings
 from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
-from sklearn.ensemble import IsolationForest
+from sklearn.ensemble import HistGradientBoostingClassifier, IsolationForest
+from sklearn.model_selection import GroupKFold, StratifiedKFold
 from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import ece, load_data, shap_explain  # noqa: E402
+from common import configure_warnings, ece, hgb_preprocessor, load_data, shap_explain  # noqa: E402
 from config import (CATEGORICAL_FEATURES, DATA_PROCESSED, DOMAIN_STATE, FEATURES, MODELS,  # noqa: E402
                     NUMERIC_FEATURES, REFERENCE, SEED, TABLES)
 from tracking import Run, save_json  # noqa: E402
 
-warnings.filterwarnings("ignore")
 RNG = np.random.default_rng(SEED)
+B_CAP = 300  # remuestreos bootstrap para los IC a igual capacidad
 CONTRASTS = [("ethnicity", "Hispano o latino"), ("race", "Negra o afroamericana"),
              ("race", "Indígena americana o nativa de Alaska"), ("sex", "Mujer"), ("age_group", ">74")]
 
@@ -87,8 +101,8 @@ def capacity_report(label, y, yh, d, attrs=(("ethnicity", "Hispano o latino", "N
                                             ("race", "Negra o afroamericana", "Blanca"))):
     y, yh = np.asarray(y), np.asarray(yh)
     rec = {"politica": label, "aprobaciones": int(yh.sum()), "tasa_aprobacion": float(yh.mean()),
-           "solventes_excluidos_FN": int(((yh == 0) & (y == 1)).sum()),
-           "aprobados_rechazados_hist_FP": int(((yh == 1) & (y == 0)).sum()),
+           "rechazos_discordantes": int(((yh == 0) & (y == 1)).sum()),      # aprobados por la práctica, rechazados por la política
+           "aprobaciones_discordantes": int(((yh == 1) & (y == 0)).sum()),  # rechazados por la práctica, aprobados por la política
            "exactitud_balanceada": float(balanced_accuracy_score(y, yh))}
     for attr, g, ref in attrs:
         a, b = (d[attr] == g).values, (d[attr] == ref).values
@@ -103,6 +117,58 @@ def capacity_report(label, y, yh, d, attrs=(("ethnicity", "Hispano o latino", "N
             rec["FNR_nohisp"] = float(1 - yh[b & (y == 1)].mean())
             rec["dTPR_hisp"] = float(yh[a & (y == 1)].mean() - yh[b & (y == 1)].mean())
     return rec
+
+
+ERR_GROUPS = [("ethnicity", "Hispano o latino"), ("ethnicity", "No hispano"), ("sex", "Mujer"), ("sex", "Hombre"),
+              ("age_group", ">74"), ("age_group", "35-44"), ("race", "Negra o afroamericana"),
+              ("race", "Indígena americana o nativa de Alaska"), ("race", "Blanca")]
+
+
+def error_matrix(label, y, yh, d) -> list[dict]:
+    """Matriz de confusión por grupo FRENTE A LA DECISIÓN HISTÓRICA, con conteos y denominadores."""
+    y, yh = np.asarray(y), np.asarray(yh)
+    rows = []
+    for attr, g in ERR_GROUPS:
+        m = (d[attr] == g).values
+        yy, hh = y[m], yh[m]
+        tp, fn = int(((hh == 1) & (yy == 1)).sum()), int(((hh == 0) & (yy == 1)).sum())
+        fp, tn = int(((hh == 1) & (yy == 0)).sum()), int(((hh == 0) & (yy == 0)).sum())
+        rows.append({"politica": label, "atributo": attr, "grupo": g, "n": int(m.sum()),
+                     "aprobados_historicos": tp + fn, "rechazados_historicos": fp + tn,
+                     "concordancia_aprobacion_TP": tp, "rechazo_discordante_FN": fn,
+                     "aprobacion_discordante_FP": fp, "concordancia_rechazo_TN": tn,
+                     "TPR": tp / max(tp + fn, 1), "FNR": fn / max(tp + fn, 1), "FPR": fp / max(fp + tn, 1),
+                     "tasa_seleccion": hh.mean()})
+    return rows
+
+
+def bootstrap_capacity(policies: dict, y, d, B=B_CAP, seed=SEED) -> pd.DataFrame:
+    """IC 95 % bootstrap (pesos multinomiales comunes a todas las políticas, para comparar en pares)."""
+    y = np.asarray(y)
+    N = len(y)
+    masks = {"hisp": ((d.ethnicity == "Hispano o latino").values, (d.ethnicity == "No hispano").values),
+             "mujer": ((d.sex == "Mujer").values, (d.sex == "Hombre").values),
+             "mayor74": ((d.age_group == ">74").values, (d.age_group == "35-44").values)}
+    rng = np.random.default_rng(seed)
+    base_name = "Modelo a igual capacidad que la historia"
+    stats = {k: {m: [] for m in ["DIR_hisp", "DIR_mujer", "DIR_mayor74", "d_rechazos"]} for k in policies}
+    for _ in range(B):
+        w = np.bincount(rng.integers(0, N, N), minlength=N).astype(float)
+        fn_base = (w * ((policies[base_name] == 0) & (y == 1))).sum()
+        for k, yh in policies.items():
+            for key, (a, b) in masks.items():
+                ra = (w * yh * a).sum() / (w * a).sum()
+                rb = (w * yh * b).sum() / (w * b).sum()
+                stats[k][f"DIR_{key}"].append(ra / rb)
+            stats[k]["d_rechazos"].append((w * ((yh == 0) & (y == 1))).sum() - fn_base)
+    rows = []
+    for k, st in stats.items():
+        rec = {"politica": k}
+        for m_, v in st.items():
+            lo, hi = np.percentile(v, [2.5, 97.5])
+            rec[f"{m_}_ic95_inf"], rec[f"{m_}_ic95_sup"] = float(lo), float(hi)
+        rows.append(rec)
+    return pd.DataFrame(rows)
 
 
 class InputGuard:
@@ -157,7 +223,9 @@ def main():
     sel = reg["_selected"]
     thr = reg[sel]["threshold"]
     run = Run("09_course_audit", {"selected_model": sel, "threshold": thr, "domain_state": DOMAIN_STATE,
-                                  "ood_expected_flag_rate": 0.01, "mia_sample": 20000, "xai_sample": 400})
+                                  "ood_expected_flag_rate": 0.01, "mia_sample": 20000, "xai_sample": 400,
+                                  "bootstrap_equal_capacity": B_CAP, "extraction_queries": 20000, "group_cv_folds": 5})
+    configure_warnings(run)
     df = load_data()
     preds = pd.read_parquet(DATA_PROCESSED / "predictions.parquet")
     model = joblib.load(MODELS / f"{sel}.joblib")
@@ -220,7 +288,7 @@ def main():
         fn = ((yh == 0) & (y == 1)).sum()
         sweep.append({"umbral": t, "tasa_aprobacion": yh.mean(),
                       "falsos_positivos": int(fp), "falsos_negativos": int(fn),
-                      "fpr_sobreendeudamiento": yh[y == 0].mean(), "fnr_exclusion": 1 - yh[y == 1].mean(),
+                      "fpr_aprob_discordante": yh[y == 0].mean(), "fnr_rechazo_discordante": 1 - yh[y == 1].mean(),
                       "DIR_hisp": yh[hm].mean() / yh[nh].mean(),
                       "fnr_hisp": 1 - yh[hm & (y == 1)].mean(), "fnr_nohisp": 1 - yh[nh & (y == 1)].mean(),
                       "elegido": t == thr})
@@ -231,7 +299,7 @@ def main():
     out["asymmetry"] = {"threshold": thr, "fp": int(((yh == 1) & (y == 0)).sum()), "fn": int(((yh == 0) & (y == 1)).sum()),
                         "fpr": float(yh[y == 0].mean()), "fnr": float(1 - yh[y == 1].mean()),
                         "fnr_hisp": float(1 - yh[hm & (y == 1)].mean()), "fnr_nohisp": float(1 - yh[nh & (y == 1)].mean())}
-    run.log(f"Asimetría del error en el umbral {thr:.4f}: FP={out['asymmetry']['fp']} (FPR={out['asymmetry']['fpr']:.3f}) | "
+    run.log(f"Discordancias con la decisión histórica en el umbral {thr:.4f}: FP={out['asymmetry']['fp']} (FPR={out['asymmetry']['fpr']:.3f}) | "
             f"FN={out['asymmetry']['fn']} (FNR={out['asymmetry']['fnr']:.3f}) | FNR hispano={out['asymmetry']['fnr_hisp']:.3f} "
             f"vs no hispano={out['asymmetry']['fnr_nohisp']:.3f}")
 
@@ -314,7 +382,7 @@ def main():
     for k, v in out["memorization"].items():
         run.metric(f"mem_{k}", round(v, 4))
     run.log(f"Memorización: brecha AUC train-holdout={auc_tr - auc_te:+.4f}; ataque por pérdida AUC={mia_loss:.4f}; "
-            f"ataque solo-etiquetas (tipo ALOA) AUC={mia_label:.4f} (0,5 = sin señal de membresía)")
+            f"ataque solo-etiquetas AUC={mia_label:.4f} (≈0,5: estos dos ataques no obtuvieron señal; resultado negativo limitado)")
 
     # ---------------- G. Calidad de las explicaciones -----------------------
     smp = de.sample(400, random_state=SEED + 7)
@@ -364,15 +432,30 @@ def main():
                  capacity_report("Gradiente exponenciado, igual capacidad", y25, top_k(p_eg, k_obs), dep),
                  capacity_report("Umbrales por grupo (paridad), igual capacidad", y25, group_top_k(p25, dep.ethnicity.values, k_obs), dep)]
     # Modelos candidatos a igual capacidad (para comparar su brecha sin efecto de volumen)
-    for mname, lab in [("M1_LR", "Regresión logística, igual capacidad"), ("M3_HGB", "Boosting sin restricciones, igual capacidad")]:
-        cap_rows.append(capacity_report(lab, y25, top_k(dep[f"p_{mname}"].values, k_obs), dep))
+    policies = {"Decisiones históricas (observadas)": y25, "Modelo con su umbral de decisión": dep.yhat.values,
+                "Modelo a igual capacidad que la historia": top_k(p25, k_obs),
+                "Reponderación, igual capacidad": top_k(p_rw, k_obs), "Gradiente exponenciado, igual capacidad": top_k(p_eg, k_obs),
+                "Umbrales por grupo (paridad), igual capacidad": group_top_k(p25, dep.ethnicity.values, k_obs)}
+    for mname, lab in [("M1_LR", "Regresión logística, igual capacidad"), ("M4_GAM", "GAM aditivo interpretable, igual capacidad"),
+                       ("M3_HGB", "Boosting sin restricciones, igual capacidad")]:
+        policies[lab] = top_k(dep[f"p_{mname}"].values, k_obs)
+        cap_rows.append(capacity_report(lab, y25, policies[lab], dep))
     cap = pd.DataFrame(cap_rows)
+    ci = bootstrap_capacity(policies, y25, dep)
+    cap = cap.merge(ci, on="politica", how="left")
     cap.round(4).to_csv(TABLES / "equal_capacity_comparison.csv", index=False)
     run.add_output(TABLES / "equal_capacity_comparison.csv")
     for r in cap.itertuples():
-        run.log(f"Igual capacidad | {r.politica}: aprobaciones={r.aprobaciones} | FN solventes excluidos={r.solventes_excluidos_FN} "
-                f"(hisp {r.FN_hisp}, no hisp {r.FN_nohisp}) | FP={r.aprobados_rechazados_hist_FP} | DIR hisp={r.DIR_hisp:.3f} "
-                f"mujer={r.DIR_mujer:.3f} >74={r.DIR_mayor74:.3f} | exact. bal.={r.exactitud_balanceada:.3f}")
+        run.log(f"Igual capacidad | {r.politica}: aprobaciones={r.aprobaciones} | rechazos discordantes={r.rechazos_discordantes} "
+                f"(hisp {r.FN_hisp}, no hisp {r.FN_nohisp}; Δ vs modelo base IC95 {r.d_rechazos_ic95_inf:+.0f} a {r.d_rechazos_ic95_sup:+.0f}) | "
+                f"aprobaciones discordantes={r.aprobaciones_discordantes} | DIR hisp={r.DIR_hisp:.3f} "
+                f"(IC95 {r.DIR_hisp_ic95_inf:.3f}-{r.DIR_hisp_ic95_sup:.3f}) mujer={r.DIR_mujer:.3f} >74={r.DIR_mayor74:.3f} | "
+                f"exact. bal.={r.exactitud_balanceada:.3f}")
+    # Matriz de errores por grupo frente a la decisión histórica (conteos y denominadores)
+    em = pd.DataFrame(error_matrix("Modelo con su umbral de decisión", y25, policies["Modelo con su umbral de decisión"], dep) +
+                      error_matrix("Modelo a igual capacidad que la historia", y25, policies["Modelo a igual capacidad que la historia"], dep))
+    em.round(4).to_csv(TABLES / "error_matrix_by_group.csv", index=False)
+    run.add_output(TABLES / "error_matrix_by_group.csv")
     out["equal_capacity"] = {"k_obs": k_obs, "k_model": k_mod, "rows": cap.to_dict(orient="records")}
     # Cambio de dominio a igual capacidad: mismo número de aprobaciones que la historia en Nuevo México
     k_nm = int(yn.sum())
@@ -388,6 +471,59 @@ def main():
     for k_, v_ in [("cap_DIR_hisp_model_eqcap", cap_rows[2]["DIR_hisp"]), ("cap_DIR_mujer_model_eqcap", cap_rows[2]["DIR_mujer"]),
                    ("cap_DIR_74_model_eqcap", cap_rows[2]["DIR_mayor74"]), ("cap_DIR_hisp_nm_eqcap", dom_cap["DIR_hisp"])]:
         run.metric(k_, round(v_, 4))
+
+    # ---------------- I. Extracción del modelo por consultas ---------------
+    # Un atacante con 20.000 consultas entrena un modelo sustituto. Se compara qué
+    # filtra la salida: solo la recomendación (aprobar/rechazar) o la probabilidad.
+    pool = de.sample(40000, random_state=SEED + 11)
+    q, ev_ = pool.iloc[:20000], pool.iloc[20000:]
+    p_q = model.predict_proba(q[FEATURES])[:, 1]
+    p_ev = model.predict_proba(ev_[FEATURES])[:, 1]
+    yh_ev = (p_ev >= thr).astype(int)
+    cat_mask = [False] * len(NUMERIC_FEATURES) + [True] * len(CATEGORICAL_FEATURES)
+    ext = {}
+    for mode, target in [("solo_recomendacion", (p_q >= thr).astype(int)), ("probabilidad", p_q)]:
+        from sklearn.ensemble import HistGradientBoostingRegressor
+        from sklearn.pipeline import Pipeline as _Pipe
+        if mode == "probabilidad":
+            sur = _Pipe([("prep", hgb_preprocessor()), ("m", HistGradientBoostingRegressor(max_iter=300, categorical_features=cat_mask, random_state=SEED))])
+            sur.fit(q[FEATURES], target)
+            s_ev = np.clip(sur.predict(ev_[FEATURES]), 0, 1)
+        else:
+            sur = _Pipe([("prep", hgb_preprocessor()), ("m", HistGradientBoostingClassifier(max_iter=300, categorical_features=cat_mask, random_state=SEED))])
+            sur.fit(q[FEATURES], target)
+            s_ev = sur.predict_proba(ev_[FEATURES])[:, 1]
+        agree = float(((s_ev >= (thr if mode == "probabilidad" else 0.5)).astype(int) == yh_ev).mean())
+        ext[mode] = {"concordancia_recomendacion": agree, "auc_sustituto_vs_historia": float(roc_auc_score(ev_.approved, s_ev)),
+                     "auc_modelo_vs_historia": float(roc_auc_score(ev_.approved, p_ev))}
+        run.log(f"Extracción ({mode}): el sustituto replica la recomendación en {agree:.1%} de 20.000 casos nuevos; "
+                f"AUC sustituto={ext[mode]['auc_sustituto_vs_historia']:.4f} vs modelo={ext[mode]['auc_modelo_vs_historia']:.4f}")
+        run.metric(f"extraction_agreement_{mode}", round(agree, 4))
+    out["extraction"] = ext
+
+    # ---------------- J. Validación agrupada por entidad -------------------
+    d24 = df[df.split.isin(["train", "valid", "test"])].reset_index(drop=True)
+    params = reg["M2_HGB_mono"]["params"]
+    from s03_train import make_hgb
+    gcv = []
+    for scheme, splitter, groups in [("Aleatoria estratificada", StratifiedKFold(5, shuffle=True, random_state=SEED), None),
+                                     ("Agrupada por entidad (LEI)", GroupKFold(5), d24["lei"].values)]:
+        for k, (a_, b_) in enumerate(splitter.split(d24[FEATURES], d24.approved, groups), 1):
+            mdl = make_hgb(params, True)
+            mdl.fit(d24.iloc[a_][FEATURES], d24.approved.iloc[a_])
+            auc = roc_auc_score(d24.approved.iloc[b_], mdl.predict_proba(d24.iloc[b_][FEATURES])[:, 1])
+            gcv.append({"esquema": scheme, "pliegue": k, "auc": auc, "n_prueba": len(b_),
+                        "entidades_en_prueba": int(d24.iloc[b_]["lei"].nunique())})
+            run.log(f"Validación {scheme} | pliegue {k}: AUC={auc:.4f} (n={len(b_)})")
+    gcv = pd.DataFrame(gcv)
+    gcv.round(4).to_csv(TABLES / "grouped_validation.csv", index=False)
+    run.add_output(TABLES / "grouped_validation.csv")
+    gs = gcv.groupby("esquema").auc.agg(["mean", "std", "min"])
+    out["grouped_validation"] = {k: {"auc_media": float(v["mean"]), "auc_sd": float(v["std"]), "auc_min": float(v["min"])}
+                                 for k, v in gs.iterrows()}
+    out["grouped_validation"]["n_entidades_2024"] = int(d24["lei"].nunique())
+    run.metric("grouped_cv_auc_random", round(float(gs.loc["Aleatoria estratificada", "mean"]), 4))
+    run.metric("grouped_cv_auc_by_lender", round(float(gs.loc["Agrupada por entidad (LEI)", "mean"]), 4))
 
     save_json(out, TABLES / "course_audit_summary.json")
     run.add_output(TABLES / "course_audit_summary.json")

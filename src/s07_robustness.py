@@ -12,7 +12,6 @@
 """
 import json
 import sys
-import warnings
 from pathlib import Path
 
 import joblib
@@ -21,11 +20,10 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load_data  # noqa: E402
+from common import configure_warnings, load_data  # noqa: E402
 from config import CATEGORICAL_FEATURES, DATA_PROCESSED, FEATURES, MODELS, NUMERIC_FEATURES, SEED, TABLES  # noqa: E402
 from tracking import Run, save_json, sha256  # noqa: E402
 
-warnings.filterwarnings("ignore")
 RNG = np.random.default_rng(SEED)
 
 
@@ -51,6 +49,7 @@ def main():
     sel = reg["_selected"]
     thr = reg[sel]["threshold"]
     run = Run("07_robustness", {"selected_model": sel, "threshold": thr, "noise_sd": 0.05, "bootstrap_auc": 300})
+    configure_warnings(run)
     df = load_data()
     tr, te, de = df[df.split == "train"], df[df.split == "test"], df[df.split == "deploy"]
 

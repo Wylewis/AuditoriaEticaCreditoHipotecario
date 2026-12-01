@@ -1,0 +1,6 @@
+precision_franja_A,precision_rechazo_C,limite_inferior,limite_superior,franja_A,franja_B,franja_C,revision_completa,desacuerdos_en_revision,horas_analista_por_1000,elegida
+0.9,0.6,0.7025,0.7025,0.7728,0.0,0.2272,0.2272,0.5423,299.2244,False
+0.93,0.6,0.7025,0.8217,0.6457,0.1271,0.2272,0.3543,0.7093,373.3433,False
+0.95,0.6,0.7025,0.9114,0.4597,0.3131,0.2272,0.5403,0.8571,481.8441,True
+0.97,0.6,0.7025,0.9673,0.1718,0.601,0.2272,0.8282,0.9686,649.791,False
+0.99,0.6,0.7025,0.9882,0.0009,0.7718,0.2272,0.9991,0.9997,749.4632,False

@@ -1,31 +1,58 @@
 # 03. Ficha del modelo (Model Card) — art. 11 y Anexo IV RIA
 
+## Qué predice y qué no
+- **Predice:** la probabilidad de que el prestamista **hubiera aprobado** la solicitud, según decisiones de 2024.
+- **No predice:** pago, mora, impago, capacidad de pago ni solvencia. HMDA no contiene esa información.
+- **Consecuencia:** un AUC alto significa que el modelo imita bien la práctica histórica, con sus aciertos y sus sesgos.
+
 ## Detalles del modelo
-- **Nombre:** M2_HGB_mono. Gradient boosting por histogramas con restricciones monótonas (scikit-learn HistGradientBoostingClassifier).
-- **Hiperparámetros:** {"learning_rate": 0.05, "max_leaf_nodes": 63, "l2_regularization": 1.0}; 308 iteraciones con parada temprana.
-- **Restricciones monótonas:** la probabilidad de aprobación nunca aumenta cuando crecen la deuda/ingreso, el préstamo/valor o el préstamo/ingreso, y nunca disminuye cuando crece el ingreso. Se verificaron 0 violaciones en 20.000 pruebas.
-- **Umbral de decisión:** 0,7025. Reproduce en validación la tasa histórica de aprobación, para no hacer al sistema más ni menos permisivo que la práctica observada.
+- **Nombre:** M2_HGB_mono. Gradient boosting por histogramas con restricciones monótonas (scikit-learn).
+- **Naturaleza:** caja negra **restringida**. Las restricciones monótonas se verifican (0 violaciones en 20.000 pruebas), pero el modelo combina 308 iteraciones de árboles con interacciones. Su razonamiento solo se observa con explicaciones **post hoc** (SHAP), que no equivalen a interpretabilidad intrínseca.
+- **Hiperparámetros:** {"learning_rate": 0.05, "max_leaf_nodes": 63, "l2_regularization": 1.0}.
+- **Umbral:** 0,7025. Reproduce en validación la tasa histórica de aprobación. Sin etiquetas de pago no se puede optimizar utilidad ni riesgo, así que el umbral solo preserva el volumen histórico.
 - **Huella SHA-256:** `0767858d0f098d65be1cd6a6f828263820528f3a2420b769d51f22d57a5f823a`.
-- **Regla de selección (fijada de antemano):** modelo más interpretable con AUC validación >= mejor - 0.01. La regresión logística quedó a más de 0,01 de AUC del mejor modelo; el boosting monótono, a menos de 0,01 del modelo sin restricciones. Por eso se eligió el monótono, más coherente y explicable.
+
+## Selección
+- **Regla:** modelo más interpretable (orden M1_LR > M4_GAM > M2_HGB_mono > M3_HGB) con AUC de validación 2024 >= mejor - 0.01; regla documentada en el código, sin preregistro independiente.
+- **Aplicación (AUC de validación 2024):** regresión logística 0,825, GAM 0,864, boosting monótono 0,886 y sin restricciones 0,892. El mejor es 0,892; los dos modelos intrínsecamente interpretables quedan fuera de la tolerancia de 0,01.
+- **Modelo intrínsecamente interpretable de referencia (GAM):** una curva por variable, sin interacciones. Reproduce las decisiones de 2025 con AUC 0,834, frente a 0,859 del seleccionado. Como la etiqueta no es el pago, la ventaja del boosting es solo una mejor imitación de la práctica pasada. Para cualquier uso futuro con una etiqueta de desempeño real, el GAM debe preferirse salvo que la caja negra muestre una ventaja sustantiva en esa etiqueta (Rudin, 2019).
+- **Evidencia:** se evaluaron 32 configuraciones con validación cruzada de cinco pliegues.
 
 ## Uso previsto
-- **Uso previsto:** herramienta de apoyo a analistas de crédito hipotecario para personas físicas. Recomienda, explica y prioriza la revisión humana.
-- **Usos fuera de alcance:** decisiones totalmente automatizadas, fijación de precios o tasas, publicidad dirigida y uso fuera de la población de entrenamiento sin revalidación.
+- **Previsto:** investigación y auditoría de la práctica histórica de aprobación.
+- **Fuera de alcance:** decidir o recomendar créditos reales, evaluar solvencia, fijar precios o usarlo fuera de Arizona.
 
-## Factores
-Se evalúa el desempeño y la equidad por etnia, raza, sexo, grupo de edad y la intersección etnia × sexo. Ninguno de esos atributos es variable de entrada.
+## Desempeño en la tarea de reproducir decisiones históricas
+| Modelo | Muestra | AUC | Exactitud balanceada | Brier | ECE |
+|---|---|---|---|---|---|
+| Regresión logística | test_2024 | 0,822 | 0,742 | 0,120 | 0,030 |
+| Regresión logística | deploy_2025 | 0,795 | 0,709 | 0,126 | 0,026 |
+| GAM aditivo | test_2024 | 0,864 | 0,785 | 0,102 | 0,011 |
+| GAM aditivo | deploy_2025 | 0,834 | 0,750 | 0,110 | 0,018 |
+| Boosting monótono | test_2024 | 0,887 | 0,806 | 0,091 | 0,010 |
+| Boosting monótono | deploy_2025 | 0,859 | 0,771 | 0,100 | 0,015 |
+| Boosting sin restricciones | test_2024 | 0,894 | 0,810 | 0,087 | 0,005 |
+| Boosting sin restricciones | deploy_2025 | 0,869 | 0,783 | 0,096 | 0,010 |
 
-## Métricas de desempeño
-| Modelo | Muestra | AUC | Exactitud | Exactitud balanceada | Brier | ECE |
-|---|---|---|---|---|---|---|
-| M1_LR | test_2024 | 0,822 | 0,816 | 0,742 | 0,120 | 0,030 |
-| M1_LR | deploy_2025 | 0,795 | 0,806 | 0,709 | 0,126 | 0,026 |
-| M2_HGB_mono | test_2024 | 0,887 | 0,863 | 0,806 | 0,091 | 0,010 |
-| M2_HGB_mono | deploy_2025 | 0,859 | 0,838 | 0,771 | 0,100 | 0,015 |
-| M3_HGB | test_2024 | 0,894 | 0,865 | 0,810 | 0,087 | 0,005 |
-| M3_HGB | deploy_2025 | 0,869 | 0,847 | 0,783 | 0,096 | 0,010 |
+- **IC bootstrap del AUC en 2025:** 0.8565 a 0.8606.
+- **Validación agrupada por entidad (LEI) en 2024:** AUC medio 0,864 (mínimo 0,801), frente a 0,888 con partición aleatoria.
 
-Intervalo de confianza bootstrap del AUC en 2025: 0.8565 a 0.8606.
+## Calibración por grupo (2025)
+| Grupo | n | Tasa observada | Probabilidad media | ECE |
+|---|---|---|---|---|
+| Hispano o latino | 46.943 | 73,9 % | 74,0 % | 0,024 |
+| No hispano | 128.799 | 80,7 % | 78,8 % | 0,019 |
+| Hombre | 74.314 | 76,0 % | 75,5 % | 0,013 |
+| Mujer | 47.316 | 75,2 % | 73,0 % | 0,025 |
+| 25-34 | 38.657 | 83,6 % | 82,2 % | 0,014 |
+| 35-44 | 47.768 | 78,6 % | 78,5 % | 0,013 |
+| 45-54 | 44.865 | 77,3 % | 77,0 % | 0,016 |
+| 55-64 | 39.724 | 77,4 % | 76,3 % | 0,018 |
+| 65-74 | 27.645 | 76,9 % | 74,4 % | 0,026 |
+| <25 | 7.445 | 84,7 % | 82,5 % | 0,023 |
+| >74 | 13.389 | 72,7 % | 71,0 % | 0,022 |
+
+El ECE máximo es 0,052 (Nativa de Hawái o islas del Pacífico).
 
 ## Variables más influyentes (SHAP medio absoluto, log-odds)
 - Relación deuda/ingreso: 1,051 (26,3 %)
@@ -35,14 +62,23 @@ Intervalo de confianza bootstrap del AUC en 2025: 0.8565 a 0.8606.
 - Relación préstamo/ingreso: 0,276 (6,9 %)
 - Monto solicitado: 0,237 (5,9 %)
 
-## Equidad (población 2025)
-- **Etnia:** razón de impacto dispar hispano / no hispano de 0,916 (IC 95 % [0.9099, 0.9218]), igual a la brecha histórica (0,916). Diferencia de igualdad de oportunidades: −0,036.
-- **Regla de los cuatro quintos:** se cumple en los 13 contrastes evaluados. El valor mínimo es 0,827 (Indígena americana o nativa de Alaska).
-- **Brecha condicionada a variables financieras:** en las decisiones del modelo, OR hispano = 1,008 (p = 0,684). En las decisiones históricas, OR = 0,802 (p < 0,001).
-- **Experimento con proxies geográficos:** el AUC no mejora (0,859 frente a 0,859) y la paridad empeora (DIR 0,906). Por eso se excluyen.
+## Equidad (2025)
+- **Etnia:** DIR hispano / no hispano 0,916 (IC 95 % 0,910 a 0,922), frente al 0,916 observado.
+  - Con el mismo número de aprobaciones que la historia: 0,921.
+- **Umbral heurístico de 0,80:** 13 de 13 contrastes están por encima; el mínimo es 0,827 (Indígena americana o nativa de Alaska).
+  - El umbral proviene de la regla de cuatro quintos del empleo en EE. UU. (29 CFR 1607.4(D)).
+  - Es una alerta, no un piso legal europeo ni una prueba de ausencia de discriminación.
+- **Asociación condicionada:**
+  - Decisiones históricas: OR hispano 0,816 (IC 95 % 0,791 a 0,842).
+  - Decisiones del modelo: OR 1,062 (IC 95 % 1,023 a 1,102). No reproduce la asociación negativa de la práctica.
+  - Esto es en parte esperable por diseño: el modelo decide solo con las variables que se usan como control.
+- **Sensibilidad de la brecha histórica:** se mantiene con efectos fijos de entidad y de condado (−3,36 puntos porcentuales; IC 95 % −4,38 a −2,33).
+  - E-value: 1,45.
+  - Un factor omitido asociado con etnia y aprobación con riesgo relativo de esa magnitud podría explicarla. El puntaje crediticio es un candidato plausible.
+- **Proxies:** las variables del modelo permiten inferir la etnia (AUC 0,730), así que excluir la etnia no elimina la información étnica.
 
-## Consideraciones éticas y advertencias
-- El modelo aprende de decisiones históricas y reproduce la brecha que existe en los datos. No debe presentarse como "neutral".
-- Amplifica levemente la brecha para mujeres y personas mayores de 74 años, lo que obliga a vigilar esos grupos.
-- No incorpora el puntaje crediticio, el historial de pagos ni los activos del solicitante.
-- No sustituye el juicio profesional ni la evaluación de asequibilidad que exige la Directiva 2014/17/UE.
+## Advertencias
+- Reproduce una práctica histórica que el propio análisis considera posiblemente sesgada; hacerlo con más consistencia puede escalar decisiones injustas.
+- Amplía levemente la brecha para mujeres y personas mayores de 74 años.
+- No incorpora puntaje crediticio, historial de pagos ni activos.
+- No satisface la evaluación de solvencia de la Directiva 2014/17/UE (art. 18).

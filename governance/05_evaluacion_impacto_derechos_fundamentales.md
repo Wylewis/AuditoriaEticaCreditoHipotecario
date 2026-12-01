@@ -1,35 +1,42 @@
 # 05. Evaluación de impacto en los derechos fundamentales (FRIA) — art. 27 RIA
 
-## a) Procesos en los que se usará el sistema
-Originación de créditos hipotecarios para personas físicas. El sistema interviene después de recibir la solicitud completa y antes de que la persona analista tome la decisión. Genera una probabilidad, una recomendación, una explicación y una franja de revisión.
+Evaluación **hipotética**: describe el impacto si una entidad usara el sistema en la originación de hipotecas. Es una autoevaluación del autor sin consulta a personas afectadas.
 
-## b) Período y frecuencia de uso
-Uso continuo, en cada solicitud recibida. En la población simulada se procesaron 219.493 solicitudes en un año.
+## a) Procesos
+El sistema intervendría después de recibir la solicitud y antes de la decisión de la persona analista, con una probabilidad, una recomendación, una explicación y una franja de revisión.
+
+## b) Período y frecuencia
+Cada solicitud. En la población simulada, 219.493 solicitudes en un año.
 
 ## c) Personas y grupos afectados
-Solicitantes de crédito hipotecario y sus co-solicitantes. La auditoría identifica grupos con mayor exposición: personas hispanas o latinas, indígenas americanas, afroamericanas, mujeres y mayores de 74 años.
+- Solicitantes y co-solicitantes.
+- Grupos con mayor exposición: personas hispanas o latinas, indígenas americanas, afroamericanas, mujeres y mayores de 74 años.
 
-## d) Riesgos específicos de perjuicio
-- **No discriminación (Carta, art. 21):** brecha de aprobación hispano / no hispano de 0,916, heredada de los datos. Brecha amplificada para mujeres y mayores de 74 años incluso a igual número de créditos (0,951 y 0,882, frente a 0,989 y 0,924 observados).
-- **Igualdad de trato ante errores:** las solicitudes de personas hispanas se concentran más cerca del umbral, por lo que los errores de medición cambian sus decisiones con mayor frecuencia.
-- **Protección de datos (art. 8):** riesgo bajo por la minimización aplicada.
-- **Tutela judicial efectiva (art. 47):** riesgo de decisiones opacas o difíciles de impugnar.
-- **Acceso a la vivienda y protección de los consumidores (arts. 34.3 y 38):** un rechazo erróneo limita el acceso a la vivienda; una aprobación indebida expone al sobreendeudamiento.
+## d) Riesgos de perjuicio
+- **Recomendaciones sin base en la capacidad de pago.** El sistema reproduce decisiones pasadas. No puede saber si un rechazo es injusto o si una aprobación expone a endeudamiento excesivo (Carta, art. 38).
+- **No discriminación (art. 21):**
+  - brecha de aprobación hispano / no hispano de 0,916, heredada de la práctica;
+  - brecha ampliada para mujeres y mayores de 74 años incluso a igual número de aprobaciones (0,951 y 0,882, frente a 0,989 y 0,924);
+  - la información étnica sigue presente en las variables financieras (AUC 0,730).
+- **Igualdad ante errores de medición:** las solicitudes hispanas están más cerca del umbral y cambian de recomendación con mayor frecuencia.
+- **Protección de datos (art. 8):** riesgo medio. Los registros individuales estuvieron publicados en la versión anterior del repositorio (incidente corregido).
+- **Tutela judicial efectiva (art. 47):** explicaciones post hoc sin validar con solicitantes.
+- **Acceso a la vivienda (art. 34.3):** consistencia mayor en reproducir rechazos históricos.
 
-## e) Medidas de supervisión humana
-- El sistema solo recomienda.
-- **Franja A**, aprobación recomendada (46,0 % de los casos): la persona analista confirma.
-- **Franja B**, incertidumbre (31,3 %): revisión completa.
-- **Franja C**, rechazo propuesto (22,7 %): revisión obligatoria, con explicación y contrafactual para el solicitante.
-- Las franjas B y C concentran el 85,7 % de los casos en que el modelo discrepa de la decisión histórica.
+## e) Supervisión humana (diseño propuesto)
+- Franja A (46,0 %): confirmación.
+- Franja B (31,3 %): revisión completa a ciegas.
+- Franja C (22,7 %): revisión obligatoria con justificación.
+- Carga estimada: ≈ 482 horas de analista por cada 1.000 solicitudes, con supuestos no medidos.
 
 ## f) Medidas si los riesgos se materializan
-- **Canal de reclamación:** plazo de respuesta de 15 días hábiles y revisión por una segunda persona analista.
-- **Seguimiento mensual de equidad:** alerta si la brecha de un grupo se amplía más de 0,05 frente a la observada; suspensión del uso si un DIR cae por debajo de 0,80.
-- **Alerta activa desde la línea base:** con el umbral actual, el grupo de mayores de 74 años presenta una amplificación de 0,056. A igual número de créditos que la historia baja a 0,042; parte de la diferencia se debe a que el modelo concede 2.999 créditos menos. Como medida, todas sus propuestas de rechazo reciben una segunda revisión humana y se evalúa incorporar documentación de activos e ingresos de jubilación.
-- **Recalibración:** anual.
-- **Notificación de incidentes graves:** a la autoridad de vigilancia del mercado.
-- **Responsable designado:** comité de ética de IA de la entidad.
+- Canal de reclamación con segunda revisión.
+- Suspensión del uso si un DIR cae por debajo de 0,80 (alerta heurística) o si la amplificación supera 0,05.
+- Notificación de incidentes y comité de ética responsable.
 
 ## Conclusión
-El impacto residual es aceptable con las medidas e) y f). Sin supervisión humana no lo sería.
+Con la etiqueta actual, el impacto residual **no es aceptable** para un uso real. Para reevaluarlo se necesita:
+- una etiqueta de desempeño crediticio;
+- validación prospectiva;
+- consulta con personas afectadas;
+- un estudio con analistas.

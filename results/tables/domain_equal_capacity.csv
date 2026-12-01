@@ -1,4 +1,4 @@
-politica,aprobaciones,tasa_aprobacion,solventes_excluidos_FN,aprobados_rechazados_hist_FP,exactitud_balanceada,DIR_hisp,aprob_hisp,aprob_nohisp,FN_hisp,FN_nohisp,FNR_hisp,FNR_nohisp,dTPR_hisp,DIR_mujer,DIR_mayor74,DIR_indig,DIR_afro
+politica,aprobaciones,tasa_aprobacion,rechazos_discordantes,aprobaciones_discordantes,exactitud_balanceada,DIR_hisp,aprob_hisp,aprob_nohisp,FN_hisp,FN_nohisp,FNR_hisp,FNR_nohisp,dTPR_hisp,DIR_mujer,DIR_mayor74,DIR_indig,DIR_afro
 Nuevo México: decisiones históricas,36630,0.7409,0,0,1.0,0.905,13423,15616,0,0,0.0,0.0,0.0,0.9723,0.9579,0.645,0.898
 Nuevo México: modelo con umbral de Arizona,34177,0.6912,6042,3589,0.7775,0.8487,12038,14934,2776,2108,0.2068,0.135,-0.0718,0.9278,0.939,0.6083,0.9468
 Nuevo México: modelo a igual capacidad,36630,0.7409,4141,4141,0.7819,0.8717,13114,15839,1913,1410,0.1425,0.0903,-0.0522,0.9367,0.9603,0.6281,0.944

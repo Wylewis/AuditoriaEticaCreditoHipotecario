@@ -3,67 +3,61 @@
 ## 1. Clasificar y minimizar antes de modelar
 | Capa de identidad | Datos del proyecto | Control aplicado |
 |---|---|---|
-| Datos personales y cuasi-identificadores | No hay nombres ni identificadores directos. Hay cuasi-identificadores: entidad, tramo censal, condado, montos exactos | Se eliminaron la entidad, el tramo censal y el condado. El CFPB redondea los montos y agrupa la edad y la deuda/ingreso en rangos |
-| Datos sensibles (art. 9 RGPD) | Origen étnico y racial, sexo, edad | Solo para auditar (art. 4 bis RIA). Nunca entran al modelo ni al registro de decisiones |
+| Cuasi-identificadores | Entidad, tramo censal, condado, montos | El tramo censal no se usa. La entidad y el condado son claves locales de auditoría. Los montos los redondea el CFPB. No se publican registros individuales |
+| Datos sensibles (art. 9 RGPD) | Origen étnico y racial, sexo, edad | Solo para auditar (art. 4 bis RIA); tratamiento local; nunca en el modelo ni en el registro de decisiones |
 | Datos biométricos | Ninguno | No aplica |
 
-**Pregunta de diseño del curso:** ¿este dato mejora materialmente el objetivo o solo aumenta la exposición? Las variables geográficas no mejoran el AUC y empeoran la paridad, por eso se eliminaron.
+**Incidente corregido.** La versión pública anterior del repositorio contenía los CSV brutos y los datos procesados. Se retiraron y se purgó el historial (documento 06). Una huella SHA-256 protege la integridad, no la confidencialidad.
 
 ## 2. Anonimización frente a seudonimización
-- **Datos públicos:** HMDA está *modificado* para proteger la privacidad, pero no es anonimización perfecta, por lo que se trata como dato seudonimizado.
-- **En producción, seudonimizar y no anonimizar:** el registro de decisiones usa un identificador (`solicitud_id`). Así se pueden explicar decisiones, auditar casos y atender derechos de acceso, rectificación y oposición, cosa que la anonimización completa impediría.
+- **Datos de la fuente:** HMDA es un *modified LAR*, modificado por el CFPB para proteger la privacidad. No es anonimización completa, por eso se trata como dato seudonimizado.
+- **En un sistema real:** seudonimizar con un identificador de solicitud permite explicar, rectificar y auditar decisiones.
 
-## 3. Arquitectura defensiva del ciclo de vida
-| Paso | Estado en el prototipo | Requisito en producción |
-|---|---|---|
-| Minimizar | Hecho: 16 variables; atributos sensibles separados | Mantener |
-| Cifrar | Datos públicos en almacenamiento local | TLS y cifrado en reposo (AES/KMS) del registro de decisiones |
-| Aislar | Entorno virtual reproducible | Separar desarrollo y producción; sin datos reales en desarrollo |
-| Autorizar | El sistema no decide | Acceso por rol (RBAC); solo analistas registran `decision_final` |
-| Validar | **Hecho:** validación de esquema y rangos y detector OOD | Mantener y recalibrar |
-| Monitorear | Hecho: PSI, equidad, registros | Tablero mensual y alertas |
-| Eliminar | Datos procesados eliminables | Política de retención (mínimo 6 meses de registros, art. 26.6 RIA) |
+## 3. Modelo de amenazas (STRIDE adaptado)
+| Amenaza | Vector | Control propuesto | Evidencia en el proyecto |
+|---|---|---|---|
+| Suplantación | Uso del sistema por personas no autorizadas | Autenticación y control de acceso por rol | Diseño |
+| Manipulación de entradas (*gaming*) | Declarar ingresos o valores falsos | Verificación documental; abstención OOD | Ruido del 5 % cambia hasta el 6,9 % de las recomendaciones |
+| Manipulación del modelo | Sustitución del archivo del modelo | Huellas SHA-256 verificadas antes de usar | Verificado en la etapa 7 |
+| Envenenamiento de datos | Registros alterados en el entrenamiento | Procedencia oficial y huellas de los CSV | Verificado |
+| Repudio | Negar una decisión o su motivo | Registro con huellas, analista y motivo | Registro simulado |
+| Divulgación: membresía | Saber si alguien estuvo en el entrenamiento | Regularización; no exponer la probabilidad | Dos ataques sin señal (resultado negativo limitado) |
+| Divulgación: extracción | Copiar el modelo con consultas | Límite de consultas, autenticación y alertas por volumen; ocultar la probabilidad no basta | Con 20.000 consultas, un sustituto replica el 97,1 % de las recomendaciones viendo solo la decisión (97,1 % viendo la probabilidad) |
+| Denegación de servicio | Saturar la cola de revisión humana | Límite de solicitudes; priorización | Diseño |
+| Elevación de privilegios | Registrar una `decision_final` sin autorización | Separación de funciones | Diseño |
+| Secretos y registros | Credenciales o datos personales en los logs | Sin secretos en el código; los registros excluyen atributos protegidos | Verificado en el repositorio |
+| Respuesta a incidentes | Fuga, sesgo grave o modelo alterado | Suspensión, notificación y análisis forense con los registros | Aplicado al incidente de publicación de datos |
 
 ## 4. Validación de entradas y escalamiento humano (fail-safe)
-Toda solicitud con datos fuera de esquema, fuera de rango o fuera de distribución **no recibe recomendación automática**: se escala a revisión humana completa.
-- **Despliegue 2025:** se escala el 1,5 % de las solicitudes (0,19 % por esquema o rango y 1,4 % por OOD). La proporción es pareja entre grupos étnicos (del 1,2 % al 1,6 %): la abstención no recae sobre un grupo.
-- **Calibración de certeza (AUROC del detector):**
-  - valores extremos (montos ×20 o ×0,05): 0,962, con un 46,0 % de esas solicitudes escaladas;
-  - registros con dependencias rotas (columnas permutadas): 0,655. Las inconsistencias sutiles entre variables son difíciles de detectar; por eso se mantienen la verificación documental y la revisión humana.
+- **Escalamiento en 2025:** el 1,5 % de las solicitudes (0,19 % por esquema o rango, 1,4 % por OOD). La proporción es pareja entre grupos étnicos (del 1,2 % al 1,6 %).
+- **AUROC del detector:**
+  - valores extremos: 0,962;
+  - dependencias rotas (columnas permutadas): 0,655.
 
-## 5. Cambio de dominio (el pueblo Potemkin estadístico)
-El modelo de Arizona se aplicó a 49.443 solicitudes de **Nuevo México 2025**, una población con un 38,4 % de solicitantes hispanos.
+## 5. Cambio de dominio (evaluación externa final, Nuevo México 2025)
+Nuevo México no se usó para ninguna decisión del proyecto.
 
 | Indicador | Resultado |
 |---|---|
-| AUC | 0,858, igual que en Arizona (0,859). Lo mismo para hispanos (0,853) y no hispanos (0,851) |
+| AUC para reproducir decisiones locales | 0,858 (hispanos 0,853, no hispanos 0,851) |
 | ECE | 0,022 |
-| Tasa de aprobación | Prevista 69,1 %, observada 74,1 %: con el umbral de Arizona el sistema concede 2.453 créditos menos |
-| DIR hispano / no hispano con el umbral de Arizona | Modelo 0,849, datos 0,905 |
-| DIR hispano / no hispano **a igual número de créditos** (36.630) | Modelo 0,872, datos 0,905: **amplificación de 0,033 atribuible al modelo** |
-| AUROC del detector OOD entre Arizona y Nuevo México | 0,554: la población es parecida y el detector no la distingue |
+| Aprobaciones con el umbral de Arizona | 34.177, frente a 36.630 de la práctica local |
+| DIR hispano / no hispano a igual número de aprobaciones | Modelo 0,872, práctica 0,905 |
+| AUROC del detector OOD entre Arizona y Nuevo México | 0,554: el detector no advierte el cambio |
 
-**Conclusión:** un buen AUC no garantiza un comportamiento justo en otra población. Aun concediendo el mismo número de créditos que la práctica local, el modelo amplía la brecha étnica: recalibrar el umbral al volumen local reduce la amplificación, pero no la elimina. El sistema **no debe usarse fuera de Arizona sin recalibrar y repetir la auditoría**. El detector OOD no basta para advertirlo.
+**Conclusión:** un buen AUC no garantiza un comportamiento equitativo en otra población, y el detector OOD no basta para advertirlo.
 
-## 6. Auditoría de memorización (privacidad del modelo)
-- **Brecha de generalización:** AUC de 0,905 en entrenamiento frente a 0,889 fuera de la muestra (diferencia 0,016); log-loss de 0,283 frente a 0,303.
-- **Ataque de inferencia de membresía por pérdida:** AUC 0,505.
-- **Ataque solo con etiquetas (tipo ALOA, robustez ante ruido):** AUC 0,503.
-- **Conclusión:** un AUC de 0,5 equivale a adivinar al azar, así que no hay señal de memorización. La regularización (parada temprana, L2 y mínimo de 40 casos por hoja) cumple el requisito ético de regularizar.
+## 6. Privacidad del modelo
+- **Brecha de generalización:** AUC 0,905 en entrenamiento frente a 0,889 fuera de la muestra.
+- **Ataque de membresía por pérdida (Yeom et al., 2018):** AUC 0,505.
+- **Ataque solo con etiquetas:** AUC 0,503.
+- **Lectura correcta:** estos dos ataques sencillos no obtuvieron señal. Es un **resultado negativo limitado**: no demuestra que el modelo sea privado frente a adversarios más fuertes (modelos sombra, ataques calibrados por ejemplo). Para un uso real harían falta más adversarios o privacidad diferencial.
 
-## 7. Amenazas del pipeline
-| Amenaza | Control |
-|---|---|
-| Envenenamiento del conjunto de datos | Procedencia oficial, huellas SHA-256 verificadas y revisión de anomalías |
-| Extracción o inversión del modelo | La probabilidad exacta solo la ve la persona analista; la carta al solicitante da factores y contrafactual; acceso autenticado y limitado |
-| Fuga de datos personales | Las salidas no contienen datos personales; el registro excluye atributos protegidos |
-| Manipulación de la solicitud (*gaming*) | Verificación documental de ingresos, montos y valor de la propiedad. Con ruido del 5 % cambia hasta el 6,9 % de las decisiones |
-| Inyección de instrucciones (*prompt injection*) | No aplica: el sistema no usa modelos de lenguaje |
-
-## 8. Blueprint del ingeniero de IA ético
+## 7. Blueprint del ingeniero de IA ético
 | Control | Estado |
 |---|---|
-| Medir la precisión en el peor subgrupo | Hecho: peor AUC 0,842 (Nativa de Hawái o islas del Pacífico) frente a 0,859 global |
-| Calibrar la certeza con AUROC para OOD | Hecho, con escalamiento humano |
-| Inmunización de datos (*Outlier Exposure*) | No aplica directamente: se formula para redes neuronales con salida *softmax*. El objetivo se cubre con el detector OOD y la abstención |
-| Auditoría de memorización | Hecho: sin señal de membresía |
+| Precisión en el peor subgrupo | Peor AUC 0,842 (Nativa de Hawái o islas del Pacífico) frente a 0,859 global |
+| Calibrar la certeza para OOD | Hecho, con escalamiento humano; no detecta el cambio de dominio |
+| Inmunización de datos (*Outlier Exposure*) | No aplica a este tipo de modelo; se cubre con detector y abstención |
+| Auditoría de memorización | Resultado negativo limitado |
+| Modelo de amenazas | Hecho (sección 3) |

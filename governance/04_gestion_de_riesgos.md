@@ -1,25 +1,33 @@
 # 04. Sistema de gestión de riesgos — art. 9 RIA
 
 ## Metodología
-Cada riesgo para la salud, la seguridad o los derechos fundamentales se valora por probabilidad e impacto (baja, media o alta). Luego se definen controles y se estima el riesgo residual. La evidencia cuantitativa procede de las etapas 04 a 08 del pipeline.
+Cada riesgo se valora por probabilidad e impacto (baja, media o alta), con controles y riesgo residual. El riesgo residual se estima de forma conservadora: un control solo documentado, no probado en operación, no reduce el riesgo a "bajo".
 
 | ID | Riesgo | Probabilidad | Impacto | Controles | Evidencia | Residual |
 |---|---|---|---|---|---|---|
-| R1 | Discriminación indirecta por variables correlacionadas con la etnia | Media | Alto | Exclusión de proxies geográficos; auditoría de brecha condicionada; regla 4/5 con IC | OR modelo 1,008 (n. s.) | Bajo |
-| R2 | Reproducción del sesgo histórico de las etiquetas | Alta | Alto | Comparación DIR modelo frente a observado; supervisión humana; seguimiento anual | DIR 0,916 = histórico 0,916 | Medio |
-| R3 | Amplificación de brecha para mujeres y personas mayores | Alta | Medio | Alerta si la amplificación supera 0,05 (activa para mayores de 74 años); segunda revisión humana de sus rechazos propuestos | DIR 0,947 y 0,868 | Medio |
-| R4 | Desempeño insuficiente en grupos pequeños (indígenas, Hawái) | Media | Alto | Métricas por grupo con IC; revisión humana prioritaria | DIR 2025 0,827 | Medio |
-| R5 | Decisiones automatizadas sin intervención humana (RGPD art. 22) | Baja | Alto | Diseño de recomendación; revisión obligatoria en franjas B y C | 85,7 % de desacuerdos a revisión | Bajo |
-| R6 | Sesgo de automatización del analista | Media | Medio | Capacitación; justificación escrita obligatoria al confirmar un rechazo; auditoría de concordancia | Procedimiento en instrucciones de uso | Medio |
-| R7 | Deriva de datos o de concepto | Media | Medio | PSI mensual; recalibración anual; umbral de alerta PSI > 0,10 | PSI puntaje 0,015 | Bajo |
-| R8 | Sensibilidad a errores de medición | Media | Medio | Verificación documental de montos y valores; franja B | Cambio de decisión ≤ 6,9 % | Medio |
-| R9 | Fuga de información de variables posteriores a la decisión | Baja | Alto | Registro de variables y evidencia de fuga | 15 variables excluidas | Bajo |
-| R10 | Alteración o sustitución del modelo (ciberseguridad) | Baja | Alto | Huellas SHA-256 verificadas antes de cada uso; carga solo desde fuente confiable | Integridad OK | Bajo |
-| R11 | Reidentificación de solicitantes | Baja | Alto | Minimización: sin entidad, tramo censal ni condado | Variables eliminadas | Bajo |
-| R12 | Explicaciones incomprensibles para el solicitante | Media | Medio | Carta en lenguaje claro con factores y contrafactual accionable | Carta modelo | Bajo |
+| R0 | Validez de constructo: la etiqueta es la decisión histórica, no el pago | Alta | Alto | Objetivo reformulado; uso real prohibido; condición de etiqueta de desempeño para cualquier piloto | AUC mide imitación | **Alto: impide el despliegue** |
+| R1 | Reproducción y escalado del sesgo histórico | Alta | Alto | Comparación con la práctica a igual capacidad; seguimiento | OR histórico 0,816; DIR 0,916 | Alto |
+| R2 | Discriminación indirecta por variables correlacionadas con la etnia | Media | Alto | Exclusión de geografía; auditoría de proxies | AUC etnia desde variables del modelo 0,730 | Medio |
+| R3 | Amplificación de brecha para mujeres y personas mayores | Alta | Medio | Alerta si la amplificación supera 0,05; segunda revisión | A igual capacidad: 0,951 y 0,882 | Medio |
+| R4 | Desempeño o equidad insuficientes en grupos pequeños | Media | Alto | Métricas por grupo con IC | DIR indígena 2025 0,827 | Medio |
+| R5 | Decisiones automatizadas sin intervención humana significativa | Media | Alto | Diseño de apoyo; revisión obligatoria de rechazos | No probado en operación | Medio |
+| R6 | Sesgo de automatización y fatiga del analista | Alta | Medio | Revisión a ciegas, casos de control, medición de anulaciones | Revisión completa del 54,0 % de casos | Medio-alto (no medido) |
+| R7 | Capacidad operativa insuficiente para la revisión humana | Alta | Medio | Análisis de capacidad; franjas ajustables | ≈ 482 horas por 1.000 solicitudes | Medio |
+| R8 | Deriva de datos o de concepto; cambio de dominio | Media | Alto | PSI mensual; prohibición de uso fuera de Arizona | PSI 0,015; Nuevo México no detectado por el OOD | Medio |
+| R9 | Sensibilidad a errores de medición | Media | Medio | Verificación documental | Cambio de decisión hasta 6,9 % | Medio |
+| R10 | Fuga de información posterior a la decisión | Baja | Alto | Registro de variables excluidas | 15 variables excluidas | Bajo |
+| R11 | Alteración o sustitución del modelo | Baja | Alto | Huellas SHA-256 verificadas | Integridad verificada | Bajo |
+| R12 | Reidentificación o difusión de registros individuales | Media | Alto | Datos de registro fuera del repositorio; historial purgado; eliminación local | Incidente corregido | Medio |
+| R13 | Extracción del modelo por consultas | Alta | Medio | Límite de consultas, autenticación y alertas por volumen; ocultar la probabilidad no basta | Sustituto replica el 97,1 % de las recomendaciones solo con la decisión | Medio |
+| R14 | Explicaciones incomprensibles o contrafactuales no factibles | Media | Medio | Carta en lenguaje claro; contrafactual indicativo | Cambio moderado solo en el 39,9 % de los casos | Medio |
 
 ## Riesgo residual global
-**Aceptable** para un uso como herramienta de apoyo con supervisión humana. **No aceptable** para decisiones totalmente automatizadas.
+**No aceptable para el despliegue** en decisiones de crédito, ni siquiera con supervisión humana. Hay tres razones:
+- la validez de constructo (R0);
+- el sesgo histórico (R1);
+- controles humanos no validados (R5 a R7).
+
+**Aceptable** solo como prototipo de investigación y herramienta de auditoría de la práctica histórica.
 
 ## Revisión
-La revisión es anual, o antes si cambia la población, la normativa o se detecta un incidente.
+El registro se revisa ante cualquier cambio de finalidad, de datos o de etiqueta.

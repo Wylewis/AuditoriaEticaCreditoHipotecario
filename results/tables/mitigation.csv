@@ -1,5 +1,5 @@
-estrategia,usa_atributo_en_decision,desplegable,accuracy,balanced_accuracy,auc,tasa_aprob_pred,tasa_hisp,tasa_nohisp,DIR_hisp,EOD_hisp,DIR_indigena,DIR_afro,DIR_mujer,DIR_mayor74
-Sin mitigación (línea base),No,Sí,0.838,0.7712,0.8598,0.7719,0.7228,0.7898,0.9151,-0.0363,0.8253,0.9249,0.9492,0.8661
-Reponderación (pre-procesamiento),No,Sí,0.8376,0.771,0.8596,0.7715,0.7247,0.7887,0.9189,-0.0329,0.8311,0.9244,0.9499,0.867
-"Gradiente exponenciado, paridad demográfica (entrenamiento)",No,Sí,0.8715,0.743,0.7577,0.8634,0.8414,0.8728,0.964,-0.0007,0.8853,0.9527,0.9753,0.927
-Umbrales por grupo (post-procesamiento),Sí,No (trato directo diferenciado),0.8258,0.7709,,0.7511,0.7406,0.754,0.9822,0.0156,0.8348,0.9026,0.9402,0.8342
+estrategia,usa_atributo_en_decision,accuracy,balanced_accuracy,auc,tasa_aprob_pred,tasa_hisp,tasa_nohisp,DIR_hisp,EOD_hisp,DIR_indigena,DIR_afro,DIR_mujer,DIR_mayor74
+Sin mitigación (línea base),No,0.838,0.7712,0.8598,0.7719,0.7228,0.7898,0.9151,-0.0363,0.8253,0.9249,0.9492,0.8661
+Reponderación (pre-procesamiento),No,0.8376,0.771,0.8596,0.7715,0.7247,0.7887,0.9189,-0.0329,0.8311,0.9244,0.9499,0.867
+"Gradiente exponenciado, paridad demográfica (entrenamiento)",No,0.8715,0.743,0.7577,0.8634,0.8414,0.8728,0.964,-0.0007,0.8853,0.9527,0.9753,0.927
+Umbrales por grupo (post-procesamiento),Sí (trato directo diferenciado),0.8258,0.7709,,0.7511,0.7406,0.754,0.9822,0.0156,0.8348,0.9026,0.9402,0.8342

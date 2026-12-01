@@ -1,25 +1,36 @@
 """Etapa 3. Entrenamiento, validación cruzada y selección del modelo.
 
-Modelos candidatos (de más a menos interpretable):
-  M1  Regresión logística (LR)                      -> intrínsecamente interpretable
-  M2  Gradient boosting con restricciones monótonas  -> coherencia económica
-  M3  Gradient boosting sin restricciones            -> máximo rendimiento
+Qué aprende el modelo: la DECISIÓN HISTÓRICA de aprobación del prestamista
+(originado = 1, rechazado = 0). No estima pago, mora ni solvencia, porque HMDA no
+contiene el desempeño posterior del crédito. Un AUC alto significa que el modelo
+reproduce bien las decisiones pasadas, no que identifique a quien pagará.
 
-Regla de selección fijada ANTES de ver los resultados (principio de Rudin):
-se elige el modelo más interpretable cuyo AUC de validación esté a no más de
-0,01 del mejor. El umbral de decisión se fija para que la tasa de aprobación
-prevista iguale la tasa histórica de entrenamiento (no se vuelve al modelo más
-ni menos permisivo que la práctica observada).
+Candidatos, ordenados por interpretabilidad (criterio operativo):
+  M1  Regresión logística (LR): un coeficiente por variable; intrínsecamente
+      interpretable.
+  M4  Modelo aditivo generalizado (GAM, splines + logística): una curva por
+      variable, sin interacciones; intrínsecamente interpretable (se lee
+      graficando cada curva).
+  M2  Gradient boosting con restricciones monótonas: ensamble de cientos de
+      árboles con interacciones. Es una CAJA NEGRA RESTRINGIDA: la monotonía
+      se verifica, pero el razonamiento solo se ve con explicaciones post hoc.
+  M3  Gradient boosting sin restricciones: caja negra.
 
-Experimento adicional (no desplegable): M2 + proxies geográficos, para medir
-la discriminación indirecta que introduciría el código postal o barrio.
+Regla de selección (documentada en este código antes de evaluar los datos de
+2025; no hubo preregistro independiente): se elige el candidato más
+interpretable cuyo AUC de validación 2024 esté a no más de 0,01 del mejor. El
+umbral de decisión iguala la tasa histórica de aprobación de entrenamiento:
+sin etiquetas de pago no se puede optimizar utilidad ni riesgo, así que solo se
+preserva el volumen histórico.
+
+Experimento adicional (no candidato): M2 + proxies geográficos, para medir la
+discriminación indirecta que introduciría la composición del barrio.
 
 Todos los pliegues, iteraciones y métricas se registran en logs/.
 """
 import itertools
 import json
 import sys
-import warnings
 from pathlib import Path
 
 import joblib
@@ -31,16 +42,18 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import log_loss, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OrdinalEncoder
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder, SplineTransformer
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import hgb_preprocessor, load_data, lr_preprocessor, perf  # noqa: E402
+from common import LOG_FEATURES, Winsorize, configure_warnings, hgb_preprocessor, load_data, lr_preprocessor, perf  # noqa: E402
 from config import (CATEGORICAL_FEATURES, DATA_PROCESSED, FEATURES, LOGS, MODELS,  # noqa: E402
                     NUMERIC_FEATURES, PROXIES, SEED, TABLES)
 from tracking import Run, save_json, sha256  # noqa: E402
 
-warnings.filterwarnings("ignore", category=FutureWarning)
 SELECTION_TOLERANCE_AUC = 0.01
+# Orden de interpretabilidad (de más a menos): define la regla de selección
+INTERPRETABILITY_ORDER = ["M1_LR", "M4_GAM", "M2_HGB_mono", "M3_HGB"]
 # Restricciones monótonas sobre la probabilidad de APROBACIÓN
 MONO = {"loan_to_value_ratio": -1, "income": 1, "dti": -1, "lti": -1}
 N_FOLDS = 5
@@ -49,6 +62,17 @@ N_FOLDS = 5
 def make_lr(C: float) -> Pipeline:
     return Pipeline([("prep", lr_preprocessor()),
                      ("clf", LogisticRegression(C=C, max_iter=3000, solver="lbfgs"))])
+
+
+def make_gam(n_knots: int, C: float) -> Pipeline:
+    """GAM logístico: B-splines cúbicos por variable numérica + one-hot de las categóricas,
+    combinados de forma ADITIVA (sin interacciones) en una regresión logística penalizada."""
+    num = Pipeline([("winsor", Winsorize(log_cols=LOG_FEATURES, columns=NUMERIC_FEATURES)),
+                    ("impute", SimpleImputer(strategy="median", add_indicator=True)),
+                    ("spline", SplineTransformer(n_knots=n_knots, degree=3, knots="quantile", extrapolation="constant"))])
+    cat = OneHotEncoder(handle_unknown="ignore", min_frequency=50, sparse_output=False)
+    prep = ColumnTransformer([("num", num, NUMERIC_FEATURES), ("cat", cat, CATEGORICAL_FEATURES)])
+    return Pipeline([("prep", prep), ("clf", LogisticRegression(C=C, max_iter=5000, solver="lbfgs"))])
 
 
 def make_hgb(params: dict, monotonic: bool, extra_numeric=None) -> Pipeline:
@@ -101,6 +125,7 @@ def main():
     tracker = OfflineEmissionsTracker(country_iso_code="BOL", output_dir=str(LOGS), project_name="03_train",
                                       log_level="error", save_to_file=True)
     tracker.start()
+    configure_warnings(run)
     cv_rows, summary = [], []
 
     # ---------------- M1: regresión logística ------------------------------
@@ -108,6 +133,11 @@ def main():
         name = f"LR_C={C}"
         m, s, ll = cv_eval(name, lambda C=C: make_lr(C), X, y, run, cv_rows, FEATURES)
         summary.append({"model": "M1_LR", "config": name, "params": {"C": C}, "cv_auc": m, "cv_auc_sd": s, "cv_logloss": ll})
+    # ---------------- M4: GAM aditivo (intrínsecamente interpretable) -------
+    for nk, C in itertools.product([6, 10], [0.1, 1.0]):
+        name = f"GAM_knots={nk}_C={C}"
+        m, s, ll = cv_eval(name, lambda nk=nk, C=C: make_gam(nk, C), X, y, run, cv_rows, FEATURES)
+        summary.append({"model": "M4_GAM", "config": name, "params": {"n_knots": nk, "C": C}, "cv_auc": m, "cv_auc_sd": s, "cv_logloss": ll})
     # ---------------- M3: boosting sin restricciones -----------------------
     grid = list(itertools.product([0.05, 0.1], [15, 31, 63], [0.0, 1.0]))
     for lr_, leaves, l2 in grid:
@@ -128,12 +158,13 @@ def main():
     run.add_output(TABLES / "cv_folds.csv"); run.add_output(TABLES / "cv_summary.csv")
 
     # Mejor configuración por familia
-    best = {fam: sm[sm.model == fam].sort_values("cv_auc", ascending=False).iloc[0] for fam in ["M1_LR", "M2_HGB_mono", "M3_HGB"]}
+    best = {fam: sm[sm.model == fam].sort_values("cv_auc", ascending=False).iloc[0] for fam in INTERPRETABILITY_ORDER}
     for fam, row in best.items():
         run.log(f"Mejor configuración {fam}: {row['config']} (AUC CV={row['cv_auc']:.4f})")
 
     # ---------------- Reentrenamiento final y evaluación -------------------
     builders = {"M1_LR": lambda: make_lr(best["M1_LR"]["params"]["C"]),
+                "M4_GAM": lambda: make_gam(best["M4_GAM"]["params"]["n_knots"], best["M4_GAM"]["params"]["C"]),
                 "M2_HGB_mono": lambda: make_hgb(best["M2_HGB_mono"]["params"], True),
                 "M3_HGB": lambda: make_hgb(best["M3_HGB"]["params"], False),
                 "X_HGB_mono_proxies": lambda: make_hgb(best["M2_HGB_mono"]["params"], True, PROXIES)}
@@ -171,17 +202,23 @@ def main():
                           "features": cols,
                           "params": dict(best[name]["params"] if name in best else best["M2_HGB_mono"]["params"]),
                           "n_iter": int(np.ravel(clf.n_iter_)[0]),
-                          "deployable": "proxies" not in name}
+                          "interpretability": {"M1_LR": "intrínseca (lineal)", "M4_GAM": "intrínseca (aditivo, sin interacciones)",
+                                               "M2_HGB_mono": "caja negra restringida (monótona) + explicación post hoc",
+                                               "M3_HGB": "caja negra + explicación post hoc"}.get(name, "experimento"),
+                          "candidate_model": "proxies" not in name}
 
     perf_df = pd.DataFrame(perf_rows)
     perf_df.to_csv(TABLES / "performance.csv", index=False)
     pd.DataFrame(curves).to_csv(TABLES / "training_curves.csv", index=False)
     run.add_output(TABLES / "performance.csv"); run.add_output(TABLES / "training_curves.csv")
 
-    # ---------------- Selección según regla pre-registrada -----------------
+    # ---------------- Selección según la regla documentada -----------------
     vauc = perf_df[perf_df.split == "valid_2024"].set_index("model")["auc"]
-    best_auc = vauc[["M1_LR", "M2_HGB_mono", "M3_HGB"]].max()
-    selected = next(m for m in ["M1_LR", "M2_HGB_mono", "M3_HGB"] if vauc[m] >= best_auc - SELECTION_TOLERANCE_AUC)
+    best_auc = vauc[INTERPRETABILITY_ORDER].max()
+    selected = next(m for m in INTERPRETABILITY_ORDER if vauc[m] >= best_auc - SELECTION_TOLERANCE_AUC)
+    for m in INTERPRETABILITY_ORDER:
+        run.log(f"Regla de selección | {m}: AUC validación={vauc[m]:.4f} | distancia al mejor={best_auc - vauc[m]:.4f} | "
+                f"{'dentro' if vauc[m] >= best_auc - SELECTION_TOLERANCE_AUC else 'fuera'} de la tolerancia")
     run.log(f"AUC validación: {vauc.to_dict()} | mejor={best_auc:.4f} | tolerancia={SELECTION_TOLERANCE_AUC}")
     run.log(f"MODELO SELECCIONADO: {selected}")
     run.metric("selected_model", selected)
@@ -198,7 +235,9 @@ def main():
     run.metric("energy_kwh", round(float(e.energy_consumed), 6))
     run.metric("emissions_kgco2e", round(float(emissions), 6))
     registry["_selected"] = selected
-    registry["_selection_rule"] = f"modelo más interpretable con AUC validación >= mejor - {SELECTION_TOLERANCE_AUC}"
+    registry["_selection_rule"] = (f"modelo más interpretable (orden {' > '.join(INTERPRETABILITY_ORDER)}) con AUC de "
+                                   f"validación 2024 >= mejor - {SELECTION_TOLERANCE_AUC}; regla documentada en el código, sin preregistro independiente")
+    registry["_target"] = "decisión histórica de aprobación (originado=1, rechazado=0); no pago ni solvencia"
     registry["_historical_approval_rate_train"] = hist_rate
     registry["_training_data_sha256"] = sha256(DATA_PROCESSED / "hmda_az_model_ready.parquet")
     registry["_train_run_id"] = run.run_id

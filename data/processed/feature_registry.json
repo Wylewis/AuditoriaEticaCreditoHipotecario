@@ -23,6 +23,7 @@
     "sex",
     "age_group"
   ],
+  "target": "approved = 1 si action_taken == 1 (préstamo originado); 0 si action_taken == 3 (rechazo). Es la decisión histórica del prestamista, no el pago ni la solvencia.",
   "proxies": [
     "tract_minority_population_percent",
     "tract_to_msa_income_percentage"
@@ -44,10 +45,12 @@
     "denial_reason-3",
     "denial_reason-4"
   ],
-  "excluded_minimization": [
+  "audit_only_keys_not_model_inputs_not_published": [
     "lei",
+    "county_code"
+  ],
+  "excluded_minimization": [
     "census_tract",
-    "county_code",
     "state_code",
     "derived_msa-md",
     "applicant_credit_score_type",

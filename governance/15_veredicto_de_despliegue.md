@@ -1,23 +1,23 @@
 # 15. Conclusión: ¿debería desplegarse el sistema?
 
+**Veredicto: no.** El sistema es un **prototipo no desplegable**. Solo es útil como herramienta de investigación para auditar la práctica histórica.
+
 | Modalidad de uso | Veredicto | Motivo |
 |---|---|---|
-| Decisión totalmente automatizada (HOOTL) | **No** | Alto riesgo, art. 22 RGPD, asimetría del error contra solicitantes hispanos (FNR 13,9 % frente a 10,3 %) |
-| Herramienta de apoyo con supervisión humana (HITL), en Arizona | **Sí, con condiciones** | Desempeño fuera de tiempo (AUC 0,859), sin brecha condicionada, regla 4/5 cumplida, explicaciones fieles, sin memorización |
-| Uso en otra población (por ejemplo, Nuevo México) sin recalibrar | **No** | Aun con el mismo número de créditos, la brecha étnica se amplía (0,872 frente a 0,905 observada) |
+| Decisión totalmente automatizada | **No** | Alto riesgo; art. 22 RGPD; no mide capacidad de pago |
+| Apoyo a analistas en decisiones reales (HITL), incluso en Arizona | **No, en su estado actual** | La etiqueta es la decisión histórica: no satisface la evaluación de solvencia (Directiva 2014/17/UE, art. 18). Sin validación prospectiva, humana ni legal; supervisión no probada |
+| Uso en otra población | **No** | En Nuevo México la brecha étnica se amplía (0,872 frente a 0,905) |
+| Herramienta de auditoría de la práctica histórica (investigación) | **Sí** | Permite medir brechas, discrepancias y su sensibilidad, sin decidir sobre personas |
 
-## Condiciones obligatorias para el despliegue
-1. Supervisión humana en las franjas B y C y en todo caso escalado por validación u OOD, con revisión a ciegas en la franja B.
-2. Ningún rechazo sin justificación escrita, carta de explicación y canal de apelación con segunda persona analista.
-3. Seguimiento mensual de equidad:
-   - suspensión si un DIR baja de 0,80;
-   - alerta si la brecha se amplía más de 0,05;
-   - la alerta para mayores de 74 años está **activa** desde la línea base, con segunda revisión obligatoria;
-   - se vigilan además el FNR de solicitantes hispanos y el DIR de mujeres.
-4. Recalibración del umbral para conceder el mismo volumen de créditos que la práctica vigente (en 2025 el modelo concedería 2.999 menos), y nueva auditoría completa antes de usarlo en otro territorio o con nuevas variables. Toda política de equidad se evalúa a igual número de créditos, con conteos de personas excluidas.
-5. Incorporar el puntaje crediticio y el historial de pagos, con una nueva auditoría, para reducir el sesgo de etiqueta y de variable omitida.
-6. Consulta previa con organizaciones de consumidores y representantes de los grupos afectados.
-7. Pruebas adversariales dirigidas (*gaming*) y verificación documental de los datos declarados.
-8. Sistema de gestión de IA (ISO/IEC 42001) con comité de ética, registros conservados al menos seis meses y control de acceso por rol.
+## Condiciones para reconsiderar un piloto en el futuro
+No son condiciones para desplegar hoy, sino para reabrir la evaluación:
+1. **Etiqueta de desempeño real** (mora, impago o pago a 24 meses), obtenida con base legal, y reentrenamiento con ella.
+2. **Validación prospectiva** y validación externa por entidad y por territorio.
+3. **Modelo intrínsecamente interpretable** (GAM o *scorecard*) como primera opción, salvo ventaja sustantiva demostrada de una caja negra.
+4. **Estudio con analistas** (capacidad, tiempos, anulaciones, sesgo de automatización) y **estudio de comprensión** de las explicaciones con solicitantes.
+5. **Consulta documentada** con solicitantes, asociaciones de consumidores y analistas (protocolo del documento 10).
+6. **Revisión jurídica** del uso de datos sensibles, de cualquier técnica de mitigación y de la clasificación de riesgo.
+7. **Seguimiento de equidad** a igual capacidad, con IC y alertas por grupo, incluidas mujeres, mayores de 74 años y grupos pequeños.
+8. **Seguridad:** modelo de amenazas implementado, control de acceso y límite de consultas. La prueba de extracción muestra que ocultar la probabilidad no basta.
 
-**Síntesis:** el sistema es **éticamente desplegable solo como apoyo a la decisión humana, dentro de su dominio y bajo gobernanza activa**. Su valor ético no está en el modelo, sino en el conjunto de controles que lo rodean. *La equidad no es un plugin estadístico; es un compromiso continuo con el diseño responsable.*
+**Síntesis:** la auditoría muestra que un modelo puede tener buen AUC, no usar atributos protegidos y no heredar la asociación negativa entre etnia y aprobación de la práctica, y aun así no ser éticamente desplegable. Mide lo que hacía la práctica, no lo que merece cada solicitante. *La equidad no es un plugin estadístico; empieza por preguntar qué mide la etiqueta.*

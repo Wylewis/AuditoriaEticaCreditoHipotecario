@@ -9,3 +9,9 @@ __pycache__/
 # Modelo de mitigación de 266 MB: supera el límite de 100 MB por archivo de GitHub.
 # Se regenera de forma determinista con src/s05_mitigation.py (su huella SHA-256 está en logs/runs.jsonl).
 models/MIT_expgrad_dp.joblib
+# Datos a nivel de registro: NO se publican (minimización y art. 4 bis RIA).
+# Se descargan de la API oficial del CFPB con ./run_all.sh y se verifican con data/raw/provenance.json.
+data/raw/*.csv
+data/processed/*.parquet
+data/processed/*.csv
+.pytest_cache/

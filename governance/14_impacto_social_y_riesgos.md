@@ -1,40 +1,33 @@
 # 14. Impacto social y riesgos
 
 ## 1. Impacto en las personas y en la sociedad
-- **Acceso a la vivienda e inclusión financiera:**
-  - el sistema no reduce la tasa de aprobación respecto de la práctica histórica;
-  - elimina la brecha no explicada de las decisiones humanas (OR 0,802 → 1,008).
-- **Desigualdad estructural:**
-  - reproduce la brecha que explican las diferencias de ahorro y deuda (DIR 0,916);
-  - no debe presentarse como neutral, porque automatizarla a escala podría consolidarla;
-  - por eso se acompaña de seguimiento y de propuestas de política fuera del modelo.
-- **Personas mayores y mujeres:** sufren una leve amplificación de la brecha, que persiste a igual número de créditos (0,882 y 0,951 frente a 0,924 y 0,989). La alerta para mayores de 74 años está activa y sus rechazos tienen segunda revisión.
-- **Confianza:** la contestabilidad (explicación más apelación) y la transparencia sobre los compromisos elegidos son la base de la confianza, más que la precisión.
-- **Riesgo territorial:** en otra población, Nuevo México, la brecha étnica se amplía incluso concediendo los mismos créditos que la práctica local (0,872 frente a 0,905). Trasladar el sistema sin auditar dañaría a comunidades enteras.
+- **Escalar la práctica histórica:**
+  - el sistema reproduce con alta consistencia (AUC 0,859) decisiones que el propio análisis considera posiblemente sesgadas (OR 0,816);
+  - automatizarlas puede consolidar esa desigualdad con apariencia técnica;
+  - es el riesgo social principal.
+- **Sin evidencia sobre el pago:** el sistema no sabe si un rechazo protege o excluye, ni si una aprobación ayuda o endeuda. Por eso no puede afirmarse ningún beneficio para los solicitantes.
+- **Proxies:** excluir la geografía reduce la exposición, pero las 16 variables restantes permiten inferir la etnia (AUC 0,730).
+- **Personas mayores y mujeres:** la brecha se amplía a igual capacidad (0,882 y 0,951, frente a 0,924 y 0,989).
+- **Riesgo territorial:** en Nuevo México la brecha étnica se amplía (0,872 frente a 0,905).
+- **Transferencia a otros mercados:** lo transferible es el **procedimiento de auditoría**, no el modelo. Aplicarlo en mercados latinoamericanos requeriría datos, normas y validación locales.
 
 ## 2. Impacto en el trabajo
-Según la evidencia que revisa el curso sobre el mercado laboral:
-- la IA tiende a congelar la contratación de nivel inicial más que a provocar despidos;
-- la automatización prolongada erosiona el criterio experto.
-
-Para este sistema:
-- **Analistas:** el sistema concentra su trabajo en los casos difíciles: el 54,0 % de las solicitudes requiere revisión completa.
-- **Compromisos:**
-  - mantener puestos de análisis con formación continua;
-  - no reducir la contratación de analistas junior sin evaluar su efecto;
-  - medir el desplazamiento de tareas.
+Revisar el 54,0 % de las solicitudes requiere ≈ 482 horas de analista por cada 1.000 solicitudes, con los supuestos del documento 13. Un sistema que reduzca esa carga a costa de confirmar recomendaciones sin revisión (*rubber-stamping*) trasladaría el riesgo a los solicitantes. Compromisos para un piloto:
+- formación continua;
+- medición del desplazamiento de tareas;
+- no reducir la contratación de analistas junior sin evaluar su efecto.
 
 ## 3. Impacto ambiental
-El pipeline completo consumió **18,0 Wh** (8,7 g CO₂e, estimación de codecarbon con la red eléctrica de Bolivia). Es un costo ecológico mínimo frente a modelos masivos.
+El pipeline consumió **18,6 Wh** (9,0 g CO₂e, estimación de codecarbon con la red de Bolivia).
 
-## 4. Riesgos principales (resumen del registro, documento 04)
+## 4. Riesgos principales (resumen del documento 04)
 | Riesgo | Nivel residual |
 |---|---|
-| Reproducción del sesgo histórico de las etiquetas | Medio |
-| Amplificación para mujeres y mayores | Medio, con alerta activa |
-| Exclusión errónea mayor en hispanos (FNR 13,9 % frente a 10,3 %) | Medio, mitigado por revisión obligatoria |
-| Uso fuera del dominio sin recalibrar | Alto, mitigado con prohibición expresa |
-| Sesgo de automatización de analistas | Medio |
-| Decisiones automatizadas (art. 22 RGPD) | Bajo |
-| Memorización y fuga de datos | Bajo |
-| Datos anómalos o manipulados | Bajo o medio, mitigado con validación OOD y verificación documental |
+| Validez de constructo (etiqueta = decisión histórica) | **Alto: impide el despliegue** |
+| Reproducción y escalado del sesgo histórico | Alto |
+| Amplificación para mujeres y mayores | Medio |
+| Rechazos discordantes más frecuentes en hispanos (FNR 13,9 % frente a 10,3 %) | Medio |
+| Uso fuera del dominio | Alto, mitigado con prohibición expresa |
+| Sesgo de automatización y capacidad de revisión | Medio-alto (no medido) |
+| Difusión de registros individuales | Medio-bajo (incidente corregido) |
+| Extracción del modelo y membresía | Medio |

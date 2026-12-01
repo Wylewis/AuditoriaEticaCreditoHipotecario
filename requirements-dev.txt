@@ -1,0 +1,2 @@
+# Dependencias solo para pruebas (además de requirements.txt)
+pytest==8.4.2

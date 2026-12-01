@@ -26,9 +26,11 @@ DATAGOV_URL = "https://catalog.data.gov/dataset/hmda-public-data-starting-in-201
 API_CSV = "https://ffiec.cfpb.gov/v2/data-browser-api/view/csv"
 STATE = "AZ"
 YEAR_TRAIN = 2024   # año de desarrollo del modelo
-YEAR_DEPLOY = 2025  # año de "despliegue" simulado (validación fuera de tiempo)
+YEAR_DEPLOY = 2025  # evaluación temporal fuera de tiempo del modelo congelado
 DOMAIN_STATE = "NM"  # población distinta para la prueba de cambio de dominio (robustez)
 ACTIONS = "1,3"     # 1 = préstamo originado (aprobado), 3 = solicitud rechazada
+# Variable objetivo: DECISIÓN HISTÓRICA del prestamista (1 = originado, 0 = rechazado).
+# No es pago, mora ni solvencia: HMDA no contiene el desempeño posterior del crédito.
 
 # --- Diseño del modelo -------------------------------------------------------
 # Variables financieras que el modelo SÍ puede usar (minimización de datos).
@@ -58,6 +60,11 @@ FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 # modificado por el Reglamento (UE) 2026/1744),
 # nunca como entrada del modelo en producción.
 PROTECTED = ["ethnicity", "race", "sex", "age_group"]
+
+# Claves solo de auditoría (no entran al modelo ni se publican): identificador de la
+# entidad (LEI) y condado. Se usan para la validación agrupada por entidad y para el
+# análisis de sensibilidad de la brecha condicionada con efectos fijos.
+AUDIT_KEYS = ["lei", "county_code"]
 
 # Variables proxy de origen geográfico: se excluyen del modelo y se usan en un
 # experimento controlado de discriminación indirecta.

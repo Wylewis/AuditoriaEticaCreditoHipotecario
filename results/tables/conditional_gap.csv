@@ -1,39 +1,39 @@
 modelo_resultado,variable,odds_ratio,ic95_inf,ic95_sup,p_valor
-decision_historica_2025,ethnicity_Conjunta,0.87349,0.82036,0.93007,2e-05
-decision_historica_2025,ethnicity_Hispano o latino,0.80217,0.77745,0.82767,0.0
-decision_historica_2025,ethnicity_No declarada,0.86361,0.8201,0.90944,0.0
-decision_historica_2025,race_Asiática,0.72345,0.67922,0.77056,0.0
-decision_historica_2025,race_Conjunta,0.81347,0.75095,0.8812,0.0
-decision_historica_2025,race_Dos o más razas minoritarias,0.94232,0.72475,1.2252,0.65735
-decision_historica_2025,race_Indígena americana o nativa de Alaska,0.66574,0.60698,0.73018,0.0
-decision_historica_2025,race_Nativa de Hawái o islas del Pacífico,0.96348,0.7812,1.18829,0.72807
-decision_historica_2025,race_Negra o afroamericana,0.61077,0.57393,0.64998,0.0
-decision_historica_2025,race_No declarada,0.83686,0.80023,0.87516,0.0
-decision_historica_2025,sex_Conjunta,1.14287,1.07958,1.20986,0.0
-decision_historica_2025,sex_Mujer,1.18759,1.15064,1.22572,0.0
-decision_historica_2025,sex_No declarado,0.92444,0.87081,0.98138,0.00998
-decision_historica_2025,age_group_25-34,1.12175,1.07717,1.16818,0.0
-decision_historica_2025,age_group_45-54,1.03141,0.99517,1.06896,0.09011
-decision_historica_2025,age_group_55-64,1.10011,1.05937,1.14241,0.0
-decision_historica_2025,age_group_65-74,1.24594,1.19369,1.30048,0.0
-decision_historica_2025,age_group_<25,1.24462,1.15079,1.3461,0.0
-decision_historica_2025,age_group_>74,1.09347,1.03726,1.15274,0.00091
-decision_modelo_M2_HGB_mono_2025,ethnicity_Conjunta,0.94273,0.87573,1.01486,0.11691
-decision_modelo_M2_HGB_mono_2025,ethnicity_Hispano o latino,1.00752,0.97185,1.0445,0.68386
-decision_modelo_M2_HGB_mono_2025,ethnicity_No declarada,0.91097,0.8571,0.96822,0.00271
-decision_modelo_M2_HGB_mono_2025,race_Asiática,0.88423,0.81748,0.95642,0.00212
-decision_modelo_M2_HGB_mono_2025,race_Conjunta,0.84645,0.7704,0.93,0.00052
-decision_modelo_M2_HGB_mono_2025,race_Dos o más razas minoritarias,0.97896,0.71971,1.3316,0.89224
-decision_modelo_M2_HGB_mono_2025,race_Indígena americana o nativa de Alaska,0.69275,0.62144,0.77225,0.0
-decision_modelo_M2_HGB_mono_2025,race_Nativa de Hawái o islas del Pacífico,0.96429,0.76351,1.21787,0.76015
-decision_modelo_M2_HGB_mono_2025,race_Negra o afroamericana,0.89697,0.83315,0.96568,0.00389
-decision_modelo_M2_HGB_mono_2025,race_No declarada,0.98622,0.93574,1.03942,0.60462
-decision_modelo_M2_HGB_mono_2025,sex_Conjunta,1.02516,0.95836,1.09662,0.46982
-decision_modelo_M2_HGB_mono_2025,sex_Mujer,1.14375,1.103,1.18602,0.0
-decision_modelo_M2_HGB_mono_2025,sex_No declarado,0.86412,0.80482,0.92779,6e-05
-decision_modelo_M2_HGB_mono_2025,age_group_25-34,1.2143,1.15838,1.27293,0.0
-decision_modelo_M2_HGB_mono_2025,age_group_45-54,0.95043,0.91125,0.9913,0.01794
-decision_modelo_M2_HGB_mono_2025,age_group_55-64,0.97292,0.93074,1.01702,0.22478
-decision_modelo_M2_HGB_mono_2025,age_group_65-74,1.10837,1.05471,1.16477,5e-05
-decision_modelo_M2_HGB_mono_2025,age_group_<25,1.54916,1.41904,1.69122,0.0
-decision_modelo_M2_HGB_mono_2025,age_group_>74,1.04756,0.98546,1.11359,0.13619
+decision_historica_2025,ethnicity_Conjunta,0.90679,0.85082,0.96643,0.00261
+decision_historica_2025,ethnicity_Hispano o latino,0.81627,0.79096,0.84238,0.0
+decision_historica_2025,ethnicity_No declarada,0.86758,0.82364,0.91387,0.0
+decision_historica_2025,race_Asiática,0.74835,0.70196,0.79782,0.0
+decision_historica_2025,race_Conjunta,0.80497,0.74256,0.87261,0.0
+decision_historica_2025,race_Dos o más razas minoritarias,0.68535,0.53394,0.8797,0.00301
+decision_historica_2025,race_Indígena americana o nativa de Alaska,0.61155,0.55793,0.67034,0.0
+decision_historica_2025,race_Nativa de Hawái o islas del Pacífico,0.84586,0.68684,1.0417,0.11514
+decision_historica_2025,race_Negra o afroamericana,0.64776,0.60833,0.68976,0.0
+decision_historica_2025,race_No declarada,0.82796,0.79153,0.86606,0.0
+decision_historica_2025,sex_Conjunta,1.17062,1.10557,1.2395,0.0
+decision_historica_2025,sex_Mujer,1.14737,1.11153,1.18436,0.0
+decision_historica_2025,sex_No declarado,0.93854,0.8838,0.99668,0.0386
+decision_historica_2025,age_group_25-34,1.09249,1.04868,1.13812,2e-05
+decision_historica_2025,age_group_45-54,1.03372,0.9971,1.07169,0.0715
+decision_historica_2025,age_group_55-64,1.07136,1.03142,1.11285,0.00038
+decision_historica_2025,age_group_65-74,1.14767,1.09934,1.19812,0.0
+decision_historica_2025,age_group_<25,1.1151,1.03193,1.20497,0.00587
+decision_historica_2025,age_group_>74,1.00596,0.95392,1.06083,0.82647
+decision_modelo_M2_HGB_mono_2025,ethnicity_Conjunta,0.97158,0.90085,1.04787,0.45473
+decision_modelo_M2_HGB_mono_2025,ethnicity_Hispano o latino,1.06185,1.02332,1.10182,0.00146
+decision_modelo_M2_HGB_mono_2025,ethnicity_No declarada,0.92548,0.86928,0.9853,0.01538
+decision_modelo_M2_HGB_mono_2025,race_Asiática,0.89908,0.82923,0.97481,0.00993
+decision_modelo_M2_HGB_mono_2025,race_Conjunta,0.85188,0.77331,0.93843,0.00117
+decision_modelo_M2_HGB_mono_2025,race_Dos o más razas minoritarias,0.84141,0.61822,1.14517,0.27219
+decision_modelo_M2_HGB_mono_2025,race_Indígena americana o nativa de Alaska,0.70685,0.63253,0.78991,0.0
+decision_modelo_M2_HGB_mono_2025,race_Nativa de Hawái o islas del Pacífico,0.9246,0.72707,1.1758,0.52265
+decision_modelo_M2_HGB_mono_2025,race_Negra o afroamericana,0.93979,0.87123,1.01375,0.10811
+decision_modelo_M2_HGB_mono_2025,race_No declarada,0.97791,0.92654,1.03213,0.41711
+decision_modelo_M2_HGB_mono_2025,sex_Conjunta,1.04354,0.97382,1.11826,0.22703
+decision_modelo_M2_HGB_mono_2025,sex_Mujer,1.09237,1.05259,1.13366,0.0
+decision_modelo_M2_HGB_mono_2025,sex_No declarado,0.89856,0.83493,0.96704,0.00431
+decision_modelo_M2_HGB_mono_2025,age_group_25-34,1.10536,1.05312,1.1602,5e-05
+decision_modelo_M2_HGB_mono_2025,age_group_45-54,0.97168,0.9306,1.01458,0.19251
+decision_modelo_M2_HGB_mono_2025,age_group_55-64,0.97753,0.93408,1.02301,0.32741
+decision_modelo_M2_HGB_mono_2025,age_group_65-74,1.01365,0.96351,1.0664,0.60039
+decision_modelo_M2_HGB_mono_2025,age_group_<25,1.37743,1.25834,1.5078,0.0
+decision_modelo_M2_HGB_mono_2025,age_group_>74,0.94556,0.88825,1.00657,0.0793

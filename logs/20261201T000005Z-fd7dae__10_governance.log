@@ -1,0 +1,22 @@
+2026-11-30 20:00:05 | INFO | === Inicio de corrida 20261201T000005Z-fd7dae | etapa: 10_governance ===
+2026-11-30 20:00:05 | INFO | Parámetros: {"documents": 16, "seed": 20251130}
+2026-11-30 20:00:05 | INFO | Entorno: Python 3.12.13 | macOS-26.6.2-arm64-arm-64bit
+2026-11-30 20:00:05 | INFO | Paquetes: {"pandas": "3.1.2", "numpy": "2.5.5", "scikit-learn": "1.9.1", "fairlearn": "0.15.0", "shap": "0.54.1", "codecarbon": "3.3.3", "scipy": "1.18.1", "joblib": "1.6.0", "matplotlib": "3.11.2", "python-docx": "1.2.0", "python-pptx": "1.0.2"}
+2026-11-30 20:00:06 | INFO | SALIDA  governance/00_matriz_trazabilidad_cumplimiento.md sha256=b7815d136b43230510f37f02f1b103ca83558802e5fd4f5d70b663f27590f908
+2026-11-30 20:00:06 | INFO | SALIDA  governance/01_clasificacion_riesgo_y_practicas_prohibidas.md sha256=044b3dc6f749f20abd1a2f0c8176a2ca0d1df50c0ed2d05b03d7d09302e81b4b
+2026-11-30 20:00:06 | INFO | SALIDA  governance/02_ficha_del_dataset.md sha256=aded587309d99f9a868e469fbd7fcb195e8e15ee7a013db9e1cda09e99761139
+2026-11-30 20:00:06 | INFO | SALIDA  governance/03_ficha_del_modelo.md sha256=7e9c577cc214fba1033bd8d625b0f3f2d6419cfe257e5892402ebfc81bf4a6c7
+2026-11-30 20:00:06 | INFO | SALIDA  governance/04_gestion_de_riesgos.md sha256=c5589f04c9417e5a369db563ca9d088f8696a500c0f2b06bb85829539ef65715
+2026-11-30 20:00:06 | INFO | SALIDA  governance/05_evaluacion_impacto_derechos_fundamentales.md sha256=65f9dea309907e0d5ab45d7e77e090a349a5d296c3eef3abb8ab12be9f63e928
+2026-11-30 20:00:06 | INFO | SALIDA  governance/06_evaluacion_impacto_proteccion_datos.md sha256=41e400710b159bb30b8d036f2e172e39cef10d3771ac749d5fdaa427b167f5a2
+2026-11-30 20:00:06 | INFO | SALIDA  governance/07_autoevaluacion_altai.md sha256=6af7997c913b2e45e56cb5fa113dea8e8c48a71d45ead9fb4685d740ff584221
+2026-11-30 20:00:06 | INFO | SALIDA  governance/08_instrucciones_de_uso_y_explicacion.md sha256=95f83be5bafb6947cb0feef6503b78168af963843bb0e60cd233def76f0c8140
+2026-11-30 20:00:06 | INFO | SALIDA  governance/09_marco_etico_del_curso.md sha256=c7c4eb7659ebf5eb9ab5a37ba3d96be1e9ff9adad2f3861c95e7b303a0aeb6c2
+2026-11-30 20:00:06 | INFO | SALIDA  governance/10_stakeholders_y_responsabilidades.md sha256=1fd75ebc59335397ac66e0cdaafa1ea3a48c9a68ce13da8b000c6642b1b42490
+2026-11-30 20:00:06 | INFO | SALIDA  governance/11_seguridad_privacidad_y_robustez.md sha256=b32c3db5510e1329ae4ce79115696df1668eaae444ae345845291cb496f13c66
+2026-11-30 20:00:06 | INFO | SALIDA  governance/12_sesgos_equidad_y_asimetria_del_error.md sha256=53874cb722cdbd5d587573e73a47b0b46da762062ad33a9cea69a7f00b218670
+2026-11-30 20:00:06 | INFO | SALIDA  governance/13_transparencia_y_supervision_humana.md sha256=964d917a9568148a814012713e13341922ad8222f6f3845e325a5008d0b1cb06
+2026-11-30 20:00:06 | INFO | SALIDA  governance/14_impacto_social_y_riesgos.md sha256=1c6653969077d5414080a43720efc36dff7294731b6890d3e77cfaaeb05492ac
+2026-11-30 20:00:06 | INFO | SALIDA  governance/15_veredicto_de_despliegue.md sha256=2f8ccd9cb6d7de56b141f037da6fb618576e702a02ab86c3ff823ea070f0f262
+2026-11-30 20:00:06 | INFO | MÉTRICA documents_generated = 16
+2026-11-30 20:00:06 | INFO | === Fin de corrida 20261201T000005Z-fd7dae | estado=ok | duración=0.09s ===

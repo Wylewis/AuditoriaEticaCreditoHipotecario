@@ -3,17 +3,21 @@
   1. Explicación global del modelo interpretable: odds ratios de la regresión
      logística.
   2. Explicación global del modelo seleccionado: valores SHAP medios absolutos.
+     SHAP es una explicación POST HOC de una caja negra restringida: verifica
+     consistencia matemática (aditividad), no causalidad ni comprensión humana.
   3. Descomposición de la brecha hispano / no hispano: qué variables explican
      la diferencia en el puntaje medio.
   4. Explicaciones locales para casos concretos, con una carta modelo de
      explicación al solicitante.
-  5. Explicaciones contrafactuales accionables ("qué tendría que cambiar
-     para ser aprobado") y carga contrafactual por grupo (equidad del recurso).
+  5. Explicaciones contrafactuales INDICATIVAS ("qué cambio en monto o
+     deuda/ingreso cambiaría la recomendación") y carga por grupo. Recorren
+     una cuadrícula sin restricciones de factibilidad, tiempo, costo ni
+     causalidad: no son recomendaciones de acción garantizadas. Se reporta qué
+     parte requiere solo cambios moderados (monto ≤ 20 % y deuda/ingreso ≤ 6 pts).
   6. Verificación de monotonía (coherencia económica).
 """
 import json
 import sys
-import warnings
 from pathlib import Path
 
 import joblib
@@ -21,11 +25,10 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import load_data, shap_explain  # noqa: E402
+from common import configure_warnings, load_data, shap_explain  # noqa: E402
 from config import DATA_PROCESSED, FEATURES, MODELS, NUMERIC_FEATURES, SEED, TABLES  # noqa: E402
 from tracking import Run, save_json  # noqa: E402
 
-warnings.filterwarnings("ignore")
 NOMBRES = {
     "loan_amount": "Monto solicitado", "loan_to_value_ratio": "Relación préstamo/valor",
     "loan_term": "Plazo", "property_value": "Valor de la propiedad", "income": "Ingreso anual",
@@ -52,6 +55,7 @@ def main():
     tree_name = sel if sel != "M1_LR" else "M2_HGB_mono"
     thr = reg[tree_name]["threshold"]
     run = Run("06_explain", {"selected_model": sel, "shap_model": tree_name, "shap_sample": 3000, "shap_method": "permutation", "shap_background": 200, "cf_sample": 2000})
+    configure_warnings(run)
     df = load_data()
     dep = df[df.split == "deploy"].reset_index(drop=True)
 
@@ -127,7 +131,7 @@ def main():
                       "factores_favorables": [{"nombre": NOMBRES[f], "contribucion_logodds": round(float(v), 4)}
                                               for f, v in contrib.tail(2).items()]})
 
-    # 5. Contrafactuales accionables
+    # 5. Contrafactuales indicativos
     cf_pool = dep[(model.predict_proba(dep[FEATURES])[:, 1] < thr)].sample(2000, random_state=SEED)
     reds = np.arange(0, 55, 5)        # reducción del monto (%)
     dtis = np.arange(0, 33, 3)        # reducción de deuda/ingreso (puntos)
@@ -149,14 +153,18 @@ def main():
     cf = cf_pool[["ethnicity", "race", "sex"]].copy()
     cf["factible"] = np.isfinite(best_cost)
     cf["reduccion_monto_pct"], cf["reduccion_dti_pts"], cf["costo"] = best_r, best_d, best_cost
-    cf.to_csv(TABLES / "counterfactuals_sample.csv", index=False)
+    cf["cambio_moderado"] = cf.factible & (cf.reduccion_monto_pct <= 20) & (cf.reduccion_dti_pts <= 6)
+    # El detalle por registro incluye atributos protegidos: se guarda solo en la copia local (no se publica)
+    cf.to_csv(DATA_PROCESSED / "counterfactuals_sample.csv", index=False)
     burden = (cf.groupby("ethnicity").agg(n=("factible", "size"), factible=("factible", "mean"),
+                                          cambio_moderado=("cambio_moderado", "mean"),
                                           costo_mediano=("costo", lambda s: s[np.isfinite(s)].median()),
                                           reduccion_monto_mediana=("reduccion_monto_pct", "median"),
                                           reduccion_dti_mediana=("reduccion_dti_pts", "median")).round(4))
     burden.to_csv(TABLES / "counterfactual_burden_ethnicity.csv")
-    run.add_output(TABLES / "counterfactuals_sample.csv"); run.add_output(TABLES / "counterfactual_burden_ethnicity.csv")
+    run.add_output(DATA_PROCESSED / "counterfactuals_sample.csv"); run.add_output(TABLES / "counterfactual_burden_ethnicity.csv")
     run.metric("cf_feasible_rate", round(float(cf.factible.mean()), 4))
+    run.metric("cf_moderate_change_rate", round(float(cf.cambio_moderado.mean()), 4))
     for g, r in burden.iterrows():
         run.log(f"Contrafactual | {g}: n={r.n} factible={r.factible:.3f} costo_mediano={r.costo_mediano:.3f} "
                 f"monto-{r.reduccion_monto_mediana}% dti-{r.reduccion_dti_mediana}pts")
@@ -177,8 +185,7 @@ def main():
                     if found is None or cost < found[2]:
                         found = (int(r), int(dd), cost)
         c["contrafactual"] = ({"reduccion_monto_pct": found[0], "reduccion_dti_pts": found[1]} if found else None)
-        c["etnia_solo_auditoria"] = sample.loc[idx, "ethnicity"]
-        del c["_i"]
+        del c["_i"]  # el JSON publicado no incluye atributos protegidos ni identificadores
     save_json(cases, TABLES / "local_explanations.json")
     run.add_output(TABLES / "local_explanations.json")
 

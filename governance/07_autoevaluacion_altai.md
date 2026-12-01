@@ -1,34 +1,27 @@
 # 07. Autoevaluación ALTAI — Directrices éticas para una IA fiable (HLEG, 2019-2020)
 
+ALTAI es una lista de **autoevaluación**, no una certificación. Las respuestas reflejan el nivel de evidencia disponible.
+
 ## Principios éticos
-El sistema se evaluó frente a los cuatro principios del HLEG:
-- **Respeto de la autonomía humana:** la decisión es humana.
-- **Prevención del daño:** se evita tanto el rechazo injusto como el sobreendeudamiento.
-- **Equidad:** auditoría y mitigación de sesgos.
-- **Explicabilidad:** explicaciones globales, locales y contrafactuales.
+- **Respeto de la autonomía humana:** se analiza un diseño con decisión humana.
+- **Prevención del daño:** el sistema no observa el pago y no puede prevenir el sobreendeudamiento ni distinguir rechazos injustos; por eso no se despliega.
+- **Equidad:** auditoría frente a una práctica posiblemente sesgada.
+- **Explicabilidad:** explicaciones post hoc fieles al modelo, no validadas con personas.
 
 ## Evaluación de los siete requisitos
-| Requisito | Pregunta ALTAI (resumida) | Respuesta y evidencia | Estado |
+| Requisito | Pregunta ALTAI (resumida) | Respuesta y evidencia | Nivel |
 |---|---|---|---|
-| 1. Agencia y supervisión humanas | ¿El sistema podría generar dependencia excesiva o afectar la autonomía de las personas usuarias? | Recomienda sin decidir. La franja de confirmación exige revisión activa y la de rechazo, justificación escrita | Cumple |
-| 1. Agencia y supervisión humanas | ¿Qué tipo de supervisión humana existe? | Humano en el circuito (*human-in-the-loop*) en las franjas B y C (54,0 % de los casos) y humano al mando para suspender el sistema | Cumple |
-| 2. Robustez técnica y seguridad | ¿Se evaluaron la precisión, la confiabilidad y la reproducibilidad? | AUC 0,887 en 2024 y 0,859 en 2025; calibración ECE 0,015; recarga determinista verificada | Cumple |
-| 2. Robustez técnica y seguridad | ¿Se evaluaron ataques, errores y planes de contingencia? | Pruebas de perturbación (máximo 6,9 % de cambios); integridad SHA-256; contingencia: revisión manual completa. Pendiente: pruebas adversariales dirigidas | Cumple con observaciones |
-| 3. Privacidad y gobernanza de datos | ¿Se minimizaron los datos y se protegieron las categorías especiales? | Sí: DPIA y ficha del dataset | Cumple |
-| 3. Privacidad y gobernanza de datos | ¿Se documentaron la calidad, la integridad y la procedencia? | Embudo de selección, faltantes, fugas y huellas SHA-256 | Cumple |
-| 4. Transparencia | ¿Se puede rastrear cada resultado? | Registro de corridas y de decisiones con huellas del modelo y de la entrada | Cumple |
-| 4. Transparencia | ¿Las decisiones son explicables para las personas afectadas? | SHAP local, contrafactual accionable (factible en 65,0 % de los rechazos propuestos) y carta en lenguaje claro | Cumple |
-| 4. Transparencia | ¿Se comunica a las personas que interactúan con un sistema de IA? | La carta informa del uso de IA, de su papel de apoyo y del derecho a revisión humana | Cumple |
-| 5. Diversidad, no discriminación y equidad | ¿Se evaluaron y mitigaron los sesgos? | DIR hispano 0,916; 0 incumplimientos 4/5 en 2025; brecha condicionada no significativa; tres técnicas de mitigación comparadas | Cumple con observaciones |
-| 5. Diversidad, no discriminación y equidad | ¿Se consultó a las partes interesadas? | Revisión documental de la normativa y la literatura. Pendiente: consulta con personas solicitantes y organizaciones de consumidores antes de un uso real | Cumple con observaciones |
-| 5. Diversidad, no discriminación y equidad | ¿Accesibilidad y diseño universal? | Carta en lenguaje claro; se recomienda ofrecerla en español e inglés y en formato accesible | Cumple |
-| 6. Bienestar social y ambiental | ¿Se midió el impacto ambiental? | 18,0 Wh y 8,67 g CO₂e (codecarbon, red de Bolivia) | Cumple |
-| 6. Bienestar social y ambiental | ¿Impacto en el trabajo y la sociedad? | Reorienta el trabajo de analistas hacia los casos difíciles. Se descartó la paridad forzada porque, con el mismo número de créditos, excluía a 2.540 solicitantes solventes más | Cumple |
-| 7. Rendición de cuentas | ¿El sistema es auditable por terceros? | Código, datos públicos, registros y anexo de verificación permiten una auditoría externa completa | Cumple |
-| 7. Rendición de cuentas | ¿Existe gestión de riesgos y mecanismo de reparación? | Registro de riesgos (art. 9), FRIA, canal de reclamación y revisión por segunda persona analista | Cumple |
+| 1. Agencia y supervisión humanas | ¿Hay supervisión humana significativa? | Franjas HITL diseñadas (revisión completa del 54,0 %); sin estudio con analistas ni medición del sesgo de automatización | Diseñado, no verificado en operación |
+| 2. Robustez técnica y seguridad | ¿Precisión, confiabilidad y reproducibilidad? | AUC 0,859 para reproducir decisiones de 2025; pipeline determinista con pruebas automáticas | Evidencia verificable |
+| 2. Robustez técnica y seguridad | ¿Ataques y contingencia? | Perturbaciones, OOD, membresía, extracción y modelo de amenazas; sin pruebas adversariales dirigidas | Evidencia parcial |
+| 3. Privacidad y gobernanza de datos | ¿Minimización y protección de categorías especiales? | Corregido tras publicar registros individuales; ahora solo agregados en el repositorio | Evidencia parcial |
+| 4. Transparencia | ¿Trazabilidad? | Registros de corrida y de decisiones con huellas | Evidencia verificable |
+| 4. Transparencia | ¿Explicable para las personas afectadas? | SHAP post hoc y contrafactual indicativo (cambio moderado en el 39,9 %); sin estudio de comprensión | Diseñado, no verificado en operación |
+| 5. Diversidad, no discriminación y equidad | ¿Sesgos evaluados y mitigados? | Contrastes con IC, igual capacidad, efectos fijos y E-value; la etiqueta es posiblemente sesgada | Evidencia parcial |
+| 5. Diversidad, no discriminación y equidad | ¿Consulta a partes interesadas? | No realizada; protocolo definido | Diseñado, no verificado en operación |
+| 6. Bienestar social y ambiental | ¿Impacto ambiental? | 18,6 Wh y 8,96 g CO₂e | Evidencia verificable |
+| 6. Bienestar social y ambiental | ¿Impacto en el trabajo y la sociedad? | Riesgo de escalar decisiones históricas; carga de revisión estimada con supuestos | Evidencia parcial |
+| 7. Rendición de cuentas | ¿Auditable por terceros? | Código, procedencia, registros y CI públicos | Evidencia verificable |
+| 7. Rendición de cuentas | ¿Gestión de riesgos y reparación? | Registro de riesgos y FRIA; canal de reclamación solo diseñado | Diseñado, no verificado en operación |
 
-## Resultado
-Se evaluaron los siete requisitos:
-- 13 de 16 preguntas cumplen plenamente.
-- 3 cumplen con observaciones: pruebas adversariales dirigidas, equidad residual y consulta a partes interesadas.
-- Ninguna pregunta queda sin cumplir.
+**Recuento:** 4 diseñado, no verificado en operación, 4 evidencia verificable, 4 evidencia parcial.

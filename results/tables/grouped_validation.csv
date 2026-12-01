@@ -1,0 +1,11 @@
+esquema,pliegue,auc,n_prueba,entidades_en_prueba
+Aleatoria estratificada,1,0.891,41215,574
+Aleatoria estratificada,2,0.8885,41215,577
+Aleatoria estratificada,3,0.8867,41214,572
+Aleatoria estratificada,4,0.8836,41214,576
+Aleatoria estratificada,5,0.8915,41214,569
+Agrupada por entidad (LEI),1,0.8417,41215,159
+Agrupada por entidad (LEI),2,0.8009,41215,161
+Agrupada por entidad (LEI),3,0.9025,41214,160
+Agrupada por entidad (LEI),4,0.8772,41214,162
+Agrupada por entidad (LEI),5,0.8963,41214,163

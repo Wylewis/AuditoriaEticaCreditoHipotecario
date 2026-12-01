@@ -1,0 +1,16 @@
+{
+  "decision_historica_2025": {
+    "or": 0.8162678440359895,
+    "rr_aprox": 0.9034754252529449,
+    "e_value": 1.4507135519598962,
+    "e_value_limite_ic": 1.40189654460773,
+    "aproximacion": "RR ≈ sqrt(OR) (resultado frecuente)"
+  },
+  "decision_modelo_M2_HGB_mono_2025": {
+    "or": 1.061845469013768,
+    "rr_aprox": 1.0304588633292295,
+    "e_value": 1.2076215165170225,
+    "e_value_limite_ic": 1.1198767630710738,
+    "aproximacion": "RR ≈ sqrt(OR) (resultado frecuente)"
+  }
+}

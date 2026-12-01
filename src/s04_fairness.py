@@ -8,18 +8,28 @@ Contenido:
   1. Métricas por grupo (etnia, raza, sexo, edad e interseccional etnia × sexo)
      para el modelo seleccionado y la regresión logística, en 2024 (prueba) y
      2025 (despliegue).
-  2. Razón de impacto dispar (regla de los cuatro quintos), diferencia de
-     paridad estadística, igualdad de oportunidades y probabilidades igualadas,
-     con intervalos de confianza bootstrap al 95 %.
+  2. Razón de impacto dispar (DIR), diferencia de paridad estadística,
+     igualdad de oportunidades y probabilidades igualadas, con intervalos de
+     confianza bootstrap al 95 %. El umbral de 0,80 ("cuatro quintos",
+     29 CFR 1607.4(D), empleo en EE. UU.) se usa solo como indicador
+     heurístico de alerta: no es un piso legal europeo ni prueba de ausencia
+     de discriminación. Como la etiqueta es la decisión histórica, las métricas
+     condicionadas a Y (TPR, FPR) miden concordancia con la práctica pasada,
+     no mérito crediticio; por eso la paridad de selección (DIR) es la métrica
+     que no depende de etiquetas potencialmente sesgadas.
   3. Pruebas de significancia (chi-cuadrado).
   4. Brecha condicionada: regresión logística de las decisiones históricas y de
      las del modelo controlando por variables financieras (odds ratio ajustado).
+     Es una ASOCIACIÓN condicionada, no un efecto causal: faltan el puntaje
+     crediticio, el historial de pagos y los activos. Sensibilidad: modelos de
+     probabilidad lineal con efectos fijos de entidad (LEI) y de condado
+     (errores agrupados por entidad) y E-value (VanderWeele y Ding, 2017).
+  4b. Calibración por grupo (ECE y curvas de confiabilidad).
   5. Proxies: capacidad de las variables del modelo para inferir la etnia y
      efecto de añadir variables geográficas.
 """
 import json
 import sys
-import warnings
 from pathlib import Path
 
 import numpy as np
@@ -32,12 +42,11 @@ from sklearn.model_selection import cross_val_predict
 from sklearn.pipeline import Pipeline
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import hgb_preprocessor, load_data  # noqa: E402
+from common import configure_warnings, ece, hgb_preprocessor, load_data  # noqa: E402
 from config import (CATEGORICAL_FEATURES, DATA_PROCESSED, FEATURES, FOUR_FIFTHS, MODELS,  # noqa: E402
                     N_BOOTSTRAP, NUMERIC_FEATURES, REFERENCE, SEED, TABLES)
 from tracking import Run, save_json  # noqa: E402
 
-warnings.filterwarnings("ignore")
 RNG = np.random.default_rng(SEED)
 EXCLUDE_GROUPS = {"Conjunta", "No declarada", "No declarado", "8888"}
 MIN_N = 300  # tamaño mínimo de grupo para reportar métricas
@@ -72,7 +81,7 @@ def group_metrics(d: pd.DataFrame, attr: str, pcol: str, thr: float) -> pd.DataF
         out["FPR_diff"] = out["fpr"] - r["fpr"]
         out["EqOdds_max"] = np.maximum(out["EOD_tpr"].abs(), out["FPR_diff"].abs())
         out["amplificacion"] = out["DIR_pred"] - out["DIR_obs"]
-        out["cumple_4_5"] = out["DIR_pred"] >= FOUR_FIFTHS
+        out["sobre_umbral_4_5"] = out["DIR_pred"] >= FOUR_FIFTHS
     return out
 
 
@@ -90,12 +99,13 @@ def bootstrap_contrast(d, attr, g, ref, pcol, thr, B=N_BOOTSTRAP):
         tpa = ha[ia][ya[ia] == 1].mean()
         tpb = hb[ib][yb[ib] == 1].mean()
         oa, ob = ya[ia].mean(), yb[ib].mean()
-        stats.append((sa / sb, sa - sb, tpa - tpb, oa / ob))
+        stats.append((sa / sb, sa - sb, tpa - tpb, oa / ob, sa / sb - oa / ob))
     s = np.array(stats)
     lo, hi = np.percentile(s, [2.5, 97.5], axis=0)
     point = (ha.mean() / hb.mean(), ha.mean() - hb.mean(),
-             ha[ya == 1].mean() - hb[yb == 1].mean(), ya.mean() / yb.mean())
-    names = ["DIR_pred", "SPD_pred", "EOD_tpr", "DIR_obs"]
+             ha[ya == 1].mean() - hb[yb == 1].mean(), ya.mean() / yb.mean(),
+             ha.mean() / hb.mean() - ya.mean() / yb.mean())
+    names = ["DIR_pred", "SPD_pred", "EOD_tpr", "DIR_obs", "amplificacion"]
     return {f"{n}": round(float(p), 4) for n, p in zip(names, point)} | \
            {f"{n}_ic95": [round(float(l), 4), round(float(h), 4)] for n, l, h in zip(names, lo, hi)}
 
@@ -124,7 +134,10 @@ def conditional_gap(d: pd.DataFrame, outcome: str, run: Run, label: str) -> pd.D
     Z = pd.concat([X, miss.loc[:, miss.sum() > 0], dummies] + prot, axis=1)
     Z = sm.add_constant(Z.astype(float))
     y = d[outcome].astype(float)
-    res = sm.Logit(y, Z).fit(disp=0, maxiter=500, method="lbfgs")
+    res = sm.Logit(y, Z).fit(disp=0, maxiter=100, method="newton")
+    if not res.mle_retvals.get("converged", False):
+        res = sm.Logit(y, Z).fit(disp=0, maxiter=5000, method="bfgs", start_params=res.params.values)
+    run.log(f"Logit [{label}]: convergencia={res.mle_retvals.get('converged')} ({res.mle_settings.get('optimizer')})")
     rows = []
     for c in Z.columns:
         if any(c.startswith(a + "_") for a in ["ethnicity", "race", "sex", "age_group"]):
@@ -138,12 +151,106 @@ def conditional_gap(d: pd.DataFrame, outcome: str, run: Run, label: str) -> pd.D
     return out
 
 
+def _design(d: pd.DataFrame) -> pd.DataFrame:
+    """Matriz de covariables: financieras (log, recorte, faltantes), categóricas y protegidas."""
+    X = d[NUMERIC_FEATURES].copy()
+    for c in ["loan_amount", "property_value", "income", "lti"]:
+        X[c] = np.log1p(X[c].clip(lower=0))
+    X = X.clip(X.quantile(0.005), X.quantile(0.995), axis=1)
+    miss = X.isna().astype(float).add_suffix("_falta")
+    X = X.fillna(X.median())
+    dummies = pd.get_dummies(d[CATEGORICAL_FEATURES], drop_first=True, dtype=float)
+    prot = []
+    for attr, ref in [("ethnicity", "No hispano"), ("race", "Blanca"), ("sex", "Hombre"), ("age_group", "35-44")]:
+        dm = pd.get_dummies(d[attr], prefix=attr, dtype=float).drop(columns=[f"{attr}_{ref}"])
+        prot.append(dm)
+    Z = pd.concat([X, miss.loc[:, miss.sum() > 0], dummies] + prot, axis=1).astype(float)
+    return Z.loc[:, Z.std() > 0]
+
+
+def demean(M: np.ndarray, groups: list[np.ndarray], tol=1e-8, max_iter=200) -> np.ndarray:
+    """Proyecciones alternadas: elimina medias por grupo (uno o dos efectos fijos)."""
+    M = M.copy()
+    for _ in range(max_iter):
+        prev = M.copy()
+        for g in groups:
+            cnt = np.bincount(g)
+            for j in range(M.shape[1]):
+                M[:, j] -= (np.bincount(g, weights=M[:, j]) / cnt)[g]
+        if np.abs(M - prev).max() < tol:
+            break
+    return M
+
+
+def fe_sensitivity(d: pd.DataFrame, outcome: str, label: str, run: Run) -> list[dict]:
+    """Modelo de probabilidad lineal: coeficiente hispano (puntos porcentuales) sin y con efectos fijos
+    de entidad y de condado; errores estándar agrupados por entidad (LEI)."""
+    Z = _design(d)
+    y = d[outcome].astype(float).values
+    lei = pd.factorize(d["lei"])[0]
+    cty = pd.factorize(d["county_code"])[0]
+    col = "ethnicity_Hispano o latino"
+    rows = []
+    specs = [("Sin efectos fijos", []), ("Efectos fijos de entidad", [lei]), ("Efectos fijos de entidad y de condado", [lei, cty])]
+    for name, groups in specs:
+        if groups:
+            M = demean(np.column_stack([y, Z.values]), groups)
+            yy, XX = M[:, 0], pd.DataFrame(M[:, 1:], columns=Z.columns)
+        else:
+            yy, XX = y, sm.add_constant(Z)
+        res = sm.OLS(yy, XX).fit(cov_type="cluster", cov_kwds={"groups": lei})
+        b, se = float(res.params[col]), float(res.bse[col])
+        rows.append({"resultado": label, "especificacion": name, "coef_hispano_pp": 100 * b,
+                     "ic95_inf_pp": 100 * (b - 1.96 * se), "ic95_sup_pp": 100 * (b + 1.96 * se),
+                     "p_valor": float(res.pvalues[col]), "n": int(len(y)),
+                     "n_entidades": int(lei.max() + 1), "n_condados": int(cty.max() + 1)})
+        run.log(f"Sensibilidad [{label}] {name}: coeficiente hispano = {100 * b:+.2f} pp "
+                f"(IC95 {100 * (b - 1.96 * se):+.2f} a {100 * (b + 1.96 * se):+.2f}; p={res.pvalues[col]:.2e})")
+    return rows
+
+
+def e_value(or_, lo, hi, prevalence) -> dict:
+    """E-value (VanderWeele y Ding, 2017) para un OR; si el resultado es frecuente (>15 %) se usa RR ≈ sqrt(OR)."""
+    conv = (lambda x: np.sqrt(x)) if prevalence > 0.15 else (lambda x: x)
+
+    def ev(rr):
+        rr = 1 / rr if rr < 1 else rr
+        return float(rr + np.sqrt(rr * (rr - 1)))
+    rr = conv(or_)
+    near = hi if or_ < 1 else lo
+    e_ci = 1.0 if (lo <= 1 <= hi) else ev(conv(near))
+    return {"or": float(or_), "rr_aprox": float(rr), "e_value": ev(rr), "e_value_limite_ic": e_ci,
+            "aproximacion": "RR ≈ sqrt(OR) (resultado frecuente)" if prevalence > 0.15 else "RR ≈ OR"}
+
+
+def calibration_by_group(d: pd.DataFrame, pcol: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    rows, rel = [], []
+    edges = np.linspace(0, 1, 11)
+    for attr in ["ethnicity", "race", "sex", "age_group"]:
+        for g, x in d.groupby(attr):
+            if len(x) < MIN_N or g in EXCLUDE_GROUPS:
+                continue
+            y, p = x["approved"].values, x[pcol].values
+            rows.append({"atributo": attr, "grupo": g, "n": len(x), "tasa_obs": y.mean(), "p_media": p.mean(),
+                         "sesgo_calibracion": p.mean() - y.mean(), "ece": ece(y, p)})
+            if (attr, g) in {("ethnicity", "Hispano o latino"), ("ethnicity", "No hispano"), ("sex", "Mujer"),
+                             ("sex", "Hombre"), ("age_group", ">74"), ("age_group", "35-44")}:
+                idx = np.clip(np.digitize(p, edges) - 1, 0, 9)
+                for b_ in range(10):
+                    m = idx == b_
+                    if m.sum() >= 20:
+                        rel.append({"atributo": attr, "grupo": g, "intervalo": f"{edges[b_]:.1f}-{edges[b_ + 1]:.1f}",
+                                    "n": int(m.sum()), "p_media": p[m].mean(), "tasa_obs": y[m].mean()})
+    return pd.DataFrame(rows), pd.DataFrame(rel)
+
+
 def main():
     reg = json.loads((MODELS / "model_registry.json").read_text())
     sel = reg["_selected"]
     run = Run("04_fairness", {"selected_model": sel, "bootstrap": N_BOOTSTRAP, "reference_groups": REFERENCE,
                               "min_group_n": MIN_N, "four_fifths": FOUR_FIFTHS})
     run.add_input(DATA_PROCESSED / "predictions.parquet")
+    configure_warnings(run)
     preds = pd.read_parquet(DATA_PROCESSED / "predictions.parquet")
     preds["eth_sex"] = preds["ethnicity"] + " · " + preds["sex"]
     models = [sel, "M1_LR"] if sel != "M1_LR" else ["M1_LR", "M2_HGB_mono"]
@@ -173,11 +280,11 @@ def main():
                     c_pred, p_pred = chi2(d2, attr, g, ref, "yhat")
                     rec = {"modelo": m, "muestra": label, "atributo": attr, "grupo": g, "referencia": ref, "n": int(n),
                            **bc, "chi2_obs_p": p_obs, "chi2_pred_p": p_pred,
-                           "cumple_4_5": bc["DIR_pred"] >= FOUR_FIFTHS}
+                           "sobre_umbral_4_5": bc["DIR_pred"] >= FOUR_FIFTHS}
                     contrasts.append(rec)
                     if attr == "ethnicity" or m == sel:
                         run.log(f"[{m} | {label}] {attr}: {g} vs {ref} | DIR_pred={bc['DIR_pred']} IC95={bc['DIR_pred_ic95']} "
-                                f"| DIR_obs={bc['DIR_obs']} | EOD={bc['EOD_tpr']} | 4/5 {'OK' if rec['cumple_4_5'] else 'NO CUMPLE'}")
+                                f"| DIR_obs={bc['DIR_obs']} | EOD={bc['EOD_tpr']} | heurística 4/5: {'sobre' if rec['sobre_umbral_4_5'] else 'BAJO'} 0,80")
 
     gm_all = pd.concat(all_rows)
     gm_all = gm_all[gm_all.n >= 30].round(4)
@@ -189,7 +296,7 @@ def main():
     # Indicadores resumen del modelo seleccionado en despliegue
     s = ct[(ct.modelo == sel) & (ct.muestra == "deploy_2025")]
     run.metric("n_contrasts_selected_deploy", int(len(s)))
-    run.metric("n_fail_four_fifths_selected_deploy", int((~s.cumple_4_5).sum()))
+    run.metric("n_below_four_fifths_heuristic_selected_deploy", int((~s.sobre_umbral_4_5).sum()))
     run.metric("min_DIR_selected_deploy", float(s.DIR_pred.min()))
     h = s[(s.atributo == "ethnicity") & (s.grupo == "Hispano o latino")].iloc[0]
     run.metric("DIR_hisp_selected_deploy", h.DIR_pred)
@@ -204,6 +311,28 @@ def main():
                     conditional_gap(dep, "pred_sel", run, f"decision_modelo_{sel}_2025")])
     cg.round(5).to_csv(TABLES / "conditional_gap.csv", index=False)
     run.add_output(TABLES / "conditional_gap.csv")
+
+    # ---------------- Sensibilidad de la brecha condicionada ----------------
+    sens = fe_sensitivity(dep, "approved", "decision_historica_2025", run) + \
+        fe_sensitivity(dep, "pred_sel", f"decision_modelo_{sel}_2025", run)
+    pd.DataFrame(sens).round(5).to_csv(TABLES / "conditional_gap_sensitivity.csv", index=False)
+    run.add_output(TABLES / "conditional_gap_sensitivity.csv")
+    ev = {}
+    for lab, outc in [("decision_historica_2025", "approved"), (f"decision_modelo_{sel}_2025", "pred_sel")]:
+        h_ = cg[(cg.modelo_resultado == lab) & (cg.variable == "ethnicity_Hispano o latino")].iloc[0]
+        ev[lab] = e_value(h_.odds_ratio, h_.ic95_inf, h_.ic95_sup, dep[outc].mean())
+        run.log(f"E-value [{lab}]: OR={h_.odds_ratio:.3f} -> E={ev[lab]['e_value']:.3f} (límite del IC: {ev[lab]['e_value_limite_ic']:.3f})")
+    save_json(ev, TABLES / "conditional_gap_evalue.json")
+    run.add_output(TABLES / "conditional_gap_evalue.json")
+
+    # ---------------- Calibración por grupo ---------------------------------
+    dp = preds[preds.split == "deploy"]
+    cal, rel = calibration_by_group(dp, f"p_{sel}")
+    cal.round(4).to_csv(TABLES / "calibration_by_group.csv", index=False)
+    rel.round(4).to_csv(TABLES / "reliability_by_group.csv", index=False)
+    run.add_output(TABLES / "calibration_by_group.csv"); run.add_output(TABLES / "reliability_by_group.csv")
+    run.metric("max_group_ece_selected_deploy", round(float(cal.ece.max()), 4))
+    run.metric("max_abs_calibration_bias_selected_deploy", round(float(cal.sesgo_calibracion.abs().max()), 4))
 
     # ---------------- Proxies --------------------------------------------
     # (a) ¿Cuánta información sobre la etnia contienen las variables del modelo?
