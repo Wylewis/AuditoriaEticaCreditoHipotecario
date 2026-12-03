@@ -26,6 +26,7 @@ Se audita, de punta a punta y con datos reales, un modelo de IA que **reproduce 
 | Entregable | Ubicación |
 |---|---|
 | **Informe de auditoría ética** (rúbrica de 100 puntos; sección 8: registro de cambios tras la revisión) | `report/Informe_auditoria_etica_IA_credito_hipotecario.docx` y `.pdf` |
+| **Respuesta a la revisión SIRA** (mismo formato del informe del revisor: hallazgos M1–M12 y m1–m12 con su corrección y evidencia) | `report/Respuesta_revision_SIRA_Auditoria_Etica_Credito_Hipotecario.docx` y `.pdf` |
 | Artículo científico (plantilla Revista 3i) | `article/Articulo_Revista3i_Auditoria_etica_IA_credito.docx` y `.pdf` |
 | Anexo de verificación (logs, corridas, entrenamiento, huellas, tablas) | `annex/Anexo_verificacion_auditoria_IA_credito.docx` y `.pdf` |
 | Documentos de gobernanza (00–08 marco europeo; 09–15 marco del curso) | `governance/` |

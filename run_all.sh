@@ -39,6 +39,8 @@ echo ">>> Anexo de verificación"
 "$PY" -I annex/build_annex.py
 echo ">>> Informe de auditoría ética (proyecto final del curso)"
 "$PY" -I report/build_audit_report.py
+echo ">>> Respuesta a la revisión SIRA (mismo formato del informe de revisión)"
+"$PY" -I report/build_review_response.py
 echo ">>> Pruebas automáticas (invariantes, métricas, igual capacidad, huellas y esquema)"
 "$PY" -m pytest -q -rs tests
 echo "Listo. Ver report/, article/, annex/, governance/, logs/ y results/."
