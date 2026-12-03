@@ -1,7 +1,9 @@
 # 08. Instrucciones de uso, supervisión humana y derecho a explicación — arts. 13, 14, 26 y 86 RIA
 
 ## Finalidad prevista y prohibiciones
-- **Uso permitido:** investigación, docencia y auditoría de la práctica histórica de aprobación hipotecaria en Arizona.
+- **Uso permitido:**
+  - investigación, docencia y auditoría de la práctica histórica de aprobación hipotecaria en Arizona;
+  - segunda revisión humana de rechazos ya tomados: el sistema solo señala casos para revisar y nunca aprueba ni rechaza (documento 15, fase 1).
 - **Uso prohibido:**
   - decidir o recomendar créditos reales;
   - evaluar solvencia o capacidad de pago;

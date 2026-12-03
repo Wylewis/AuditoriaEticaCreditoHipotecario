@@ -1,0 +1,13 @@
+{
+  "rechazos_2025": 46879,
+  "limite_probabilidad": 0.9114161308636963,
+  "cola_puntaje": 5070,
+  "share_rechazos": 0.10815077113419655,
+  "aprobacion_historica_franja_A": 0.9497522299306244,
+  "cola_con_complemento": 5933,
+  "complemento": 863,
+  "prob_minima_complemento": 0.8625775370259566,
+  "horas_cola_puntaje": 3802.5,
+  "horas_por_1000_solicitudes": 17.324014888857505,
+  "horas_por_1000_con_complemento": 20.272856081970723
+}

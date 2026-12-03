@@ -50,7 +50,7 @@ El curso ubica el *scoring* crediticio en **riesgo alto**, con equidad e interpr
 | Derechos humanos y dignidad | No se automatiza una decisión que el sistema no puede fundamentar en la capacidad de pago |
 | Sociedades pacíficas y justas | El riesgo principal es escalar decisiones históricas desiguales con apariencia técnica |
 | Diversidad e inclusión | Auditoría por etnia, raza, sexo, edad e intersecciones; amplificación detectada en mujeres y mayores |
-| Sostenibilidad ambiental | 18,6 Wh (9,0 g CO₂e) |
+| Sostenibilidad ambiental | 17,6 Wh (8,5 g CO₂e) |
 
 ## 8. NIST AI RMF
 | Función | Qué se hizo |

@@ -312,8 +312,9 @@ def main():
     D.P("**Valoración buscada:** un estudio de auditoría metodológicamente honesto, con evidencia reproducible y un dictamen de no "
         "despliegue fundamentado.")
     D.P("**Dictamen sobre el paper:** corregido conforme a P0 y P1, dentro de las 12 páginas.")
-    D.P("**Dictamen sobre despliegue:** el propio trabajo concluye ahora que el sistema es un **prototipo no desplegable**; solo sirve "
-        "para auditar la práctica histórica.")
+    D.P("**Dictamen sobre despliegue:** el propio trabajo concluye ahora que el sistema **no se puede desplegar para decidir créditos en su "
+        "estado actual**, y propone usos que no deciden sobre nadie: segunda revisión humana de rechazos y tablero de equidad, con "
+        "una hoja de ruta de tres fases.")
     D.P("**Dictamen sobre el código:** reproducible, con pruebas automáticas, integración continua, advertencias registradas y "
         "comprobaciones de esquema y de huellas.")
 
@@ -344,7 +345,7 @@ def main():
         f"{n(ev['e_value'], 2)} podría explicarla. El modelo no reproduce esa asociación negativa (OR {n(K['or_mod'])}), en parte por "
         f"diseño, y eso no prueba ausencia de discriminación porque sus variables permiten inferir la etnia (AUC {n(K['proxy_auc'])}).")
     D.P("La contradicción de privacidad se resolvió: los registros individuales ya no están en el repositorio ni en su historial. El "
-        "veredicto pasó a «prototipo no desplegable», porque el sistema mide la práctica pasada y no la capacidad de pago que exige la "
+        "veredicto pasó a «no desplegable para decidir créditos en su estado actual», con usos sin decisión y una hoja de ruta, porque el sistema mide la práctica pasada y no la capacidad de pago que exige la "
         "Directiva 2014/17/UE.")
 
     # ================================================================ 5
@@ -390,7 +391,7 @@ def main():
          f"GAM añadido como candidato (AUC validación {n(K['vauc']['M4_GAM'])}, fuera de la tolerancia frente a {n(K['vauc_best'])}); caja negra restringida con explicación post hoc",
          "src/s03_train.py (make_gam); governance/03 y 13; artículo", "Corregido"],
         ["M7", "Alto", "«Desplegable en Arizona» sin sustento",
-         "Prototipo no desplegable; 8 condiciones para reconsiderar un piloto", "governance/15; artículo, conclusiones", "Corregido"],
+         "No desplegable para decidir en su estado actual; usos sin decisión (segunda revisión de rechazos, tablero de equidad), hoja de ruta y 8 condiciones", "governance/15; artículo, conclusiones", "Corregido"],
         ["M8", "Alto", "AUC 0,505 interpretado como «sin memorización»",
          f"Resultado negativo limitado; modelo de amenazas; extracción: el sustituto replica el {pct(ex['solo_recomendacion']['concordancia_recomendacion'])} de las recomendaciones",
          "src/s09_course_audit.py (secciones F e I); governance/11", "Corregido"],
@@ -598,7 +599,7 @@ def main():
     D.H2("P0 Antes de entregar o defender")
     D.numbered(["**Hecho.** Se eligió la predicción de aprobación histórica y se reformuló todo el proyecto.",
                 "**Hecho.** Se eliminaron «solvente», «insolvente», «sobreendeudamiento» y «default» donde no hay evidencia de pago; solo aparecen negados («no mide solvencia»).",
-                "**Hecho.** Veredicto «prototipo no desplegable».",
+                "**Hecho.** Veredicto «no desplegable para decidir créditos en su estado actual», con usos sin decisión y hoja de ruta.",
                 "**Hecho.** Interpretación de fairness, DIR 0,80 y brecha condicionada corregida.",
                 "**Hecho.** Datos individuales retirados del repositorio y del historial.",
                 "**Hecho.** «Anonimizados» corregido y alineado entre paper, DPIA y repositorio."])
@@ -642,7 +643,7 @@ def main():
         ["Validación de los .docx", "Sí", "Validador OOXML sin errores; sin resaltados ni campos pendientes"],
         ["Referencias citadas y verificadas", "Sí", f"{n_refs} de {n_refs} citadas; DOI y URL resuelven"],
         ["Extensión del artículo", "Sí", f"{pages_art} páginas"],
-        ["Puntaje, valoración y dictamen separados", "Sí", "El puntaje queda para el revisor; dictamen: prototipo no desplegable"],
+        ["Puntaje, valoración y dictamen separados", "Sí", "El puntaje queda para el revisor; dictamen: no desplegable para decidir en su estado actual"],
     ], [5.6, 1.8, 9.1])
 
     # ================================================================ 16

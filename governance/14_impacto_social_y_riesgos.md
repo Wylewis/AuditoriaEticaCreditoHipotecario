@@ -18,7 +18,7 @@ Revisar el 54,0 % de las solicitudes requiere ≈ 482 horas de analista por cada
 - no reducir la contratación de analistas junior sin evaluar su efecto.
 
 ## 3. Impacto ambiental
-El pipeline consumió **18,6 Wh** (9,0 g CO₂e, estimación de codecarbon con la red de Bolivia).
+El pipeline consumió **17,6 Wh** (8,5 g CO₂e, estimación de codecarbon con la red de Bolivia).
 
 ## 4. Riesgos principales (resumen del documento 04)
 | Riesgo | Nivel residual |

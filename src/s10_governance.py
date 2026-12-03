@@ -83,6 +83,8 @@ def load():
     R["bands"] = pd.read_csv(TABLES / "oversight_bands.csv").set_index("franja")
     R["bands_eth"] = pd.read_csv(TABLES / "oversight_bands_by_ethnicity.csv", index_col=0)
     R["capx"] = pd.read_csv(TABLES / "oversight_capacity.csv")
+    R["sq"] = pd.read_csv(TABLES / "second_review_queue.csv")
+    R["sqs"] = json.loads((TABLES / "second_review_summary.json").read_text())
     R["proxy"] = json.loads((TABLES / "proxy_analysis.json").read_text())
     R["mono"] = json.loads((TABLES / "monotonicity_check.json").read_text())
     R["rob"] = json.loads((TABLES / "robustness_summary.json").read_text())
@@ -292,7 +294,7 @@ def doc_matrix(R, K):
 **Recuento:** {", ".join(f"{v} {k.lower()}" for k, v in counts.items())}.
 
 **Observaciones principales:**
-1. **Validez de constructo.** El modelo aprende la decisión histórica. Un AUC de {n(K['auc_dep'])} mide cuánto reproduce esas decisiones, no si identifica a quien pagará. Por eso no satisface la evaluación de solvencia de la Directiva 2014/17/UE y el veredicto es **no desplegable** (documento 15).
+1. **Validez de constructo.** El modelo aprende la decisión histórica. Un AUC de {n(K['auc_dep'])} mide cuánto reproduce esas decisiones, no si identifica a quien pagará. Por eso no satisface la evaluación de solvencia de la Directiva 2014/17/UE y el veredicto es **no desplegable para decidir créditos en su estado actual**. Sí puede usarse hoy, sin decidir sobre nadie, para la segunda revisión humana de rechazos y la auditoría de equidad (documento 15).
 2. **Igual número de aprobaciones.** Con los {ent(K['k_obs'])} créditos concedidos en 2025, el modelo no amplía la brecha étnica (DIR {n(K['cap_base'].DIR_hisp)}, IC 95 % {ci(K['cap_base'].DIR_hisp_ic95_inf, K['cap_base'].DIR_hisp_ic95_sup)}, frente a {n(K['cap_hist'].DIR_hisp)}), pero sí la de mujeres ({n(K['cap_base'].DIR_mujer)} frente a {n(K['cap_hist'].DIR_mujer)}) y la de mayores de 74 años ({n(K['cap_base'].DIR_mayor74)} frente a {n(K['cap_hist'].DIR_mayor74)}).
 3. **Asociación, no causalidad.** La brecha condicionada histórica (OR {n(K['or_hist'])}) se mantiene con efectos fijos de entidad y de condado ({n(K['fe_hist'].coef_hispano_pp, 2)} puntos porcentuales), pero un factor omitido como el puntaje crediticio con E-value {n(K['ev_hist']['e_value'], 2)} bastaría para explicarla.
 4. **Privacidad.** La versión pública anterior del repositorio incluía los CSV brutos y los datos procesados con atributos protegidos. Se retiraron y se reescribió el historial; queda documentado como incidente en la DPIA.
@@ -522,7 +524,7 @@ Cada riesgo se valora por probabilidad e impacto (baja, media o alta), con contr
 - el sesgo histórico (R1);
 - controles humanos no validados (R5 a R7).
 
-**Aceptable** solo como prototipo de investigación y herramienta de auditoría de la práctica histórica.
+**Aceptable hoy** solo en usos que no deciden sobre personas: auditoría de equidad de la práctica histórica y segunda revisión humana de rechazos ya tomados (documento 15). En ese uso el sistema solo puede pedir una segunda mirada a favor del solicitante.
 
 ## Revisión
 El registro se revisa ante cualquier cambio de finalidad, de datos o de etiqueta.
@@ -704,7 +706,9 @@ def doc_instructions(R, K):
 # 08. Instrucciones de uso, supervisión humana y derecho a explicación — arts. 13, 14, 26 y 86 RIA
 
 ## Finalidad prevista y prohibiciones
-- **Uso permitido:** investigación, docencia y auditoría de la práctica histórica de aprobación hipotecaria en Arizona.
+- **Uso permitido:**
+  - investigación, docencia y auditoría de la práctica histórica de aprobación hipotecaria en Arizona;
+  - segunda revisión humana de rechazos ya tomados: el sistema solo señala casos para revisar y nunca aprueba ni rechaza (documento 15, fase 1).
 - **Uso prohibido:**
   - decidir o recomendar créditos reales;
   - evaluar solvencia o capacidad de pago;

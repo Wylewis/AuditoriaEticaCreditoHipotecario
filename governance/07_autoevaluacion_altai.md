@@ -19,7 +19,7 @@ ALTAI es una lista de **autoevaluación**, no una certificación. Las respuestas
 | 4. Transparencia | ¿Explicable para las personas afectadas? | SHAP post hoc y contrafactual indicativo (cambio moderado en el 39,9 %); sin estudio de comprensión | Diseñado, no verificado en operación |
 | 5. Diversidad, no discriminación y equidad | ¿Sesgos evaluados y mitigados? | Contrastes con IC, igual capacidad, efectos fijos y E-value; la etiqueta es posiblemente sesgada | Evidencia parcial |
 | 5. Diversidad, no discriminación y equidad | ¿Consulta a partes interesadas? | No realizada; protocolo definido | Diseñado, no verificado en operación |
-| 6. Bienestar social y ambiental | ¿Impacto ambiental? | 18,6 Wh y 8,96 g CO₂e | Evidencia verificable |
+| 6. Bienestar social y ambiental | ¿Impacto ambiental? | 17,6 Wh y 8,49 g CO₂e | Evidencia verificable |
 | 6. Bienestar social y ambiental | ¿Impacto en el trabajo y la sociedad? | Riesgo de escalar decisiones históricas; carga de revisión estimada con supuestos | Evidencia parcial |
 | 7. Rendición de cuentas | ¿Auditable por terceros? | Código, procedencia, registros y CI públicos | Evidencia verificable |
 | 7. Rendición de cuentas | ¿Gestión de riesgos y reparación? | Registro de riesgos y FRIA; canal de reclamación solo diseñado | Diseñado, no verificado en operación |

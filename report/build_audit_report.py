@@ -47,7 +47,7 @@ CHANGES = [
     ("M4", "Regla de cuatro quintos", "Tratada como alerta heurística (29 CFR 1607.4(D)), no piso legal europeo", "s04 (sobre_umbral_4_5), documentos 03, 12 y artículo"),
     ("M5", "Datos publicados", "CSV brutos, parquet y muestras con atributos protegidos retirados y purgados del historial; .gitignore; script de eliminación; DPIA con el incidente", ".gitignore, scripts/purge_local_data.sh, documento 06"),
     ("M6", "Interpretabilidad", "GAM intrínsecamente interpretable añadido como candidato; el boosting se describe como caja negra restringida con explicación post hoc", "s03 (M4_GAM), documentos 03 y 13"),
-    ("M7", "Veredicto de despliegue", "Cambiado a «prototipo no desplegable»; condiciones para reconsiderar un piloto", "documento 15, artículo"),
+    ("M7", "Veredicto de despliegue", "Cambiado a «no desplegable para decidir créditos en su estado actual»; usos sin decisión (segunda revisión de rechazos, tablero de equidad) y hoja de ruta de tres fases", "documento 15, artículo"),
     ("M8", "Privacidad del modelo", "Membresía como resultado negativo limitado; modelo de amenazas STRIDE; prueba de extracción", "s09 (sección I), documento 11"),
     ("M9", "Uso de 2025", "2025 confirma el modelo congelado; mitigación y franjas declaradas exploratorias; Nuevo México como evaluación externa no usada en decisiones", "s09, artículo (metodología)"),
     ("M10", "Reproducibilidad", "Pruebas automáticas (pytest), integración continua en GitHub, instalación sin uv documentada, licencia", "tests/, .github/workflows/, run_all.sh, LICENSE"),
@@ -117,16 +117,25 @@ def main():
               f"La supervisión humana diseñada revisaría el {pct(K['review_share'])} de los casos (≈ {n(K['hours_1000'], 0)} horas por 1.000 "
               f"solicitudes con supuestos no validados)."]:
         A.bullet(t)
-    A.P("**Veredicto:** el sistema es un **prototipo no desplegable**. No puede sustituir la evaluación de solvencia porque mide la "
-        "práctica pasada, no la capacidad de pago. Solo es útil como herramienta de investigación para auditar esa práctica "
-        "(sección 7).")
+    q = R["sqs"]
+    A.P("**Veredicto:** el sistema **no se puede desplegar para decidir créditos en su estado actual**. No puede sustituir la "
+        "evaluación de solvencia porque mide la práctica pasada, no la capacidad de pago.")
+    A.P(f"**Pero sí se puede usar hoy sin decidir sobre nadie** (sección 7.5):")
+    for t in [f"**Segunda revisión de rechazos:** señala los {ent(q['cola_puntaje'])} rechazos de 2025 ({pct(q['share_rechazos'])}) cuyo "
+              f"perfil la práctica aprueba casi siempre, para que una persona los revise otra vez. Cuesta ≈ "
+              f"{n(q['horas_por_1000_solicitudes'], 0)} horas por 1.000 solicitudes, con un complemento por grupo para no heredar el sesgo "
+              f"del modelo.",
+              "**Tablero mensual de equidad** para el comité de cumplimiento.",
+              "**Hoja de ruta de tres fases** hacia un apoyo a la decisión: un piloto en sombra que recoja datos de pago y, después, "
+              "un modelo interpretable validado."]:
+        A.bullet(t)
     rub = [["1. Descripción del sistema y objetivo", "10", "Sección 1", "Objeto definido por su etiqueta; alto riesgo si se usara; arquitectura de 10 etapas"],
            ["2. Stakeholders y datos utilizados", "10", "Sección 2", "11 partes interesadas, protocolo de consulta, datos minimizados y no redistribuidos"],
            ["3. Sesgos y análisis de fairness", "15", "Sección 3", "Igual capacidad con IC, matriz de errores con denominadores, efectos fijos, E-value, calibración por grupo"],
            ["4. Privacidad y explicabilidad", "15", "Sección 4", "DPIA con incidente corregido; GAM interpretable frente a explicación post hoc; contrafactuales indicativos"],
            ["5. Supervisión humana, seguridad y responsabilidad", "20", "Sección 5", "Condiciones de revisión significativa, capacidad, modelo de amenazas, extracción, 9 actores"],
            ["6. Impacto social y riesgos", "15", "Sección 6", "Riesgo de escalar la práctica histórica; residuales conservadores"],
-           ["7. Medidas de mitigación y conclusión final", "15", "Sección 7", "Mitigaciones a igual capacidad; veredicto: no desplegable"]]
+           ["7. Medidas de mitigación y conclusión final", "15", "Sección 7", "Mitigaciones a igual capacidad; no desplegable para decidir en su estado actual; solución: segunda revisión de rechazos, tablero de equidad y hoja de ruta"]]
     A.table("Cobertura de la rúbrica de evaluación (100 puntos)", rub,
             headers=["Criterio de la rúbrica", "Puntos", "Dónde", "Evidencia clave"], widths=[3300, 800, 1200, 4000], font_sz=17)
     # ------------------------------------------- 1. Descripción y objetivo
@@ -273,7 +282,20 @@ def main():
     A.markdown(demote(section(GOV / "09_marco_etico_del_curso.md", "## 9. Dilemas", None), 1).replace("### 9. ", "### 7.3 "))
     A.H2("7.4 Conclusión: ¿debería desplegarse?")
     verdict = (GOV / "15_veredicto_de_despliegue.md").read_text(encoding="utf-8").split("\n", 1)[1]
-    A.markdown(demote(verdict, 1))
+    head, sol = verdict.split("## Qué sí se puede hacer hoy", 1)
+    A.markdown(demote(head, 1))
+    A.H2("7.5 Solución propuesta: cómo usarlo en su estado actual")
+    sol = sol.split("\n", 1)[1]
+    A.markdown(demote(sol, 1))
+    sqt = R["sq"]
+    sqt = sqt[sqt.atributo.isin(["ethnicity", "sex", "age_group"])]
+    A.table("Segunda revisión de rechazos: tasa de revisión por grupo (2025)",
+            [[r.grupo, ent(r.rechazos), ent(r.en_cola_puntaje), pct(r.tasa_revision_puntaje), ent(r.en_cola_con_complemento),
+              pct(r.tasa_revision_con_complemento)] for r in sqt.itertuples()],
+            headers=["Grupo", "Rechazos", "En cola por puntaje", "Tasa por puntaje", "Con complemento", "Tasa con complemento"],
+            widths=[2600, 1300, 1400, 1300, 1400, 1300], font_sz=17,
+            note=f"Cola por puntaje: rechazos con probabilidad ≥ {n(R['sqs']['limite_probabilidad'])}. El complemento añade, en cada "
+                 f"grupo por debajo de la tasa media, los rechazos con mayor probabilidad hasta igualarla.")
     # ------------------------------------------- 8. Registro de cambios
     A.H1("8. Registro de cambios tras la revisión técnica")
     A.P("La versión anterior (commit ab7bcbb) recibió una revisión técnica con 12 hallazgos mayores (M1–M12) y 12 observaciones "

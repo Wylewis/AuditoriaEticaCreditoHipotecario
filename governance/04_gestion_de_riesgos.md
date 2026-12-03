@@ -27,7 +27,7 @@ Cada riesgo se valora por probabilidad e impacto (baja, media o alta), con contr
 - el sesgo histórico (R1);
 - controles humanos no validados (R5 a R7).
 
-**Aceptable** solo como prototipo de investigación y herramienta de auditoría de la práctica histórica.
+**Aceptable hoy** solo en usos que no deciden sobre personas: auditoría de equidad de la práctica histórica y segunda revisión humana de rechazos ya tomados (documento 15). En ese uso el sistema solo puede pedir una segunda mirada a favor del solicitante.
 
 ## Revisión
 El registro se revisa ante cualquier cambio de finalidad, de datos o de etiqueta.

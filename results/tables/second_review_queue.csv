@@ -1,0 +1,16 @@
+atributo,grupo,rechazos,en_cola_puntaje,tasa_revision_puntaje,en_cola_con_complemento,tasa_revision_con_complemento
+ethnicity,Hispano o latino,12233,1215,0.0993,1422,0.1162
+ethnicity,No hispano,24869,2715,0.1092,3215,0.1293
+race,Asiática,1747,245,0.1402,274,0.1568
+race,Blanca,30730,3332,0.1084,3918,0.1275
+race,Indígena americana o nativa de Alaska,1003,72,0.0718,109,0.1087
+race,Negra o afroamericana,2000,221,0.1105,268,0.134
+sex,Hombre,17835,1734,0.0972,2011,0.1128
+sex,Mujer,11740,894,0.0761,1290,0.1099
+age_group,25-34,6339,936,0.1477,1015,0.1601
+age_group,35-44,10203,1220,0.1196,1353,0.1326
+age_group,45-54,10173,1116,0.1097,1252,0.1231
+age_group,55-64,8970,881,0.0982,983,0.1096
+age_group,65-74,6397,492,0.0769,693,0.1083
+age_group,<25,1137,220,0.1935,241,0.212
+age_group,>74,3660,205,0.056,396,0.1082

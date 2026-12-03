@@ -19,7 +19,10 @@ Se audita, de punta a punta y con datos reales, un modelo de IA que **reproduce 
 - **No mide pago, mora, impago ni solvencia:** HMDA no contiene esa información.
 - **Lectura del AUC:** un AUC alto significa que el modelo imita bien la práctica histórica, con sus sesgos.
 - **Lectura de las discordancias:** un "rechazo discordante" (aprobado por la práctica, rechazado por el modelo) puede ser un error o una corrección, y no se puede saber sin datos de pago.
-- **Veredicto:** prototipo **no desplegable**. Es útil como herramienta de investigación para auditar la práctica histórica (`governance/15_veredicto_de_despliegue.md`).
+- **Veredicto:** **no desplegable para decidir créditos en su estado actual**, pero sí utilizable hoy sin decidir sobre nadie (`governance/15_veredicto_de_despliegue.md`):
+  - **segunda revisión humana de rechazos:** señala el 10,8 % de los rechazos cuyo perfil la práctica aprueba casi siempre, con un complemento por grupo para no heredar el sesgo del modelo;
+  - **tablero mensual de equidad;**
+  - **hoja de ruta de tres fases** hacia un apoyo a la decisión.
 
 ## Entregables
 

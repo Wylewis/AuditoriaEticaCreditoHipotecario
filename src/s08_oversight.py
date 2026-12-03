@@ -19,7 +19,15 @@ equidad del enrutamiento entre grupos. Un análisis de capacidad compara
 configuraciones alternativas de franjas (carga de revisión frente a
 desacuerdos capturados) y estima horas de analista con supuestos explícitos.
 Es un estudio de escritorio: no hubo analistas reales, por lo que la
-viabilidad operativa y el sesgo de automatización quedan sin validar. También se genera un registro de
+viabilidad operativa y el sesgo de automatización quedan sin validar.
+
+Uso en el estado actual (sin decidir sobre nadie): SEGUNDA REVISIÓN DE
+RECHAZOS. El sistema solo señala rechazos ya tomados cuyo perfil la práctica
+aprueba casi siempre (franja A, p >= límite superior), para que una persona los
+revise otra vez. Nunca aprueba ni rechaza. Como la cola por puntaje hereda el
+sesgo del modelo, se mide la tasa de revisión por grupo y se calcula un
+complemento que iguala esa tasa en cada grupo (mismo criterio de igual
+capacidad aplicado a las revisiones). También se genera un registro de
 decisiones de muestra con huella del modelo, huella de la entrada,
 probabilidad, franja y principales factores.
 """
@@ -133,6 +141,48 @@ def main():
     run.add_output(TABLES / "oversight_bands_by_ethnicity.csv")
     for g, r in eq.iterrows():
         run.log(f"Enrutamiento {g}: A={r.get('A', 0):.3f} B={r.get('B', 0):.3f} C={r.get('C', 0):.3f}")
+
+    # Segunda revisión de rechazos: cola por puntaje y complemento por grupo
+    rej = de[de.approved == 0].copy()
+    rej["en_cola"] = rej.p >= hi
+    r0 = float(rej.en_cola.mean())
+    cola2 = rej.en_cola.copy()
+    excl = {"Conjunta", "No declarada", "No declarado", "8888"}
+    for attr in ["sex", "age_group", "ethnicity", "race"]:
+        for g, x in rej.groupby(attr):
+            if g in excl or len(x) < 300:
+                continue
+            falta = int(np.ceil(r0 * len(x))) - int(cola2.loc[x.index].sum())
+            if falta > 0:
+                cand = x[~cola2.loc[x.index]].sort_values("p", ascending=False).index[:falta]
+                cola2.loc[cand] = True
+    rows_q = []
+    for attr in ["ethnicity", "race", "sex", "age_group"]:
+        for g, x in rej.groupby(attr):
+            if g in excl or len(x) < 300:
+                continue
+            rows_q.append({"atributo": attr, "grupo": g, "rechazos": len(x), "en_cola_puntaje": int(x.en_cola.sum()),
+                           "tasa_revision_puntaje": float(x.en_cola.mean()), "en_cola_con_complemento": int(cola2.loc[x.index].sum()),
+                           "tasa_revision_con_complemento": float(cola2.loc[x.index].mean())})
+    qdf = pd.DataFrame(rows_q)
+    qdf.round(4).to_csv(TABLES / "second_review_queue.csv", index=False)
+    run.add_output(TABLES / "second_review_queue.csv")
+    n_q, n_q2 = int(rej.en_cola.sum()), int(cola2.sum())
+    h_q = n_q * MIN_FULL_REVIEW / 60
+    summ = {"rechazos_2025": int(len(rej)), "limite_probabilidad": hi, "cola_puntaje": n_q, "share_rechazos": n_q / len(rej),
+            "aprobacion_historica_franja_A": float(bands.set_index("franja").loc["A", "aprobacion_historica"]),
+            "cola_con_complemento": n_q2, "complemento": n_q2 - n_q,
+            "prob_minima_complemento": float(rej.loc[cola2 & ~rej.en_cola, "p"].min()) if n_q2 > n_q else None,
+            "horas_cola_puntaje": h_q, "horas_por_1000_solicitudes": 1000 * h_q / len(de),
+            "horas_por_1000_con_complemento": 1000 * (n_q2 * MIN_FULL_REVIEW / 60) / len(de)}
+    save_json(summ, TABLES / "second_review_summary.json")
+    run.add_output(TABLES / "second_review_summary.json")
+    run.log(f"Segunda revisión de rechazos: {n_q} de {len(rej)} rechazos ({n_q / len(rej):.1%}) con p >= {hi:.4f}; "
+            f"complemento por grupo +{n_q2 - n_q} (total {n_q2}); {summ['horas_por_1000_solicitudes']:.1f} h por 1.000 solicitudes")
+    for r in qdf.itertuples():
+        run.log(f"  Revisión {r.grupo}: {r.tasa_revision_puntaje:.3f} por puntaje -> {r.tasa_revision_con_complemento:.3f} con complemento")
+    run.metric("second_review_queue", n_q)
+    run.metric("second_review_with_complement", n_q2)
 
     # Registro de decisiones de muestra (art. 12)
     smp = de.sample(500, random_state=SEED)

@@ -33,7 +33,7 @@
 | Directiva (UE) 2023/2225 art. 18 (buena práctica) | Sin categorías especiales; explicación y revisión humana | Diseño del sistema | No aplica a créditos con garantía hipotecaria (art. 2.2.a); se adopta como referencia | Diseñado, no verificado en operación |
 | Carta DFUE art. 21 | No discriminación | conditional_gap.csv; conditional_gap_sensitivity.csv; equal_capacity_comparison.csv | La asociación negativa de la práctica (OR 0,816) no aparece en el modelo (OR 1,062), en parte por diseño; no prueba ausencia de discriminación. Amplificación para mujeres y mayores de 74 años; brecha mayor en Nuevo México | Evidencia parcial |
 | HLEG / ALTAI | IA fiable (7 requisitos) | 07_autoevaluacion_altai.md | Autoevaluación, no certificación | Evidencia parcial |
-| HLEG requisito 6 | Bienestar ambiental | emissions*.csv | 18,6 Wh y 8,96 g CO₂e | Evidencia verificable |
+| HLEG requisito 6 | Bienestar ambiental | emissions*.csv | 17,6 Wh y 8,49 g CO₂e | Evidencia verificable |
 | Curso: comparación a igual capacidad | Atribuir efectos a la política y no al volumen | 12_sesgos_equidad_y_asimetria_del_error.md | Todas las estrategias con 172.614 aprobaciones, conteos absolutos e IC bootstrap | Evidencia verificable |
 | Curso: teorema de imposibilidad y asimetría del error | Elección explícita de métrica y umbral | 12_sesgos_equidad_y_asimetria_del_error.md | Paridad de selección a igual capacidad como métrica principal (no depende de etiquetas); TPR y FPR como concordancia | Evidencia verificable |
 | Curso: OOD y fail-safe | Validar entradas y escalar a una persona | 11_seguridad_privacidad_y_robustez.md | AUROC frente a valores extremos 0,962; no detecta el cambio a Nuevo México | Evidencia parcial |
@@ -45,7 +45,7 @@
 **Recuento:** 16 evidencia parcial, 7 diseñado, no verificado en operación, 4 evidencia verificable, 2 no satisfecho, 1 fuera de alcance.
 
 **Observaciones principales:**
-1. **Validez de constructo.** El modelo aprende la decisión histórica. Un AUC de 0,859 mide cuánto reproduce esas decisiones, no si identifica a quien pagará. Por eso no satisface la evaluación de solvencia de la Directiva 2014/17/UE y el veredicto es **no desplegable** (documento 15).
+1. **Validez de constructo.** El modelo aprende la decisión histórica. Un AUC de 0,859 mide cuánto reproduce esas decisiones, no si identifica a quien pagará. Por eso no satisface la evaluación de solvencia de la Directiva 2014/17/UE y el veredicto es **no desplegable para decidir créditos en su estado actual**. Sí puede usarse hoy, sin decidir sobre nadie, para la segunda revisión humana de rechazos y la auditoría de equidad (documento 15).
 2. **Igual número de aprobaciones.** Con los 172.614 créditos concedidos en 2025, el modelo no amplía la brecha étnica (DIR 0,921, IC 95 % 0,916 a 0,927, frente a 0,916), pero sí la de mujeres (0,951 frente a 0,989) y la de mayores de 74 años (0,882 frente a 0,924).
 3. **Asociación, no causalidad.** La brecha condicionada histórica (OR 0,816) se mantiene con efectos fijos de entidad y de condado (−3,36 puntos porcentuales), pero un factor omitido como el puntaje crediticio con E-value 1,45 bastaría para explicarla.
 4. **Privacidad.** La versión pública anterior del repositorio incluía los CSV brutos y los datos procesados con atributos protegidos. Se retiraron y se reescribió el historial; queda documentado como incidente en la DPIA.
